@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_RESOURCE_CATEGORIES } from "@/lib/resources";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarClock, Copy, ExternalLink, GripVertical, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import type { BlockDoc, CollectionName, ProductDoc, Status } from "@/lib/cms/types";
@@ -28,6 +29,7 @@ const STATUS_STYLE: Record<string, string> = {
 export const COLLECTION_META: Partial<Record<Col, { title: string; intro: string; noun: string }>> = {
   heroes: { title: "Page heroes", intro: "The big banner at the top of each page — heading, intro, photos and buttons.", noun: "hero" },
   blocks: { title: "Blocks", intro: "Reusable sections (text, images, videos, banners, cards, maps, social posts…) you can place on any page from Page layouts or Custom pages.", noun: "block" },
+  resources: { title: "Resource vault", intro: "Programmes, hymnals, lesson materials, flyers, videos and more. Files are stored privately; choose who can see each one — everyone, teachers, or vault managers only.", noun: "resource" },
   custompages: { title: "Custom pages", intro: "Build new pages from blocks — no code. Add them to the menu under Navigation.", noun: "page" },
   faqs: { title: "FAQs", intro: "Questions and answers shown on the Home and Contact pages.", noun: "question" },
   milestones: { title: "History & achievements", intro: "Timeline milestones and achievements on the About page.", noun: "entry" },
@@ -62,6 +64,7 @@ function thumbOf(col: Col, d: Doc): string | null {
     milestones: () => (d.image as string) || null,
     blocks: () => (d.image as string) || first(d.images),
     custompages: () => (d.heroImage as string) || null,
+    resources: () => (d.thumb as string) || null,
   };
   const u = pick[col]?.();
   return u && /^(https?:|\/)/.test(u) ? u : null;
@@ -157,6 +160,16 @@ export function CollectionView({ col, openId, startNew, onConsumed }: { col: Col
     adminList("classes").then((c) => setClasses(c.map((x) => ({ id: x.id, name: x.name })))).catch(() => {});
     const want = new Set(schema.filter((f) => f.source).map((f) => f.source as string));
     want.forEach((src) => {
+      if (src === "resourceCategories") {
+        adminList("settings")
+          .then((all) => {
+            const site = (all as Doc[]).find((x) => x.id === "site") as { resourceCategories?: string[] } | undefined;
+            const list = site?.resourceCategories?.length ? site.resourceCategories : DEFAULT_RESOURCE_CATEGORIES;
+            setLookups((cur) => ({ ...cur, [src]: list.map((n) => ({ id: n, name: n })) }));
+          })
+          .catch(() => setLookups((cur) => ({ ...cur, [src]: DEFAULT_RESOURCE_CATEGORIES.map((n) => ({ id: n, name: n })) })));
+        return;
+      }
       adminList(src as never)
         .then((list) =>
           setLookups((cur) => ({

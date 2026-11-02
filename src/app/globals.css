@@ -262,3 +262,13 @@ html[data-radius="sharp"] main:not([data-cms-tab]) .rounded-xl { border-radius: 
   .cm-footer .cm-ft-link:hover, .cm-footer .cm-ft-row:hover, .cm-footer .cm-ft-social:hover, .cm-footer .cm-ft-top:hover, .cm-footer .cm-ft-row:hover .cm-ft-ico,
   .cm-wordmark .cm-wm-letter[data-on="1"] { transform: none !important; }
 }
+
+/* ---- Hero decoration motion (individual transform properties, so they never fight GSAP or the entrance) ---- */
+@keyframes cm-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+@keyframes cm-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes cm-spin { to { rotate: 360deg; } }
+.cm-float { animation: cm-float 6.5s ease-in-out infinite; }
+.cm-bob { animation: cm-bob 3.6s ease-in-out infinite; }
+.cm-spin-slow { animation: cm-spin 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cm-float, .cm-bob, .cm-spin-slow { animation: none; } }
+html[data-motion="off"] :is(.cm-float, .cm-bob, .cm-spin-slow) { animation: none; }

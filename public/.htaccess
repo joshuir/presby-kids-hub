@@ -1,21 +1,16 @@
-# Presby Kids Hub — Apache settings for InfinityFree
-Options -Indexes
-DirectoryIndex index.html
-ErrorDocument 404 /404.html
-
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType text/html "access plus 0 seconds"
-  ExpiresByType application/javascript "access plus 1 year"
-  ExpiresByType text/css "access plus 1 year"
-  ExpiresByType font/woff2 "access plus 1 year"
-  ExpiresByType image/svg+xml "access plus 1 week"
-</IfModule>
-
+# Security headers (mirrors vercel.json)
 <IfModule mod_headers.c>
-  <FilesMatch "\.html$">
-    Header set Cache-Control "no-cache"
-  </FilesMatch>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com https://js.paystack.co https://checkout.flutterwave.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://checkout.flutterwave.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://mqmqgjynkocnvfwwhrof.supabase.co wss://mqmqgjynkocnvfwwhrof.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.paystack.co https://*.paystack.co https://*.flutterwave.com; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.paystack.com https://*.flutterwave.com; frame-ancestors 'self'; upgrade-insecure-requests"
   Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=(), payment=(self \"https://checkout.paystack.com\" \"https://checkout.flutterwave.com\")"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header always set X-DNS-Prefetch-Control "on"
+  <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
 </IfModule>
+Options -Indexes
+ErrorDocument 404 /404.html

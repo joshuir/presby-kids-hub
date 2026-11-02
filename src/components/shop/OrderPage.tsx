@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -53,7 +54,10 @@ function OrderView({ order, contact, onUpdate }: { order: Order; contact: string
     if (isDemo(cfg, t.provider)) return setDemo(t);
     try {
       const paid = await payOnline(t, cfg);
-      if (paid) onUpdate(paid);
+      if (paid) {
+        onUpdate(paid);
+        if (paid.payStatus === "paid") track("purchase", { transaction_id: paid.ref, currency: paid.currency, value: paid.total });
+      }
     } catch (e) {
       setErr((e as Error).message);
     }

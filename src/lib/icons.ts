@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import {
-  Baby, BadgeHelp, Bell, BookHeart, BookOpen, Brush, CalendarDays, Camera, Church, Clock, Gamepad2, Gift, GraduationCap, Hand, HandHeart,
+  Baby, BadgeHelp, Bell, BookHeart, BookOpen, FolderOpen, Library, Brush, CalendarDays, Camera, Church, Clock, Gamepad2, Gift, GraduationCap, Hand, HandHeart,
   Heart, Home, Images, Info, Mail, Map, MapPin, Megaphone, MessageCircle, Mic, Music, Newspaper, Phone, PlayCircle, School, Shield, ShieldCheck,
   Shirt, ShoppingBag, Smile, Sparkles, Star, Sun, Trophy, Users, Video, type LucideIcon,
 } from "lucide-react";
@@ -9,7 +9,7 @@ import {
 export const ICONS: Record<string, LucideIcon> = {
   Home, Info, GraduationCap, School, BookOpen, BookHeart, CalendarDays, Clock, Newspaper, Megaphone, Images, Camera, Video, PlayCircle,
   Sparkles, Gamepad2, Trophy, Star, Shirt, ShoppingBag, Gift, MessageCircle, Mail, Phone, MapPin, Map, Users, Baby, Smile, Heart, HandHeart,
-  Hand, Church, Music, Mic, Sun, Brush, Shield, ShieldCheck, Bell, BadgeHelp,
+  Hand, Church, Music, Mic, Sun, Brush, Shield, ShieldCheck, Bell, BadgeHelp, FolderOpen, Library,
 };
 export const ICON_NAMES = Object.keys(ICONS);
 

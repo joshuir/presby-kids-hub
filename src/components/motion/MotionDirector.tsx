@@ -33,7 +33,7 @@ export function motionLevel(setting?: string): MotionLevel {
 }
 
 /** CMS on/off switches for individual effects (anything but "no" means on). */
-export type FxKey = "fxCursor" | "fxSpotlight" | "fxScramble" | "fxParallax" | "fxMagnetic" | "fxTilt" | "fxHeroIntro" | "fxProgress" | "fxPageFade";
+export type FxKey = "fxCursor" | "fxSpotlight" | "fxScramble" | "fxParallax" | "fxMagnetic" | "fxTilt" | "fxHeroIntro" | "fxProgress" | "fxPageFade" | "fx3d";
 export const fxOn = (s: object, k: FxKey) => (s as Record<string, unknown>)[k] !== "no";
 
 /** Use inside components to respect the visitor's and the CMS's motion setting. */

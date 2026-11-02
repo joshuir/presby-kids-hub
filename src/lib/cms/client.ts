@@ -1,5 +1,6 @@
 "use client";
 
+import { currentLessons } from "@/lib/format";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SEEDS } from "./seed";
 import { isLive, type CollectionName, type DocFor } from "./types";
@@ -62,9 +63,13 @@ export function getPublic<C extends ContentCol>(col: C): Promise<DocFor<C>[]> {
         const { data: has } = await supa().rpc("kh_public_has", { col: ns(col) });
         if (has) return items;
         const seed = await seedFor(col);
-        return seed.filter(
+        const live = seed.filter(
           (d) => isLive(d as never) || (["lessons", "events", "posts"].includes(col) && (d as { status?: string }).status === "archived"),
         );
+        // families only see each class's current lesson (same rule as the database)
+        if (col === "lessons") return currentLessons(live as never) as unknown as DocFor<C>[];
+        if (col === "resources") return live.filter((d) => ((d as { visibility?: string }).visibility ?? "public") === "public");
+        return live;
       })().catch((e) => {
         cache.delete(key);
         throw e;
@@ -218,9 +223,34 @@ export function downloadUrl(url: string) {
   return url;
 }
 
+// ---------------- safe uploads ----------------
+
+const MB = 1024 * 1024;
+const TYPES: Record<string, string[]> = {
+  image: ["jpg", "jpeg", "png", "webp", "gif"],
+  video: ["mp4", "webm", "mov"],
+  audio: ["mp3", "m4a", "wav"],
+  doc: ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt"],
+};
+const MIME_OK = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|x-m4a|wav|x-wav)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|presentationml\.presentation|spreadsheetml\.sheet)|vnd\.ms-(powerpoint|excel))|text\/plain)$/;
+
+/** Checks a file before upload: allowed type (by extension and browser-reported type) and size. Throws a friendly message. */
+export function checkUpload(file: File, maxMb = 50) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const allowed = Object.values(TYPES).flat();
+  if (!allowed.includes(ext)) throw new Error(`“.${ext}” files can’t be uploaded. Use images (JPG, PNG, WebP, GIF), video (MP4, WebM, MOV), audio (MP3, M4A, WAV) or documents (PDF, Word, PowerPoint, Excel, TXT).`);
+  if (file.type && !MIME_OK.test(file.type)) throw new Error("That file type isn’t allowed.");
+  if (file.size > maxMb * MB) throw new Error(`That file is ${(file.size / MB).toFixed(1)} MB — the limit is ${maxMb} MB.`);
+  if (!file.size) throw new Error("That file is empty.");
+}
+
+const safeName = (name: string) => name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+/, "").slice(-60) || "file";
+const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
+
 export async function uploadMedia(file: File) {
-  const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-60);
-  const path = `cm/${Date.now().toString(36)}-${safe}`;
+  checkUpload(file, 50);
+  const safe = safeName(file.name);
+  const path = `cm/${Date.now().toString(36)}-${rand()}-${safe}`;
   const { error } = await supa().storage.from("media").upload(path, file, {
     contentType: file.type || undefined,
     cacheControl: "31536000",
@@ -388,4 +418,39 @@ export async function staffAction(body: StaffAction): Promise<{ ok: true; email?
   const j = (await r.json().catch(() => ({}))) as { ok?: boolean; email?: string; error?: string };
   if (!r.ok || !j.ok) throw new Error(j.error || "Couldn’t save — please try again.");
   return { ok: true, email: j.email };
+}
+
+// ---------------- resource vault (private files) ----------------
+
+/** Uploads to the private vault. Returns the stored path and file details. */
+export async function uploadVault(file: File) {
+  checkUpload(file, 100);
+  const path = `v/${new Date().getFullYear()}/${Date.now().toString(36)}-${rand()}-${safeName(file.name)}`;
+  const { error } = await supa().storage.from("vault").upload(path, file, { contentType: file.type || undefined, cacheControl: "3600", upsert: false });
+  if (error) throw new Error(errMsg(error));
+  return { path, name: file.name, type: file.type, size: file.size };
+}
+
+/**
+ * A short-lived link to a vault file. The database decides: public resources open for everyone,
+ * teacher resources only for signed-in teachers/admins, admin resources only for vault managers.
+ */
+export async function vaultLink(path: string, downloadName?: string) {
+  const { data, error } = await supa().storage.from("vault").createSignedUrl(path, 300, downloadName ? { download: downloadName } : undefined);
+  if (error || !data?.signedUrl) throw new Error(/not.?found|row-level|permission|unauthori/i.test(errMsg(error)) ? "You don’t have access to this file." : errMsg(error) || "Couldn’t open the file.");
+  return data.signedUrl;
+}
+
+export async function deleteVault(path: string) {
+  const { error } = await supa().storage.from("vault").remove([path]);
+  if (error) throw new Error(errMsg(error));
+}
+
+/** Teacher/admin-only resources (the database checks who is asking). */
+export async function restrictedResources(): Promise<DocFor<"resources">[] | null> {
+  const { data: s } = await supa().auth.getSession();
+  if (!s.session) return null;
+  const { data, error } = await supa().rpc("cm_resources_restricted");
+  if (error) return null;
+  return (data ?? []) as DocFor<"resources">[];
 }

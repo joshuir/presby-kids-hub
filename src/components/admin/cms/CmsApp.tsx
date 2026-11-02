@@ -11,6 +11,7 @@ import { Dashboard } from "./Dashboard";
 import { ThemeEditor } from "./ThemeEditor";
 import { HeroLayoutEditor } from "./HeroLayoutEditor";
 import { SocialEditor } from "./SocialEditor";
+import { TeacherArea } from "./TeacherArea";
 import { NavigationEditor } from "./NavigationEditor";
 import { FooterEditor } from "./FooterEditor";
 import { LayoutEditor } from "./LayoutEditor";
@@ -49,7 +50,7 @@ function Cms() {
       if (!def) return false;
       if (t === "team") return isOwner;
       if (!def.perm) return true;
-      return isOwner || perms.includes(def.perm);
+      return isOwner || (Array.isArray(def.perm) ? def.perm : [def.perm]).some((p) => perms.includes(p));
     },
     [isOwner, perms],
   );
@@ -153,7 +154,7 @@ function Cms() {
     </nav>
   );
 
-  const collectionTabs: CmsTab[] = ["heroes", "custompages", "blocks", "posts", "events", "gallery", "classes", "lessons", "teachers", "faqs", "milestones", "units", "questions", "mascots", "leaderboard", "products"];
+  const collectionTabs: CmsTab[] = ["heroes", "custompages", "blocks", "posts", "events", "gallery", "classes", "lessons", "teachers", "faqs", "milestones", "units", "questions", "mascots", "leaderboard", "products", "resources"];
 
   return (
     <div className="min-h-dvh bg-[#F6F7F9] text-slate-900 [font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe_UI',Roboto,sans-serif]" data-cms>
@@ -185,6 +186,7 @@ function Cms() {
           {tab === "herolayout" ? <HeroLayoutEditor /> : null}
           {tab === "navigation" ? <NavigationEditor /> : null}
           {tab === "social" ? <SocialEditor /> : null}
+          {tab === "teaching" ? <TeacherArea /> : null}
           {tab === "footer" ? <FooterEditor /> : null}
           {tab === "layouts" ? <LayoutEditor onEditBlock={(id) => go("blocks", { id })} onNewBlock={() => go("blocks", { isNew: true })} /> : null}
           {tab === "copy" ? <CopyEditor /> : null}

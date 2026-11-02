@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, BookOpen, CalendarClock, DoorOpen, ShieldCheck, Target, User } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarClock, DoorOpen, Lock, ShieldCheck, Target, User } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { Loading } from "@/components/site/LoadState";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
@@ -10,6 +10,7 @@ import { GroupArt } from "@/components/art/Illustrations";
 import { Avatar } from "@/components/blocks/Teachers";
 import { AlbumCard } from "@/components/blocks/AlbumCard";
 import { classLessons, fmtDate } from "@/lib/format";
+import { useLessonArchive } from "@/lib/lessonArchive";
 import { useContent } from "@/lib/useContent";
 
 export function ClassPage() {
@@ -17,6 +18,7 @@ export function ClassPage() {
   const id = sp.get("c") ?? sp.get("id") ?? "";
   const classes = useContent("classes");
   const lessons = useContent("lessons") ?? [];
+  const archive = useLessonArchive();
   const teachers = useContent("teachers") ?? [];
   const gallery = useContent("gallery") ?? [];
   if (!classes) return <Loading label="Loading class…" />;
@@ -29,7 +31,8 @@ export function ClassPage() {
       </Container>
     );
   }
-  const { current, previous } = classLessons(lessons, c.id);
+  const { current } = classLessons(lessons, c.id);
+  const previous = Array.isArray(archive) ? classLessons(archive, c.id).list.filter((l) => l.lessonDate < (current?.lessonDate ?? "9999") && l.id !== current?.id) : [];
   const team = c.teacherIds.map((tid) => teachers.find((t) => t.id === tid)).filter(Boolean) as typeof teachers;
   const lessonHref = (slug: string) => `/classes/lesson/?c=${c.id}&l=${slug}`;
 
@@ -115,8 +118,18 @@ export function ClassPage() {
 
       <Container className="mt-16">
         <h2 className="font-display text-3xl font-extrabold">Previous lessons</h2>
-        <p className="mt-1 text-ink/60">Missed a Sunday? Every lesson stays here with its story, questions and resources.</p>
-        {previous.length ? (
+        {!Array.isArray(archive) ? (
+          <div className="card mt-5 flex flex-wrap items-center gap-4 p-5" data-testid="archive-locked">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-soft text-blueBrand-700"><Lock className="h-6 w-6" aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-lg font-bold">For teachers and ministry leaders</span>
+              <span className="block text-sm text-ink/60">{archive === "denied" ? "Your account doesn't have teacher access — ask the main admin." : "Earlier lessons are kept in the teachers' archive. This week's lesson is above."}</span>
+            </span>
+            {archive === "out" ? <a href={`/admin/?next=${encodeURIComponent(`/classes/view/?c=${c.id}`)}`} className="btn btn-ghost">Teacher sign in</a> : null}
+          </div>
+        ) : null}
+        {Array.isArray(archive) ? <p className="mt-1 text-ink/60">Every lesson this class has taught — visible to you because you&apos;re signed in as a teacher.</p> : null}
+        {!Array.isArray(archive) ? null : previous.length ? (
           <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3">
             {previous.map((l) => {
               const d = new Date(l.lessonDate + "T12:00");

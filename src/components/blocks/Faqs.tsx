@@ -1,5 +1,6 @@
 "use client";
 
+import { JsonLd } from "@/components/site/JsonLd";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -16,6 +17,7 @@ export function Faqs({ askHref = "/contact/#form-title" }: { askHref?: string })
   const list = faqs.filter((f) => cat === "All questions" || f.category === cat).sort((a, b) => cats.indexOf(a.category) - cats.indexOf(b.category));
   return (
     <div>
+      {faqs.length ? <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.slice(0, 30).map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) }} /> : null}
       <Dropdown
         label="Topic"
         hideLabel

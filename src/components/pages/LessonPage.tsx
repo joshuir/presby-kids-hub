@@ -3,9 +3,12 @@
 import { VerseChallenge } from "@/components/games/VerseChallenge";
 import { Buddy } from "@/components/games/Mascot";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { SplitWords } from "@/components/motion/SplitWords";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Download, FileText, HandHeart, Image as ImageIcon, Music, Printer, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenText, Download, FileText, HandHeart, Image as ImageIcon, Lock, Music, Music2, Play, Printer, Sparkles, Target } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { Loading } from "@/components/site/LoadState";
 import { VideoEmbed } from "@/components/ui/VideoEmbed";
@@ -13,9 +16,33 @@ import { downloadUrl } from "@/lib/cms/client";
 import { classLessons, fmtDate } from "@/lib/format";
 import { useContent } from "@/lib/useContent";
 import { useAdminLessons } from "./useAdminPreview";
-import type { ResourceItem } from "@/lib/cms/types";
+import { useLessonArchive } from "@/lib/lessonArchive";
+import { RichText } from "@/components/ui/RichText";
+import type { LessonDoc, ResourceItem } from "@/lib/cms/types";
 
 const RES_ICON: Record<ResourceItem["kind"], typeof FileText> = { notes: FileText, worksheet: FileText, activity: Sparkles, audio: Music, image: ImageIcon, other: Download };
+
+const VersePlayer = dynamic(() => import("@/components/remotion/VersePlayer"), { ssr: false, loading: () => <div className="grid aspect-square w-full place-items-center rounded-3xl bg-sky-soft text-sm font-bold text-blueBrand-700">Loading the video…</div> });
+
+/** Animated memory-verse video (Remotion), loaded only when someone presses play. */
+function VerseVideo({ verse, reference, title }: { verse: string; reference: string; title: string }) {
+  const [on, setOn] = useState(false);
+  return (
+    <section className="no-print mt-6" data-lesson="verse-video">
+      {on ? (
+        <div className="mx-auto max-w-md"><VersePlayer verse={verse} reference={reference} title={title} /></div>
+      ) : (
+        <button type="button" onClick={() => { setOn(true); track("verse_video_play", { lesson: title }); }} className="group flex w-full items-center gap-4 rounded-[1.6rem] border border-ink/10 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:shadow-card" data-testid="verse-video-play">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-coral text-white transition group-hover:scale-105"><Play className="h-6 w-6 translate-x-0.5" fill="currentColor" aria-hidden /></span>
+          <span>
+            <span className="block font-display text-xl font-bold">Watch the memory verse</span>
+            <span className="block text-sm text-ink/60">A short animated video to learn it by heart</span>
+          </span>
+        </button>
+      )}
+    </section>
+  );
+}
 
 export function LessonPage() {
   const sp = useSearchParams();
@@ -25,10 +52,27 @@ export function LessonPage() {
   const classes = useContent("classes");
   const pub = useContent("lessons");
   const drafts = useAdminLessons(!!preview);
+  const archive = useLessonArchive();
+  const arch = Array.isArray(archive) ? archive : null;
   if (!classes || !pub) return <Loading label="Loading lesson…" />;
-  const all = drafts ?? pub;
   const c = classes.find((x) => x.id === cid);
-  const l = all.find((x) => x.classId === cid && (x.slug === slug || x.id === preview));
+  const match = (x: LessonDoc) => x.classId === cid && (x.slug === slug || x.id === preview);
+  const l = (drafts ?? pub).find(match) ?? arch?.find(match);
+  if (c && !l && (archive === "loading")) return <Loading label="Loading lesson…" />;
+  if (c && !l && (archive === "out" || archive === "denied")) {
+    return (
+      <div data-testid="lesson-locked"><Container className="max-w-xl py-24 text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-sky-soft text-blueBrand-700"><Lock className="h-7 w-7" aria-hidden /></span>
+        <h1 className="mt-5 font-display text-4xl font-extrabold">This is a previous lesson</h1>
+        <p className="mt-3 text-lg text-ink/65">Earlier lessons are kept for teachers and ministry leaders. Families can always find this week&apos;s lesson on the class page.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href={`/classes/view/?c=${c.id}`} className="btn btn-primary">This week&apos;s lesson</Link>
+          {archive === "out" ? <a href={`/admin/?next=${encodeURIComponent(`/classes/lesson/?c=${cid}&l=${slug}`)}`} className="btn btn-ghost">Teacher sign in</a> : null}
+        </div>
+        {archive === "denied" ? <p className="mt-4 text-sm text-ink/55">Your account doesn&apos;t have teacher access — ask the main admin.</p> : null}
+      </Container></div>
+    );
+  }
   if (!c || !l) {
     return (
       <Container className="py-24 text-center">
@@ -37,7 +81,7 @@ export function LessonPage() {
       </Container>
     );
   }
-  const { list } = classLessons(pub, c.id);
+  const { list } = classLessons(arch ?? pub, c.id);
   const idx = list.findIndex((x) => x.id === l.id);
   const newer = idx > 0 ? list[idx - 1] : null;
   const older = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
@@ -70,20 +114,46 @@ export function LessonPage() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={l.bannerUrl} alt="" className="mb-6 aspect-[16/6] w-full rounded-[1.6rem] object-cover" />
         ) : null}
+        {l.mainThrust ? (
+          <section className="mb-6 flex items-start gap-4 rounded-[2rem] bg-sun p-6 sm:p-8" data-lesson="thrust">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/70"><Target className="h-6 w-6" aria-hidden /></span>
+            <div>
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-ink/60">Main thrust</h2>
+              <p className="mt-1 font-display text-2xl font-extrabold leading-snug sm:text-3xl">{l.mainThrust}</p>
+            </div>
+          </section>
+        ) : null}
         <figure className="rounded-[2rem] bg-blueBrand-600 p-6 text-white sm:p-8">
           <figcaption className="text-xs font-extrabold uppercase tracking-wider text-white/70">Memory verse</figcaption>
           <blockquote className="mt-2 font-display text-3xl font-extrabold leading-tight sm:text-4xl">“{l.memoryVerse}”</blockquote>
           <p className="mt-2 font-bold text-white/75">{l.memoryRef}</p>
         </figure>
 
+        {l.memoryVerse ? <VerseVideo verse={l.memoryVerse} reference={l.memoryRef} title={l.title} /> : null}
         {l.memoryVerse ? <VerseChallenge verse={l.memoryVerse} reference={l.memoryRef} /> : null}
 
         {l.introVideoUrl ? <div className="no-print mt-8"><VideoEmbed url={l.introVideoUrl} title={`${l.title} — intro`} /></div> : null}
 
+        {l.storyVideoUrl ? (
+          <section className="no-print mt-10" data-lesson="video">
+            <h2 className="font-display text-3xl font-extrabold">Watch the Bible story</h2>
+            <div className="mt-4 overflow-hidden rounded-[1.6rem]">
+              {/youtu|vimeo/.test(l.storyVideoUrl) ? <VideoEmbed url={l.storyVideoUrl} title={`${l.title} — Bible story`} /> : <video src={l.storyVideoUrl} controls preload="metadata" className="aspect-video w-full bg-black" />}
+            </div>
+          </section>
+        ) : null}
+
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <section className="card p-6">
-            <h2 className="font-display text-2xl font-bold">Lesson objective</h2>
-            <p className="mt-2 leading-7 text-ink/70">{l.objective}</p>
+          <section className="card p-6" data-lesson="objectives">
+            <h2 className="font-display text-2xl font-bold">Learning objectives</h2>
+            {l.objectives?.filter(Boolean).length ? (
+              <ul className="mt-3 grid gap-2">
+                {l.objectives.filter(Boolean).map((o, i) => (
+                  <li key={i} className="flex items-start gap-2.5 leading-7 text-ink/75"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blueBrand-500" />{o}</li>
+                ))}
+              </ul>
+            ) : <p className="mt-2 leading-7 text-ink/70">{l.objective}</p>}
+            {l.objectives?.filter(Boolean).length && l.objective ? <p className="mt-3 text-sm text-ink/55">{l.objective}</p> : null}
           </section>
           <section className="card p-6">
             <h2 className="font-display text-2xl font-bold">Topic</h2>
@@ -99,6 +169,39 @@ export function LessonPage() {
           </div>
           <p className="mt-4 font-bold text-blueBrand-700">Read it together: {l.bibleRef}</p>
         </section>
+
+        {l.content ? (
+          <section className="mt-10 rounded-[2rem] border border-ink/10 bg-white p-6 sm:p-8" data-lesson="content">
+            <h2 className="flex items-center gap-2 font-display text-3xl font-extrabold"><BookOpenText className="h-7 w-7 text-blueBrand-600" aria-hidden /> The full lesson</h2>
+            <RichText text={l.content} className="prose-kids mt-4 text-lg leading-8" />
+          </section>
+        ) : null}
+
+        {l.hymns?.filter(Boolean).length ? (
+          <section className="mt-10" data-lesson="hymns">
+            <h2 className="font-display text-3xl font-extrabold">Hymns &amp; songs</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {l.hymns.filter(Boolean).map((h, i) => {
+                const [title, num, link] = h.split("|").map((x) => x.trim());
+                const href = link && /^https:\/\//i.test(link) ? link : "";
+                const body = (
+                  <>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FFE8E1] text-coral"><Music2 className="h-5 w-5" aria-hidden /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{title}</span>
+                      {num ? <span className="text-sm text-ink/55">{num}</span> : null}
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={i}>
+                    {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="card flex items-center gap-3 p-4 transition hover:-translate-y-0.5">{body}</a> : <div className="card flex items-center gap-3 p-4">{body}</div>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
 
         {l.storyMedia?.length ? (
           <section className="no-print mt-10">
@@ -155,10 +258,20 @@ export function LessonPage() {
         ) : null}
 
         {l.flyerUrl ? (
-          <section className="no-print mt-10">
+          <section className="no-print mt-10" data-lesson="flyer">
             <h2 className="font-display text-2xl font-bold">Lesson flyer</h2>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={l.flyerUrl} alt={`${l.title} flyer`} className="mt-4 w-full max-w-md rounded-2xl shadow-card" />
+            {/\.pdf($|\?)/i.test(l.flyerUrl) ? (
+              <a href={downloadUrl(l.flyerUrl)} target="_blank" rel="noopener noreferrer" className="card mt-4 flex max-w-md items-center gap-3 p-4">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-sky-soft text-blueBrand-700"><FileText className="h-5 w-5" aria-hidden /></span>
+                <span className="flex-1 font-bold">Download the flyer (PDF)</span>
+                <Download className="h-5 w-5 text-ink/40" aria-hidden />
+              </a>
+            ) : (
+              <a href={l.flyerUrl} target="_blank" rel="noopener noreferrer" className="mt-4 block max-w-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={l.flyerUrl} alt={`${l.title} flyer`} loading="lazy" className="w-full rounded-2xl shadow-card" />
+              </a>
+            )}
           </section>
         ) : null}
 
@@ -197,6 +310,11 @@ export function LessonPage() {
               <ArrowLeft className="h-5 w-5" aria-hidden />
               <span><span className="block text-xs font-bold uppercase text-ink/50">Previous lesson</span><span className="font-bold">{older.title}</span></span>
             </Link>
+          ) : !arch ? (
+            <a href={`/admin/?next=${encodeURIComponent(`/classes/view/?c=${c.id}`)}`} className="card flex items-center gap-3 p-4 text-ink/70">
+              <Lock className="h-5 w-5" aria-hidden />
+              <span><span className="block text-xs font-bold uppercase text-ink/50">Previous lessons</span><span className="font-bold">For teachers — sign in</span></span>
+            </a>
           ) : <span />}
           {newer ? (
             <Link href={href(newer.slug)} className="card flex items-center justify-end gap-3 p-4 text-right">

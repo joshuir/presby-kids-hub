@@ -35,6 +35,10 @@ const GROUPS: { title: string; items: { key: string; label: string; help?: strin
     { key: "mascots", label: "Mascots" },
     { key: "leaderboard", label: "Leaderboard" },
   ] },
+  { title: "Teaching", items: [
+    { key: "teaching", label: "Teacher access", help: "Open previous lessons and teacher-only resources (view only)" },
+    { key: "resources", label: "Resource vault", help: "Upload, organise and remove resources, including admin-only files" },
+  ] },
   { title: "Shop", items: [{ key: "products", label: "Clothing & orders" }] },
   { title: "People & inbox", items: [
     { key: "messages", label: "Messages & registrations" },

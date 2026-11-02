@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { useState } from "react";
 import { MailCheck } from "lucide-react";
@@ -34,6 +35,7 @@ export function Newsletter() {
               try {
                 await submitForm("subscribe", { name: String(fd.get("name") ?? ""), email: String(fd.get("email") ?? "") });
                 setState("done");
+                track("newsletter_signup", { form: "newsletter" });
               } catch (x) {
                 setErr((x as Error).message);
                 setState("error");

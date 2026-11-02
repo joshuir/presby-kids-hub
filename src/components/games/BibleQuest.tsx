@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
@@ -529,6 +530,7 @@ export function BibleQuest() {
   };
 
   const start = (unit: UnitDoc, kind: NodeKind, who: Player | null = player) => {
+    track("game_start", { unit: unit.title, mode: String(kind) });
     if (!questions || !who) return;
     const qs = buildLesson(questions, unit, kind, new Set(who.seen));
     if (!qs.length) {

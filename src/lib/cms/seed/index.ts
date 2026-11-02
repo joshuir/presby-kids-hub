@@ -211,6 +211,7 @@ export const seedCustomPages: CustomPageDoc[] = [
 export const SEEDS: Record<CollectionName, Array<{ id: string }>> = {
   blocks: seedBlocks,
   custompages: seedCustomPages,
+  resources: [],
   settings: seedSettings,
   teachers: seedTeachers,
   posts: seedPosts,

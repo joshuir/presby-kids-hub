@@ -10,30 +10,32 @@ export const HERO_ELEMENTS: { id: string; label: string; kind: "text" | "image" 
   { id: "badge", label: "Badge above the heading", kind: "chip", resizable: "size" },
   { id: "heading", label: "Heading", kind: "text", resizable: "width" },
   { id: "subtitle", label: "Subtitle", kind: "text", resizable: "width" },
-  { id: "buttons", label: "Buttons", kind: "chip", resizable: "size" },
   { id: "times", label: "Service times", kind: "text", resizable: "width" },
   { id: "image", label: "Main picture", kind: "image", resizable: "width" },
-  { id: "logo", label: "Logo badge", kind: "image", resizable: "width" },
+  { id: "logo", label: "Sticker (dove by default)", kind: "image", resizable: "width" },
   { id: "classes", label: "“9 classes” label", kind: "chip", resizable: "size" },
   { id: "teachers", label: "“Safe & trained teachers” label", kind: "chip", resizable: "size" },
-  { id: "lesson", label: "“This Sunday” lesson card", kind: "chip", resizable: "size" },
+  { id: "photo2", label: "Polaroid photo 1", kind: "image", resizable: "width" },
+  { id: "photo3", label: "Polaroid photo 2", kind: "image", resizable: "width" },
+  { id: "sticker", label: "Second sticker (sun by default)", kind: "chip", resizable: "size" },
 ];
 
 /** The canvas is this shape at every desktop width, so a layout looks the same on any screen. */
 export const HERO_CANVAS_RATIO = 1216 / 660;
 
 export const DEFAULT_HERO_LAYOUT: HeroLayout = {
-  badge: { x: 0, y: 6, s: 1 },
-  heading: { x: 0, y: 14, w: 54, s: 1 },
-  subtitle: { x: 0, y: 56, w: 42, s: 1 },
-  buttons: { x: 0, y: 72, s: 1 },
-  times: { x: 0, y: 85, w: 56, s: 1 },
-  image: { x: 57, y: 8, w: 39, z: 1 },
-  logo: { x: 53.5, y: 3, w: 9, z: 3 },
-  classes: { x: 86, y: 12, s: 1, z: 3 },
-  teachers: { x: 70, y: 72, s: 1, z: 3 },
-  // the text card used to sit on top of the picture — hidden by default for a cleaner look
-  lesson: { x: 52, y: 58, s: 1, z: 3, hidden: true },
+  badge: { x: 0, y: 8, s: 1 },
+  heading: { x: 0, y: 17, w: 54, s: 1 },
+  subtitle: { x: 0, y: 61, w: 42, s: 1 },
+  times: { x: 0, y: 80, w: 52, s: 1 },
+  image: { x: 59, y: 9, w: 34, z: 1 },
+  logo: { x: 54.5, y: 2, w: 8.5, z: 3 },
+  photo2: { x: 54, y: 60, w: 12, z: 2 },
+  photo3: { x: 89, y: 47, w: 10.5, z: 2 },
+  sticker: { x: 90, y: 1, s: 1, z: 3 },
+  // small labels that used to sit on top of the picture — off by default for a cleaner look
+  classes: { x: 86, y: 12, s: 1, z: 3, hidden: true },
+  teachers: { x: 70, y: 72, s: 1, z: 3, hidden: true },
 };
 
 const num = (v: unknown, d: number, lo: number, hi: number) => {

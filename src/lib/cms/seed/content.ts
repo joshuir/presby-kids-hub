@@ -170,14 +170,40 @@ This website is run by the children's ministry of Presbyterian Church, Accra.
 - **Clothing requests** — the item, colour and size you ask about, with your contact details.
 - **Bible games** — the nickname and mascot a child chooses, XP, streaks and badges. No real names or emails are needed to play. Progress is saved on your device.
 
-## Cookies and storage
-We don't use advertising or tracking cookies. Your device stores game progress and admin sign-in only.
+## Cookies and analytics
+Necessary storage keeps staff signed in, remembers your shopping bag and game progress, and records your cookie choice. With your permission we use Google Analytics to count visits anonymously (IP addresses are shortened). Marketing cookies are off unless you switch them on. See our [cookie policy](/cookies/) — you can change your choice at any time from "Cookie settings" at the bottom of every page.
+
+## Children's data
+Children never need to give a real name, email or photo to use this site. Photos of children appear only with their parent's consent, and we never name or tag children.
+
+## How long we keep it
+Messages and registrations are kept for up to 2 years, then deleted. Orders are kept for 6 years for accounting.
+
+## Your rights
+Under Ghana's Data Protection Act, 2012 (Act 843) — and the UK/EU GDPR for families abroad — you can ask to see, correct or delete your information, object to how we use it, or withdraw consent. Email us and we'll reply within a month. You can also complain to the Data Protection Commission of Ghana.
 
 ## How we use it
 Only to reply to you, send the updates you asked for and run the ministry. We never sell your data.
 
 ## Your choices
 Ask us to see, correct or delete your details at any time, and unsubscribe from updates whenever you like.`,
+    cookiesBody: `## What cookies are
+Cookies and similar storage are small files a website keeps on your device.
+
+## Necessary (always on)
+- **Staff sign-in** — keeps ministry staff signed in to the content manager.
+- **Shopping bag** — remembers clothing you've added.
+- **Game progress** — a child's nickname, mascot, XP and badges are saved on this device.
+- **cm_consent** — remembers your cookie choice (6 months).
+
+## Analytics (only if you allow them)
+- **Google Analytics (_ga, _ga_*)** — anonymous statistics about which pages are visited and how people find us, so we can improve the site. Kept for up to 14 months. IP addresses are shortened.
+
+## Marketing (only if you allow them)
+- **Google advertising cookies** — measure our campaigns and show relevant church events. Off unless you switch them on.
+
+## Changing your mind
+Choose "Cookie settings" at the bottom of any page, or use the button above. You can also clear cookies in your browser settings.`,
     termsBody: `## Using this website
 This website shares information about the children's ministry, lessons, events and resources. Please use it respectfully.
 
@@ -234,6 +260,22 @@ const LESSONS: L[] = [
     objective: "Children will be able to retell the parable and name one practical way to show kindness to someone different from them.",
     memoryVerse: "Love your neighbour as yourself.",
     memoryRef: "Luke 10:27",
+    mainThrust: "God's love makes us neighbours to everyone — especially people who are hurting.",
+    objectives: ["Retell the parable of the Good Samaritan in their own words", "Explain who our 'neighbour' is", "Name one kind thing they will do for someone this week"],
+    hymns: ["Jesus Loves Me|Children's hymn|", "Jesus Bids Us Shine|Children's hymn|"],
+    content: `## Welcome (5 min)
+Greet each child by name. Ask: "Has anyone ever helped you when you were hurt?"
+
+## Bible story (15 min)
+Read Luke 10:25–37 together. Act it out: choose a traveller, robbers, a priest, a Levite and the Samaritan.
+
+## Talk together (10 min)
+- Why did the first two travellers walk past?
+- What did the Samaritan give up to help?
+- Who might need a kind friend at your school?
+
+## Respond (10 min)
+Make the kindness map (see the activity), then pray together.`,
     story: `One day a man who knew a lot about God's law asked Jesus a question: "What must I do to have eternal life?" Jesus asked what the law said, and the man answered: love God with everything you have, and love your neighbour as yourself. "Then who is my neighbour?" the man asked.
 
 Jesus told a story. A man was walking from Jerusalem down to Jericho when robbers attacked him. They took his clothes, hurt him badly and left him lying by the road.
@@ -257,6 +299,9 @@ Then a Samaritan came. Samaritans and Jews did not get along, but when this Sama
     objective: "Children will learn that Jesus has power over nature and that they can pray when afraid.",
     memoryVerse: "When I am afraid, I will put my trust in You.",
     memoryRef: "Psalm 56:3",
+    mainThrust: "Jesus is stronger than every storm, so we can trust Him when we are afraid.",
+    objectives: ["Tell what happened when Jesus spoke to the wind and waves", "Name something that makes them afraid", "Learn to pray when they feel scared"],
+    hymns: ["Master, the Tempest Is Raging|Hymn|", "Be Still, My Soul|Hymn|"],
     story: `At the end of a long day of teaching, Jesus said to His disciples, "Let's cross to the other side of the lake." They got into a boat, and Jesus, tired, fell asleep on a cushion at the back.
 
 Suddenly a fierce storm blew up. Huge waves crashed over the sides, and the boat began to fill with water. The disciples were terrified.
@@ -278,6 +323,9 @@ They woke Jesus: "Teacher, don't You care that we're going to drown?" Jesus stoo
     objective: "Children will learn that meeting Jesus changed how Zacchaeus lived.",
     memoryVerse: "The Son of Man came to seek and to save that which was lost.",
     memoryRef: "Luke 19:10",
+    mainThrust: "Meeting Jesus changes us from the inside out.",
+    objectives: ["Retell how Zacchaeus met Jesus", "Explain how Zacchaeus changed", "Think of one thing they can make right"],
+    hymns: ["Zacchaeus Was a Wee Little Man|Children's song|", "Jesus Loves Me|Children's hymn|"],
     story: `Jesus was passing through Jericho, and a big crowd lined the streets. A man named Zacchaeus wanted to see Him. Zacchaeus was a chief tax collector — rich, and not very liked, because he cheated people.
 
 Zacchaeus was also short, so he couldn't see over the crowd. He ran ahead and climbed a sycamore-fig tree.
@@ -411,11 +459,14 @@ export const seedUnits: UnitDoc[] = [
   U("early-church", 6, "The Early Church", "⛓️", "#0EA5E9", "NT", ["Paul and Silas in Philippi"], "Brave believers who sang even in prison."),
 ];
 
-const H = (id: string, page: string, eyebrow: string, title: string, intro: string, photos: Array<keyof typeof KIDS>, cta: [string, string] | null = null, cta2: [string, string] | null = null, style = "collage"): HeroDoc => ({
+const HERO_STYLE: Record<string, string> = { resources: "scatter", about: "poster", classes: "scatter", events: "strip", blog: "poster", gallery: "strip", contact: "poster", games: "scatter", collection: "scatter", safeguarding: "poster", accessibility: "poster" };
+// heroes have no buttons (the cta arguments are kept only so older calls still compile)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const H = (id: string, page: string, eyebrow: string, title: string, intro: string, photos: Array<keyof typeof KIDS>, _cta: [string, string] | null = null, _cta2: [string, string] | null = null, style = HERO_STYLE[id] ?? "poster"): HeroDoc => ({
   id, page, eyebrow, title, intro,
   image: photos[0] ? kid(photos[0], 1400, 1100) : "",
   images: photos.slice(1).map((p) => kid(p, 800, 1000)),
-  ctaLabel: cta?.[0] ?? "", ctaUrl: cta?.[1] ?? "", cta2Label: cta2?.[0] ?? "", cta2Url: cta2?.[1] ?? "",
+  ctaLabel: "", ctaUrl: "", cta2Label: "", cta2Url: "",
   style, status: "published",
 });
 
@@ -431,6 +482,7 @@ export const seedHeroes: HeroDoc[] = [
   H("collection", "Clothing", "Kids Zone · Clothing", "Wear your *faith*.", "Soft tees, hoodies and long sleeves with Bible-inspired prints — choose your colour and size, then request yours.", [], ["Shop the collection", "#shop"], null, "plain"),
   H("safeguarding", "Safeguarding", "Safeguarding", "Safe to learn, *free to play*.", "How we keep every child safe — from vetting teachers to check-in and photos.", [], null, null, "plain"),
   H("accessibility", "Accessibility", "Accessibility", "A website for *everyone*.", "How we make this site and our classrooms work for every child and family.", [], null, null, "plain"),
+  H("resources", "Resources", "Resource vault", "Everything in *one place*.", "Programmes, hymnals, lesson materials, flyers and videos from the children's ministry — search, filter and download.", ["girlUniform", "classroom", "kidsSmiling"]),
   H("privacy", "Privacy", "Privacy", "Your *privacy*.", "What we collect, why, and the choices you have.", [], null, null, "plain"),
   H("terms", "Terms", "Terms", "Terms of *use*.", "The simple rules for using this website.", [], null, null, "plain"),
 ];

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -116,6 +117,7 @@ export function CheckoutPage() {
         provider: provider as Provider,
       });
       rememberOrder(o.ref, c.phone.trim());
+      track("begin_checkout", { currency: o.currency, value: o.total, payment_type: o.provider, items: items.length });
       if (o.provider === "later") return finish(o.ref);
       setPending(o);
       await pay(o);

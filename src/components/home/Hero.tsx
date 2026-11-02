@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
-import { ArrowRight, BookOpen, ShieldCheck, Users } from "lucide-react";
+import { ShieldCheck, Users } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { HeroArt } from "@/components/art/Illustrations";
 import { parts, useSettings, useCopy } from "@/lib/site";
 import { useContent } from "@/lib/useContent";
-import { classLessons } from "@/lib/format";
 import { resolveHeroLayout } from "@/lib/heroLayout";
 import { cn } from "@/lib/cn";
+import { kid, sized } from "@/lib/img";
+import { HeroScene } from "@/components/motion/HeroScene";
+import { DragToy, StickerArt } from "./Stickers";
 
 const RM = "(prefers-reduced-motion: reduce)";
 function subscribeRM(cb: () => void) {
@@ -85,11 +86,11 @@ function TypedWord({ words: raw, mode = "type", speed = 1, hold = false, startEm
   );
 }
 
+const DEFAULT_PHOTOS = [kid("girlLaugh", 480, 580), kid("boysExcited", 420, 500)];
+
 export function Hero() {
   const s = useSettings();
-  const lessons = useContent("lessons") ?? [];
   const classes = useContent("classes") ?? [];
-  const featured = lessons.find((l) => l.id === s.featuredLessonId) ?? classLessons(lessons, classes[0]?.id ?? "").current;
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -115,10 +116,12 @@ export function Hero() {
     };
   };
   const show = (id: string) => !L[id].hidden;
+  const photos = (s.heroPhotos?.length ? s.heroPhotos : DEFAULT_PHOTOS).filter(Boolean);
 
   return (
     <section ref={ref} className="relative overflow-hidden">
       <div aria-hidden className="dot-grid absolute inset-0 bg-[linear-gradient(180deg,#EAF1FF_0%,#FBFAF7_100%)] [mask-image:linear-gradient(180deg,#000_55%,transparent)]" />
+      <HeroScene avoid="left" density={0.9} />
       <Container className="relative pb-16 pt-10 sm:pt-14 lg:pb-20">
         {/* desktop: a fixed-shape canvas (positions in %, text sized to the canvas) */}
         <div data-hero-canvas className="relative lg:aspect-[1216/660] lg:w-full lg:[container-type:inline-size]">
@@ -143,14 +146,6 @@ export function Hero() {
                 <p data-h style={{ "--i": 4 } as React.CSSProperties} className="text-lg leading-8 text-ink/65 lg:text-[1.5cqw] lg:leading-[1.7]">{s.heroSubtitle}</p>
               </div>
             ) : null}
-            {show("buttons") ? (
-              <div {...place("buttons", "mt-7")}>
-                <div data-h style={{ "--i": 5 } as React.CSSProperties} className="flex flex-wrap gap-3">
-                  <Link href={t("home.hero.cta1Url") || "/classes/"} className="btn btn-primary" data-magnetic>{t("home.hero.cta1")} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-                  <Link href={t("home.hero.cta2Url") || "/about/#team"} className="btn btn-ghost" data-magnetic>{t("home.hero.cta2")} <Users className="h-4 w-4" aria-hidden /></Link>
-                </div>
-              </div>
-            ) : null}
             {show("times") ? (
               <ul {...place("times", "mt-7 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:gap-x-6")}>
                 {s.serviceTimes.map(parts).map(([a, b], i) => (
@@ -173,10 +168,11 @@ export function Hero() {
             ) : null}
             {show("logo") ? (
               <div {...place("logo", "absolute -left-3 -top-4 w-24 sm:-left-6 sm:w-28")}>
-                <div data-chip style={{ "--i": 0 } as React.CSSProperties} className="grid aspect-square w-full place-items-center rounded-full bg-white shadow-card ring-4 ring-sun/60">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.logoUrl || "/brand/logo.png"} alt={`${s.siteName} crest`} width={72} height={81} className="h-[72%] w-auto" />
-                </div>
+                <DragToy>
+                  <div data-chip style={{ "--i": 0 } as React.CSSProperties}>
+                    <StickerArt kind={s.heroSticker || "dove"} image={s.heroSticker === "crest" ? s.logoUrl : s.heroStickerImage} className="w-full" />
+                  </div>
+                </DragToy>
               </div>
             ) : null}
             {show("classes") ? (
@@ -187,13 +183,25 @@ export function Hero() {
                 </div>
               </div>
             ) : null}
-            {featured && show("lesson") ? (
-              <div {...place("lesson", "absolute -left-2 bottom-20 max-w-[220px] sm:-left-8")}>
-                <Link data-chip style={{ "--i": 2 } as React.CSSProperties} href={`/classes/lesson/?c=${featured.classId}&l=${featured.slug}`} className="block rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink/5 lg:max-w-[220px]">
-                  <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-blueBrand-600"><BookOpen className="h-3.5 w-3.5" aria-hidden /> This Sunday</span>
-                  <span className="mt-0.5 block font-display text-base font-bold leading-tight">{featured.title}</span>
-                  <span className="text-xs text-ink/55">{featured.bibleRef}</span>
-                </Link>
+            {show("photo2") && photos[0] ? (
+              <div {...place("photo2", "absolute -left-4 bottom-[-6%] w-[34%] sm:-left-8")}>
+                <figure data-chip style={{ "--i": 2 } as React.CSSProperties} className="cm-float -rotate-[7deg] rounded-[1.1rem] bg-white p-1.5 pb-5 shadow-[0_24px_50px_-22px_rgba(11,21,48,.55)] ring-1 ring-ink/5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={sized(photos[0], 480, 580)} alt="" decoding="async" className="aspect-[5/6] w-full rounded-[0.7rem] object-cover" />
+                </figure>
+              </div>
+            ) : null}
+            {show("photo3") && photos[1] ? (
+              <div {...place("photo3", "absolute -right-3 top-[38%] w-[28%] sm:-right-8")}>
+                <figure data-chip style={{ "--i": 3 } as React.CSSProperties} className="cm-float rotate-[6deg] rounded-[1.1rem] bg-white p-1.5 pb-5 shadow-[0_24px_50px_-22px_rgba(11,21,48,.55)] ring-1 ring-ink/5 [animation-delay:-2s]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={sized(photos[1], 420, 500)} alt="" decoding="async" className="aspect-[5/6] w-full rounded-[0.7rem] object-cover" />
+                </figure>
+              </div>
+            ) : null}
+            {show("sticker") ? (
+              <div {...place("sticker", "absolute -right-2 -top-6 w-20 sm:w-24")}>
+                <DragToy><StickerArt kind={s.heroSticker2 || "sun"} image={s.heroSticker2 === "crest" ? s.logoUrl : s.heroStickerImage} className="cm-spin-slow w-full lg:w-[7cqw]" /></DragToy>
               </div>
             ) : null}
             {show("teachers") ? (

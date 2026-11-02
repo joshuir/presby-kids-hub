@@ -5,6 +5,7 @@ import { BibleQuest } from "@/components/games/BibleQuest";
 import { PageLayout } from "@/components/site/PageLayout";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/games/" },
   title: "Bible Games",
   description: "Climb the Bible path: story units with four levels each, streaks, badges, a leaderboard and a mascot who cheers you on.",
 };

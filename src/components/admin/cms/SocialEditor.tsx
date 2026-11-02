@@ -115,10 +115,6 @@ export function SocialEditor() {
                           )}
                         </span>
                       </label>
-                      <label className="block">
-                        <span className="mb-1 block text-[13px] font-semibold text-slate-700">Button text</span>
-                        <input value={r.cta} placeholder={info.cta} aria-label={`Button text (account ${i + 1})`} onChange={(e) => update(i, { cta: e.target.value })} className={field} />
-                      </label>
                     </div>
                   </li>
                 );

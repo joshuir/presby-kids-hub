@@ -12,7 +12,15 @@ export const DEFAULT_MENU: MenuItem[] = [
   { label: "Classes", href: "/classes/", icon: "GraduationCap", mega: "classes" },
   { label: "Events", href: "/events/", icon: "CalendarDays" },
   { label: "Blog", href: "/blog/", icon: "Newspaper" },
-  { label: "Gallery", href: "/gallery/", icon: "Images" },
+  {
+    label: "Gallery",
+    href: "/gallery/",
+    icon: "Images",
+    children: [
+      { href: "/gallery/", label: "Photos & videos", description: "Albums from Sundays, camps and celebrations", icon: "Images" },
+      { href: "/gallery/resources/", label: "Resource vault", description: "Programmes, hymnals, lesson materials and flyers", icon: "FolderOpen" },
+    ],
+  },
   {
     label: "Kids Zone",
     href: "/games/",

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment } from "react";
 import { Eye, Heart, Sparkles, Star, Sun } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { PageHero } from "@/components/site/PageHero";
@@ -27,57 +27,13 @@ function useSections(lines?: string[]) {
   return listed.filter((x) => x.show);
 }
 
-/** Sticky jump-links for the About page; highlights the section in view. */
-function SectionNav({ sections }: { sections: { id: string; label: string }[] }) {
-  const SECTIONS = sections.map((x) => [x.id, x.label] as const);
-  const [active, setActive] = useState<string>(SECTIONS[0]?.[0] ?? "");
-  const bar = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const ul = bar.current;
-    const a = ul?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (ul && a && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: "smooth" });
-  }, [active]);
-  useEffect(() => {
-    const els = SECTIONS.map(([id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (vis) setActive(vis.target.id);
-      },
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [SECTIONS.map((x) => x[0]).join()]);
-  return (
-    <nav aria-label="On this page" className="print-skip sticky top-[84px] z-30 mt-8 flex justify-center px-4">
-      <ul ref={bar} className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-full border border-ink/10 bg-white/85 p-1.5 shadow-[0_8px_30px_-12px_rgba(15,23,42,.25)] backdrop-blur">
-        {SECTIONS.map(([id, label]) => (
-          <li key={id} className="shrink-0">
-            <a
-              href={`#${id}`}
-              aria-current={active === id ? "true" : undefined}
-              className={`block rounded-full px-4 py-2 text-sm font-bold transition ${active === id ? "bg-ink text-white" : "text-ink/65 hover:bg-ink/5 hover:text-ink"}`}
-            >
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 export function AboutPage() {
   const s = useSettings();
   const t = useCopy();
   const blocks = useContent("blocks");
   const legacy = useSections(s.aboutSections);
-  const labelOf = (id: string) => legacy.find((x) => x.id === id)?.label ?? DEFAULT_LABEL[id as SectionId] ?? id;
   // CMS → Page layouts wins; older sites fall back to Settings → About sections
   const order = resolveLayout("about", s.layouts?.about ?? [{ id: "hero" }, ...legacy.map((x) => ({ id: x.id }))]).filter((x) => !x.hidden);
-  const navItems = order.filter((x) => IDS.includes(x.id as SectionId)).map((x) => ({ id: x.id, label: labelOf(x.id) }));
   const chipIcons = [Heart, Star, Sun, Sparkles];
   const chipTones = ["bg-[#FFE8E1] text-[#C2410C]", "bg-sky-soft text-blueBrand-700", "bg-sun-soft text-[#9A6400]", "bg-[#DCFCE7] text-[#15803D]"];
   const chips = t("about.chips").split("|").map((x) => x.trim()).filter(Boolean);
@@ -97,17 +53,14 @@ export function AboutPage() {
       ) : null}
     </PageHero></div>
   );
-  const firstBuiltIn = order.findIndex((x) => IDS.includes(x.id as SectionId));
   return (
     <div>
-      {order.map(({ id }, idx) => {
+      {order.map(({ id }) => {
         if (id === "hero") return <Fragment key={id}>{hero}</Fragment>;
         if (id.startsWith("block:")) {
           const b = blocks?.find((x) => x.id === id.slice(6));
           return b ? <ContentBlock key={id} b={b} /> : null;
         }
-        // the jump bar sits just above the first built-in section
-        const nav = idx === firstBuiltIn && navItems.length > 1 ? <SectionNav sections={navItems} /> : null;
         const body =
           id === "about-us" ? <VisionMission /> :
           id === "team" ? (
@@ -117,7 +70,7 @@ export function AboutPage() {
               </Container>
             </section>
           ) : <HistorySection part={id as "history" | "achievements"} />;
-        return <Fragment key={id}>{nav}{body}</Fragment>;
+        return <Fragment key={id}>{body}</Fragment>;
       })}
 
       <div className="print-skip"><AppPromo /></div>

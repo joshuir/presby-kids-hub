@@ -1,5 +1,8 @@
 "use client";
 
+import { JsonLd } from "@/components/site/JsonLd";
+import { SITE_URL } from "@/lib/seo";
+
 import { useMemo, useState } from "react";
 import { CalendarDays, CalendarRange, List } from "lucide-react";
 import { Container } from "@/components/site/Container";
@@ -142,8 +145,29 @@ export function EventsPage() {
       </Container>
     ),
   };
+  const soon = list.filter((e) => e.date >= t).slice(0, 12);
   return (
     <div>
+      {soon.length ? (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": soon.map((e) => ({
+              "@type": "Event",
+              name: e.title,
+              startDate: `${e.date}T${e.startTime || "09:00"}:00+00:00`,
+              ...(e.endTime ? { endDate: `${e.date}T${e.endTime}:00+00:00` } : {}),
+              eventStatus: "https://schema.org/EventScheduled",
+              eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+              location: { "@type": "Place", name: e.location || "Presbyterian Church, Accra", address: { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" } },
+              description: e.description,
+              ...(e.image ? { image: [e.image] } : {}),
+              organizer: { "@type": "Organization", name: "Presbyterian Children's Ministry", url: SITE_URL },
+              isAccessibleForFree: true,
+            })),
+          }}
+        />
+      ) : null}
       <PageLayout page="events" sections={sections} />
     </div>
   );

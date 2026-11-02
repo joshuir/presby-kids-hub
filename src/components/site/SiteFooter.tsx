@@ -10,6 +10,7 @@ import { Container } from "./Container";
 import { Logo } from "./Logo";
 import { SocialBadge } from "./Social";
 import { cleanSocials } from "@/lib/socials";
+import { openCookieSettings } from "@/lib/analytics";
 import { parts, telLink, useCopy, useSettings, waLink } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { FONTS } from "@/lib/theme";
@@ -104,8 +105,8 @@ export function SiteFooter() {
   const onContact = pathname.startsWith("/contact");
   const times = s.serviceTimes.map(parts);
   const socials = cleanSocials(s.socials);
-  const links = (s.footerLinks?.length ? s.footerLinks : ["Classes|/classes/", "Events|/events/", "Gallery|/gallery/", "Contact|/contact/"]).map(parts).filter(([l]) => l);
-  const legal = (s.legalLinks?.length ? s.legalLinks : ["Safeguarding|/safeguarding/", "Privacy|/privacy/", "Terms|/terms/", "Accessibility|/accessibility/"]).map(parts).filter(([l]) => l);
+  const links = (s.footerLinks?.length ? s.footerLinks : ["Classes|/classes/", "Events|/events/", "Gallery|/gallery/", "Resources|/gallery/resources/", "Contact|/contact/"]).map(parts).filter(([l]) => l);
+  const legal = (s.legalLinks?.length ? s.legalLinks : ["Safeguarding|/safeguarding/", "Privacy|/privacy/", "Cookies|/cookies/", "Terms|/terms/", "Accessibility|/accessibility/"]).map(parts).filter(([l]) => l);
   const bg = col(s.footerBg, "var(--color-ink)");
   const fg = col(s.footerText, "#FFFFFF");
   const accent = col(s.footerAccent, "var(--color-sun)");
@@ -203,6 +204,7 @@ export function SiteFooter() {
             {legal.map(([label, href]) => (
               <li key={label}><Link className="cm-ft-link cm-ft-small" href={href || "/"}><span className="cm-ft-label">{label}</span></Link></li>
             ))}
+            <li><button type="button" onClick={openCookieSettings} className="cm-ft-link cm-ft-small" data-testid="cookie-settings-link"><span className="cm-ft-label">Cookie settings</span></button></li>
             <li><Link className="cm-ft-link cm-ft-small" href="/admin/"><span className="cm-ft-label">{t("footer.staffLogin")}</span></Link></li>
             <li>
               <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="cm-ft-top grid h-10 w-10 place-items-center rounded-full bg-white text-ink shadow-soft ring-1 ring-ink/10" aria-label="Back to top">

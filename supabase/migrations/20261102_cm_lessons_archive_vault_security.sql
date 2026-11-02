@@ -1,0 +1,10 @@
+-- Applied to the Supabase project as migrations: cm_lessons_archive_and_vault, cm_vault_level_default_private, cm_security_hardening.
+-- Summary:
+--  * permissions "teaching" (view previous lessons & teacher resources) and "resources" (manage the vault)
+--  * kh_public_collection: families get only each class's current lesson; only public vault resources
+--  * cm_lessons_archive() and cm_resources_restricted(): teachers/admins only
+--  * private "vault" storage bucket; read access decided per file by the resource's visibility
+--    (unknown files are private); upload/update/delete need the "resources" permission
+--  * public media bucket no longer accepts SVG
+--  * admin functions not callable without signing in; unused tracker revoked; fixed search paths
+--  * kh_submit_form validates shape, sizes, email and the honeypot server-side

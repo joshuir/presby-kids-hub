@@ -27,6 +27,17 @@ export function upcoming(events: EventDoc[], from = todayISO()) {
 }
 
 /** Lessons for one class, newest first, and the current one (latest on/before today, else the earliest upcoming). */
+/** The lesson families see for each class: the latest on or before today, else the next one (mirrors the database rule). */
+export function currentLessons(lessons: LessonDoc[]): LessonDoc[] {
+  const t = todayISO();
+  const by = new Map<string, LessonDoc[]>();
+  lessons.forEach((l) => by.set(l.classId, [...(by.get(l.classId) ?? []), l]));
+  return [...by.values()].map((list) => {
+    const past = list.filter((l) => l.lessonDate <= t).sort((a, b) => b.lessonDate.localeCompare(a.lessonDate));
+    return past[0] ?? [...list].sort((a, b) => a.lessonDate.localeCompare(b.lessonDate))[0];
+  });
+}
+
 export function classLessons(lessons: LessonDoc[], classId: string) {
   const list = lessons.filter((l) => l.classId === classId).sort((a, b) => b.lessonDate.localeCompare(a.lessonDate));
   const t = todayISO();

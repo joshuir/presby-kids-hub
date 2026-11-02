@@ -1,5 +1,5 @@
 import {
-  Blocks, CalendarDays, FileText, FolderOpen, GraduationCap, HelpCircle, History, Image as ImageIcon, Images, Inbox, KeyRound, LayoutDashboard,
+  Archive, BookOpenCheck, Blocks, CalendarDays, FileText, FolderOpen, GraduationCap, HelpCircle, History, Image as ImageIcon, Images, Inbox, KeyRound, LayoutDashboard,
   LayoutTemplate, ListOrdered, Map, Move, MessageSquare, Navigation, Newspaper, Palette, PanelBottom, PanelTop, Receipt, Settings, Share2, Shirt, Smile, Trophy,
   Type, Users, UserCog, type LucideIcon,
 } from "lucide-react";
@@ -8,9 +8,9 @@ export type CmsTab =
   | "dashboard" | "theme" | "herolayout" | "navigation" | "social" | "footer" | "layouts" | "copy" | "settings" | "heroes" | "custompages" | "blocks"
   | "posts" | "events" | "gallery" | "classes" | "lessons" | "teachers" | "faqs" | "milestones"
   | "units" | "questions" | "mascots" | "leaderboard" | "products" | "orders"
-  | "messages" | "comments" | "media" | "team" | "account";
+  | "messages" | "comments" | "media" | "team" | "account" | "resources" | "teaching";
 
-export type TabDef = { key: CmsTab; label: string; icon: LucideIcon; group: string; perm?: string; keywords?: string };
+export type TabDef = { key: CmsTab; label: string; icon: LucideIcon; group: string; perm?: string | string[]; keywords?: string };
 
 export const TABS: TabDef[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, group: "" },
@@ -33,6 +33,8 @@ export const TABS: TabDef[] = [
   { key: "classes", label: "Classes", icon: GraduationCap, group: "Content", perm: "classes" },
   { key: "lessons", label: "Lessons", icon: ListOrdered, group: "Content", perm: "lessons" },
   { key: "teachers", label: "Teachers", icon: Users, group: "Content", perm: "teachers", keywords: "team staff" },
+  { key: "resources", label: "Resource vault", icon: Archive, group: "Content", perm: "resources", keywords: "files pdf hymnal programme flyer downloads documents videos library" },
+  { key: "teaching", label: "Teacher area", icon: BookOpenCheck, group: "Content", perm: ["teaching", "lessons", "resources"], keywords: "previous lessons archive teachers resources" },
   { key: "faqs", label: "FAQs", icon: HelpCircle, group: "Content", perm: "pages", keywords: "questions" },
   { key: "milestones", label: "History & achievements", icon: History, group: "Content", perm: "pages", keywords: "timeline" },
 

@@ -19,11 +19,12 @@ export type CollectionName =
   | "milestones"
   | "heroes"
   | "blocks"
-  | "custompages";
+  | "custompages"
+  | "resources";
 
 export const COLLECTIONS: CollectionName[] = [
   "classes", "lessons", "questions", "units", "mascots", "products", "leaderboard",
-  "settings", "teachers", "posts", "events", "gallery", "faqs", "milestones", "heroes", "blocks", "custompages",
+  "settings", "teachers", "posts", "events", "gallery", "faqs", "milestones", "heroes", "blocks", "custompages", "resources",
 ];
 
 export type BaseDoc = {
@@ -63,6 +64,16 @@ export type LessonDoc = BaseDoc & {
   bibleRef: string;
   topic: string;
   objective: string;
+  /** learning objectives, one per line */
+  objectives?: string[];
+  /** the one big idea of the lesson */
+  mainThrust?: string;
+  /** the full lesson for teachers (## headings, - lists, **bold**, [links](https://…)) */
+  content?: string;
+  /** "Title|Number or book|Link" */
+  hymns?: string[];
+  /** Bible story video (YouTube / Vimeo link or uploaded video) */
+  storyVideoUrl?: string;
   memoryVerse: string; // text only
   memoryRef: string;
   story: string; // paragraphs separated by blank lines
@@ -291,6 +302,8 @@ export type SiteSettingsDoc = BaseDoc & {
   fxParallax?: string;
   fxMagnetic?: string;
   fxTilt?: string;
+  /** floating Three.js shapes behind heroes */
+  fx3d?: string;
   fxHeroIntro?: string;
   fxProgress?: string;
   fxPageFade?: string;
@@ -334,6 +347,14 @@ export type SiteSettingsDoc = BaseDoc & {
   heroWords: string[]; // rotating words
   heroSubtitle: string;
   heroImage: string;
+  resourceCategories?: string[];
+  /** home hero stickers: dove | heart | star | rainbow | sun | crest | image */
+  heroSticker?: string;
+  heroSticker2?: string;
+  heroStickerImage?: string;
+  resourcesTitle?: string;
+  /** two small polaroid photos beside the home hero artwork */
+  heroPhotos?: string[];
   serviceTimes: string[]; // "Sunday Children's Service|9:00 – 10:45 am"
   welcomeTitle: string;
   welcomeText: string;
@@ -369,6 +390,13 @@ export type SiteSettingsDoc = BaseDoc & {
   safeguardingBody: string;
   accessibilityBody: string;
   privacyBody: string;
+  cookiesBody?: string;
+  /** SEO & analytics */
+  gaId?: string;
+  gtmId?: string;
+  gscVerification?: string;
+  seoDescription?: string;
+  seoImage?: string;
   termsBody: string;
   pagesUpdated: string;
   welcomeVideoUrl: string;
@@ -462,6 +490,30 @@ export type MilestoneDoc = BaseDoc & {
 };
 
 /** Hero banner for a page — id is the page key (home, about, classes, events, blog, gallery, contact, games, collection, history, team…). */
+/** An item in the Resource Vault (programmes, hymnals, PDFs, lesson materials, flyers, videos, images…). */
+export type ResourceDoc = BaseDoc & {
+  title: string;
+  category: string;
+  description: string;
+  /** stored file in the private vault (path inside the "vault" bucket) */
+  file: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  /** or a link (YouTube, Google Drive, website…) */
+  url: string;
+  /** cover image (public media) */
+  thumb: string;
+  tags: string[];
+  /** public = everyone · teachers = signed-in teachers & admins · admins = people who manage the vault */
+  visibility: "public" | "teachers" | "admins";
+  classIds: string[];
+  date: string;
+  featured: string;
+  order: number;
+  status: Status;
+};
+
 export type HeroDoc = BaseDoc & {
   page: string;
   eyebrow: string;
@@ -473,7 +525,7 @@ export type HeroDoc = BaseDoc & {
   ctaUrl: string;
   cta2Label: string;
   cta2Url: string;
-  /** "collage" | "photo" | "plain" */
+  /** "poster" | "scatter" | "strip" | "plain" (older "collage" / "photo" still work) */
   style: string;
   status: Status;
 };
@@ -510,7 +562,9 @@ export type DocFor<C extends CollectionName> = C extends "classes"
                               ? BlockDoc
                               : C extends "custompages"
                                 ? CustomPageDoc
-                                : LeaderboardDoc;
+                                : C extends "resources"
+                                  ? ResourceDoc
+                                  : LeaderboardDoc;
 /** Content is live when published, or scheduled with a publish time in the past. */
 export function isLive(doc: { status?: Status; publishAt?: string }, now = Date.now()) {
   if (doc.status === "published") return true;

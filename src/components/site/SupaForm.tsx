@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitForm } from "@/lib/cms/client";
@@ -58,6 +59,8 @@ export function SupaForm({
         try {
           await submitForm(kind, data);
           setState("sent");
+          // conversion: messages and registrations are leads; no personal details are sent to analytics
+          track(kind === "register" ? "sign_up" : "generate_lead", { form: kind, subject: data.subject ? String(data.subject).slice(0, 60) : undefined });
         } catch (x) {
           setErr((x as Error).message);
           setState("error");

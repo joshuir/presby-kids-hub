@@ -130,9 +130,15 @@ export function AdminGate({ children }: { children: React.ReactNode; requiredRol
             const redirect = `${window.location.origin}/admin/`;
             try {
               if (mode === "signin") {
-                const { error } = await auth.signInWithPassword({ email: loginEmail(email), password });
+                const { data: signed, error } = await auth.signInWithPassword({ email: loginEmail(email), password });
                 if (error) throw error;
                 setPassword("");
+                // came from a protected page on the website (e.g. previous lessons)? go back there
+                const next = new URLSearchParams(window.location.search).get("next") ?? "";
+                if (/^\/(?!\/)[\w\-./?=&%]*$/.test(next) && !next.startsWith("/admin") && !signed.user?.user_metadata?.must_change_password) {
+                  window.location.assign(next);
+                  return;
+                }
                 await check();
               } else if (mode === "signup") {
                 const { data, error } = await auth.signUp({ email, password, options: { emailRedirectTo: redirect } });

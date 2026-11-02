@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Field } from "./fields";
-import { uploadMedia } from "@/lib/cms/client";
+import { uploadMedia, uploadVault, vaultLink } from "@/lib/cms/client";
+import { fileKind, fmtSize } from "@/lib/resources";
 
 type Doc = Record<string, unknown>;
 
@@ -281,6 +282,26 @@ export function FieldEditor({
           />
         </label>
       );
+    case "category": {
+      const opts = lookups[field.source ?? ""] ?? [];
+      const listId = `dl-${field.key}`;
+      return (
+        <label className="block">
+          {label}
+          <input className={input} list={listId} value={String(v ?? "")} onChange={(e) => set(field.key, e.target.value.slice(0, 40))} />
+          <datalist id={listId}>{opts.map((o) => <option key={o.id} value={o.name} />)}</datalist>
+          {help}
+        </label>
+      );
+    }
+    case "vaultFile":
+      return (
+        <div>
+          {label}
+          <VaultFileField doc={doc} set={set} fieldKey={field.key} />
+          {help}
+        </div>
+      );
     case "media":
     case "video": {
       const url = String(v ?? "");
@@ -482,4 +503,58 @@ export function FieldEditor({
       );
     }
   }
+}
+
+/** Upload / replace / open / remove a file in the private vault. */
+function VaultFileField({ doc, set, fieldKey }: { doc: Record<string, unknown>; set: (k: string, v: unknown) => void; fieldKey: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const path = String(doc[fieldKey] ?? "");
+  const name = String(doc.fileName ?? "") || path.split("/").pop() || "";
+  return (
+    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3" data-testid="vault-file">
+      <input
+        ref={ref}
+        type="file"
+        className="hidden"
+        accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.webp,.gif,.mp3,.m4a,.wav,.mp4,.webm,.mov"
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          setBusy(true);
+          setErr(null);
+          try {
+            const r = await uploadVault(f);
+            set(fieldKey, r.path);
+            set("fileName", r.name);
+            set("fileType", r.type);
+            set("fileSize", r.size);
+          } catch (x) {
+            setErr((x as Error).message);
+          } finally {
+            setBusy(false);
+            e.target.value = "";
+          }
+        }}
+      />
+      {path ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-white text-[10px] font-extrabold uppercase text-slate-600 ring-1 ring-slate-200">{fileKind(name, String(doc.fileType ?? "")).label}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-slate-800">{name}</span>
+            <span className="text-xs text-slate-500">{fmtSize(Number(doc.fileSize ?? 0))} · stored privately</span>
+          </span>
+          <button type="button" className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700" onClick={async () => { try { window.open(await vaultLink(path), "_blank", "noopener"); } catch (x) { setErr((x as Error).message); } }}>Open</button>
+          <button type="button" className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-50" disabled={busy} onClick={() => ref.current?.click()}>{busy ? "Uploading…" : "Replace"}</button>
+          <button type="button" className="rounded-lg px-2 py-1.5 text-xs font-bold text-red-700 ring-1 ring-red-200" onClick={() => { set(fieldKey, ""); set("fileName", ""); set("fileType", ""); set("fileSize", 0); }}>Remove</button>
+        </div>
+      ) : (
+        <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="w-full rounded-lg bg-white px-3 py-4 text-sm font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 disabled:opacity-50" data-testid="vault-upload">
+          {busy ? "Uploading…" : "Upload a file"}
+        </button>
+      )}
+      {err ? <p className="mt-2 text-xs font-semibold text-red-700" role="alert">{err}</p> : null}
+    </div>
+  );
 }
