@@ -25,6 +25,9 @@ const RIBS: Record<string, { bands: string[]; stitches: string[] }> = {
     stitches: ["M130 330 L270 330", "M120 340 L106 404", "M280 340 L294 404"],
   },
   other: { bands: [], stitches: [] },
+  cap: { bands: [], stitches: [] },
+  accessory: { bands: [], stitches: [] },
+  souvenir: { bands: [], stitches: [] },
 };
 
 export const PATHS: Record<string, { body: string; extras: string[]; print: { x: number; y: number; w: number } }> = {
@@ -69,7 +72,7 @@ export function Garment({
   className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
-  const shape = PATHS[product.category] ?? PATHS.tee;
+  const shape = PATHS[product.category] ?? (["cap", "accessory", "souvenir"].includes(product.category) ? PATHS.other : PATHS.tee);
   const text = (side === "front" ? product.frontPrint : product.backPrint) || "";
   const lines = text.split("\n").filter(Boolean);
   const longest = Math.max(1, ...lines.map((l) => l.length));

@@ -6,6 +6,7 @@ import { CartDrawer } from "@/components/shop/CartDrawer";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteSettingsProvider } from "@/lib/site";
+import { PageGate } from "@/components/site/PageGate";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { MotionDirector } from "@/components/motion/MotionDirector";
 import { AnalyticsBoot, CookieConsent } from "@/components/site/Consent";
@@ -77,7 +78,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Skip to content
           </a>
           <SiteHeader />
-          <main id="main" className="min-h-[70dvh]">{children}</main>
+          <main id="main" className="min-h-[70dvh]"><PageGate>{children}</PageGate></main>
           <SiteFooter />
           <CartDrawer />
           <MotionDirector />

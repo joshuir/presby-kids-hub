@@ -36,11 +36,14 @@ export function useSiteSettings(notify: (m: string, t?: "ok" | "err") => void) {
   const patch = useCallback((p: Partial<Settings>) => setDraft((d) => (d ? { ...d, ...p } : d)), []);
   const dirty = !!draft && !!saved && JSON.stringify(draft) !== JSON.stringify(saved);
 
-  const save = useCallback(async () => {
-    if (!draft) return;
+  /** Save the draft (or a given version of it, e.g. a one-click switch). */
+  const save = useCallback(async (override?: Settings) => {
+    // buttons call save(clickEvent): only treat a real settings object as an override
+    const next = override && typeof override === "object" && "siteName" in override ? override : draft;
+    if (!next) return;
     setSaving(true);
     try {
-      const doc = await adminUpsert("settings", { ...draft, id: "site", status: "published" });
+      const doc = await adminUpsert("settings", { ...next, id: "site", status: "published" });
       const merged = { ...(seedSettings[0] as Settings), ...(doc as Settings) };
       setSaved(merged);
       setDraft(merged);

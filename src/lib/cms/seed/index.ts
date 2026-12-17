@@ -125,7 +125,7 @@ export const seedProducts: ProductDoc[] = [
   {
     id: "shine-cap",
     name: "Shine Bright Cap",
-    category: "other",
+    category: "cap",
     price: 90,
     compareAtPrice: 110,
     currency: "GHS",
@@ -149,7 +149,7 @@ export const seedProducts: ProductDoc[] = [
   {
     id: "fishers-tote",
     name: "Fishers of Men Tote",
-    category: "other",
+    category: "accessory",
     price: 75,
     currency: "GHS",
     description: "Sturdy canvas tote for Bibles, crayons and Sunday snacks. Long handles fit over a shoulder.",

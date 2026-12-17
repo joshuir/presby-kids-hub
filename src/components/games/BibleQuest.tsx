@@ -1,5 +1,7 @@
 "use client";
 
+import { useSettings } from "@/lib/site";
+import { allowLeaderboard } from "@/lib/switches";
 import { track } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -491,6 +493,11 @@ function Results({ r, player, unit, kind, fresh, onContinue, onRetry }: { r: Les
 type Tab = "learn" | "arcade" | "leaderboard" | "badges";
 
 export function BibleQuest() {
+  const site = useSettings();
+  const siteRef = useRef(site);
+  useEffect(() => {
+    siteRef.current = site;
+  }, [site]);
   const [questions, setQuestions] = useState<GameQuestion[] | null>(null);
   const [units, setUnits] = useState<UnitDoc[]>([]);
   const [mascots, setMascots] = useState<GameMascot[]>([]);
@@ -530,6 +537,7 @@ export function BibleQuest() {
   };
 
   const submit = async (p: Player) => {
+    if (!allowLeaderboard(siteRef.current)) return;
     try {
       await saveScore({
         playerId: p.id,
@@ -730,7 +738,7 @@ export function BibleQuest() {
                 ["leaderboard", "Leaderboard", Crown],
                 ["badges", "Badges", Trophy],
               ] as const
-            ).map(([k, l, I]) => (
+            ).filter(([k]) => k !== "leaderboard" || allowLeaderboard(site)).map(([k, l, I]) => (
               <button key={k} type="button" role="tab" aria-label={l} aria-selected={tab === k} onClick={() => setTab(k)} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-extrabold sm:px-4", tab === k ? "bg-ink text-white" : "text-ink/60")}>
                 <I className="h-4 w-4" aria-hidden /> <span className={k === "learn" || k === "arcade" ? "" : "hidden sm:inline"}>{l}</span>
               </button>
@@ -747,7 +755,7 @@ export function BibleQuest() {
 
         {tab === "arcade" ? (questions ? <Arcade questions={questions} onXp={addXp} /> : <p className="text-ink/55">Loading games…</p>) : null}
 
-        {tab === "leaderboard" ? (
+        {tab === "leaderboard" && allowLeaderboard(site) ? (
           <div className="card p-4 sm:p-6">
             <h2 className="font-display text-2xl font-extrabold">Leaderboard</h2>
             <p className="mt-1 text-sm text-ink/55">Nicknames only — never a full name.</p>

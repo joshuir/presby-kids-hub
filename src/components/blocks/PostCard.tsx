@@ -1,5 +1,7 @@
 "use client";
 
+import { useSettings } from "@/lib/site";
+import { allowComments, allowReactions } from "@/lib/switches";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -105,6 +107,9 @@ function ReactionPicker({ mine, onPick, onClose }: { mine: string[]; onPick: (e:
 
 export function PostCard({ post, author, event, compact, index = 0 }: { post: PostDoc; author?: TeacherDoc; event?: EventDoc; compact?: boolean; index?: number }) {
   const { counts, mine, toggle, total } = useReactions(post);
+  const site = useSettings();
+  const R = allowReactions(site);
+  const C = allowComments(site);
   const [picker, setPicker] = useState(false);
   const [saved, setSaved] = useState(false);
   const [note, setNote] = useState("");
@@ -226,7 +231,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
 
       {/* reaction chips — every one is tappable */}
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        {Object.entries(counts)
+        {R && Object.entries(counts)
           .sort((a, b) => b[1] - a[1])
           .map(([e, n]) => {
             const on = mine.includes(e);
@@ -253,13 +258,13 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
             );
           })}
         <span className="ml-auto text-sm text-ink/50">
-          {nComments ? <button type="button" onClick={openComments} className="hover:underline">{nComments} comment{nComments === 1 ? "" : "s"}</button> : null}
+          {C && nComments ? <button type="button" onClick={openComments} className="hover:underline">{nComments} comment{nComments === 1 ? "" : "s"}</button> : null}
           {note ? <span role="status" className="ml-2 font-bold text-blueBrand-700">{note}</span> : null}
         </span>
       </div>
 
-      <div className="relative mt-3 grid grid-cols-4 gap-1 border-t border-ink/5 pt-2">
-        <div className="relative" onPointerEnter={(e) => e.pointerType === "mouse" && setPicker(true)} onPointerLeave={() => setPicker(false)}>
+      <div className={cn("relative mt-3 grid gap-1 border-t border-ink/5 pt-2", ["grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"][(R ? 2 : 0) + (C ? 1 : 0)])}>
+        {R ? <><div className="relative" onPointerEnter={(e) => e.pointerType === "mouse" && setPicker(true)} onPointerLeave={() => setPicker(false)}>
           <button
             type="button"
             aria-pressed={mine.includes("❤️")}
@@ -282,10 +287,10 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
         </div>
         <button type="button" onClick={() => setPicker((p) => !p)} aria-expanded={picker} className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
           <SmilePlus className="h-5 w-5" aria-hidden /> <span>React</span>
-        </button>
-        <button type="button" onClick={openComments} aria-expanded={showComments} className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
+        </button></> : null}
+        {C ? <button type="button" onClick={openComments} aria-expanded={showComments} className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
           <MessageCircle className="h-5 w-5" aria-hidden /> <span>Comment</span>
-        </button>
+        </button> : null}
         <div className="flex">
           <button type="button" onClick={share} aria-label="Share" className="flex flex-1 items-center justify-center rounded-xl py-2.5 text-ink/70 hover:bg-paper">
             {typeof navigator !== "undefined" && "share" in navigator ? <Share2 className="h-5 w-5" aria-hidden /> : <Link2 className="h-5 w-5" aria-hidden />}
@@ -297,7 +302,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
       </div>
 
       <AnimatePresence initial={false}>
-        {showComments ? (
+        {C && showComments ? (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="mt-3 border-t border-ink/5 pt-4">
               <CommentThread postId={post.id} onCount={setNComments} />
@@ -305,7 +310,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
           </motion.div>
         ) : null}
       </AnimatePresence>
-      <CommentSheet postId={post.id} open={sheet} onClose={() => setSheet(false)} onCount={setNComments} title={`Comments on ${author?.name.split(" ")[0] ?? "this"}'s post`} />
+      <CommentSheet postId={post.id} open={C && sheet} onClose={() => setSheet(false)} onCount={setNComments} title={`Comments on ${author?.name.split(" ")[0] ?? "this"}'s post`} />
       <p className="sr-only">Press the up arrow on Love, or right-click it, to choose a different reaction.</p>
     </article>
   );

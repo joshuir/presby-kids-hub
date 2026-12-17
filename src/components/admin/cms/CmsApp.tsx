@@ -21,6 +21,7 @@ import { CollectionView } from "./CollectionView";
 import { MediaLibrary } from "./MediaLibrary";
 import { MessagesPanel } from "./MessagesPanel";
 import { CommentsPanel } from "./CommentsPanel";
+import { PaymentSwitch } from "./PaymentSwitch";
 import { OrdersPanel } from "./OrdersPanel";
 import { AccountPanel, SubAdminsPanel } from "./TeamPanels";
 import { PageHeader } from "./ui";
@@ -195,7 +196,7 @@ function Cms() {
           {tab === "media" ? <MediaLibrary canDelete={isOwner || perms.includes("media")} /> : null}
           {tab === "messages" ? <><PageHeader title="Messages" intro="Contact messages, registrations and newsletter sign-ups from the website." /><div className="mt-5"><MessagesPanel notify={notify} /></div></> : null}
           {tab === "comments" ? <><PageHeader title="Comments" intro="Approve, reply to or remove comments on blog posts." /><div className="mt-5"><CommentsPanel notify={notify} /></div></> : null}
-          {tab === "orders" ? <><PageHeader title="Orders" intro="Clothing orders, payments, delivery and collection." /><div className="mt-5"><OrdersPanel notify={notify} /></div></> : null}
+          {tab === "orders" ? <><PageHeader title="Orders" intro="Clothing orders, payments, delivery and collection." /><div className="mt-5"><PaymentSwitch notify={notify} isOwner={isOwner} /><OrdersPanel notify={notify} /></div></> : null}
           {tab === "team" ? <><PageHeader title="Sub-admins" intro="Create sign-ins for the people who help run the website, choose what each can manage, reset passwords and switch accounts off." /><div className="mt-5"><SubAdminsPanel notify={notify} /></div></> : null}
           {tab === "account" ? <><PageHeader title="My account" /><div className="mt-5"><AccountPanel notify={notify} name={session?.name ?? ""} email={session?.username ?? ""} /></div></> : null}
         </main>

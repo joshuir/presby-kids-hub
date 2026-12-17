@@ -53,6 +53,16 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "churchName", label: "Church name (under the logo)", type: "text" },
     { key: "ctaLabel", label: "Header button text", type: "text" },
 
+    { key: "_h_switch", label: "Pages & interactive spaces", type: "heading", help: "Switch a page off and it leaves the menu and footer; its address shows a friendly 'resting' note. Sections inside a page are hidden in Page layouts." },
+    { key: "pageBlog", label: "Blog page", type: "select", options: ["yes", "no"] },
+    { key: "pageGallery", label: "Gallery page", type: "select", options: ["yes", "no"] },
+    { key: "pageEvents", label: "Events page", type: "select", options: ["yes", "no"] },
+    { key: "pageGames", label: "Bible Games (Kids Zone)", type: "select", options: ["yes", "no"] },
+    { key: "pageShop", label: "Clothing collection (shop)", type: "select", options: ["yes", "no"] },
+    { key: "pageResources", label: "Resources page", type: "select", options: ["yes", "no"] },
+    { key: "allowComments", label: "Comments on posts (families and teachers)", type: "select", options: ["yes", "no"], help: "Comments are always moderated before they appear." },
+    { key: "allowReactions", label: "Likes and emoji reactions on posts", type: "select", options: ["yes", "no"] },
+    { key: "allowLeaderboard", label: "Games leaderboard (nicknames only)", type: "select", options: ["yes", "no"] },
     { key: "_h_motion", label: "Animations & effects", type: "heading", help: "Changes apply on the next page load — no redeploy needed." },
     { key: "animationLevel", label: "Animations across the site", type: "select", options: ["full", "reduced", "off"], help: "full = every effect · reduced = gentle fades only · off = none." },
     { key: "reduceMotionMode", label: "Visitors whose device asks for reduced motion", type: "select", options: ["gentle", "off"], help: "gentle = soft fades, no movement (recommended) · off = no animation at all." },
@@ -113,7 +123,6 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "achievementsTitle", label: "Achievements — heading", type: "text", wide: true },
 
     { key: "_h_shop", label: "Shop & checkout", type: "heading", help: "Products, prices, sizes, colours, photos and stock are edited under Kids Zone → Clothing; orders under Kids Zone → Orders." },
-    { key: "paymentMode", label: "Payment mode", type: "select", options: ["test", "live"], help: "test = checkout works with a 'test payment' button and nothing is charged · live = real Paystack / Flutterwave payments (add the keys first)." },
     { key: "payPaystack", label: "Offer Paystack (card + Mobile Money)", type: "select", options: ["yes", "no"] },
     { key: "paystackPublicKey", label: "Paystack public key (pk_test_… or pk_live_…)", type: "text", wide: true, help: "The SECRET key never goes here — add it in Supabase → Edge Functions → Secrets as PAYSTACK_SECRET_KEY." },
     { key: "payFlutterwave", label: "Offer Flutterwave (card + Mobile Money)", type: "select", options: ["yes", "no"] },
@@ -366,7 +375,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
   ],
   products: [
     { key: "name", label: "Product name", type: "text", required: true, wide: true },
-    { key: "category", label: "Category (shop filter)", type: "select", options: ["tee", "hoodie", "longsleeve", "other"], help: "tee = T-shirts · hoodie = Hoodies · longsleeve = Long sleeves & sweats · other = Caps & bags" },
+    { key: "category", label: "Category (shop filter)", type: "select", options: ["tee", "hoodie", "longsleeve", "cap", "accessory", "souvenir", "other"], help: "tee = T-shirts · hoodie = Hoodies · longsleeve = Long sleeves & sweats · cap = Caps & headwear · accessory = Accessories (bags, bands…) · souvenir = Souvenirs (mugs, bookmarks…) · other = Other merchandise" },
     { key: "price", label: "Price", type: "number" },
     { key: "compareAtPrice", label: "Was price (optional — shows the item as on sale)", type: "number" },
     { key: "currency", label: "Currency", type: "select", options: ["GHS", "GBP", "USD"] },

@@ -1,4 +1,5 @@
 "use client";
+import { pageOn } from "@/lib/switches";
 import type React from "react";
 
 import Link from "next/link";
@@ -144,7 +145,7 @@ export function SiteHeader() {
   const [last, setLast] = useState(pathname);
   const navRef = useRef<HTMLElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const NAV = buildNav(s.menu);
+  const NAV = buildNav(s.menu, (h) => pageOn(s, h));
   const current = activeKey(pathname, NAV);
   const isAdmin = pathname.startsWith("/admin");
 

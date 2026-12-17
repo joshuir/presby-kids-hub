@@ -1,5 +1,6 @@
 "use client";
 
+import { allowComments } from "@/lib/switches";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Send, ShieldCheck, X } from "lucide-react";
@@ -17,7 +18,13 @@ function ago(iso: string) {
 }
 
 /** Approved comments + a form. Everything new waits for an admin before it shows. */
-export function CommentThread({ postId, onCount, autoFocus }: { postId: string; onCount?: (n: number) => void; autoFocus?: boolean }) {
+export function CommentThread(props: { postId: string; onCount?: (n: number) => void; autoFocus?: boolean }) {
+  const site = useSettings();
+  if (!allowComments(site)) return <p className="rounded-2xl bg-paper p-4 text-sm font-semibold text-ink/60">Comments are switched off for now.</p>;
+  return <CommentThreadOn {...props} />;
+}
+
+function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCount?: (n: number) => void; autoFocus?: boolean }) {
   const s = useSettings();
   const [items, setItems] = useState<CommentItem[] | null>(null);
   const [name, setName] = useState("");

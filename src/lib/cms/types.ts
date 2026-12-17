@@ -151,7 +151,8 @@ export type Colorway = {
 
 export type ProductDoc = BaseDoc & {
   name: string;
-  category: "tee" | "hoodie" | "longsleeve" | "other";
+  /** tee · hoodie · longsleeve · cap (caps & headwear) · accessory · souvenir · other (other merchandise) */
+  category: "tee" | "hoodie" | "longsleeve" | "cap" | "accessory" | "souvenir" | "other";
   price: number;
   /** optional "was" price shown crossed out */
   compareAtPrice?: number;
@@ -301,6 +302,15 @@ export type SiteSettingsDoc = BaseDoc & {
   fxScramble?: string;
   fxParallax?: string;
   fxSmooth?: string;
+  pageBlog?: string;
+  pageGallery?: string;
+  pageEvents?: string;
+  pageGames?: string;
+  pageShop?: string;
+  pageResources?: string;
+  allowComments?: string;
+  allowReactions?: string;
+  allowLeaderboard?: string;
   fxMagnetic?: string;
   fxTilt?: string;
   /** floating Three.js shapes behind heroes */

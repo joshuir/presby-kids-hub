@@ -26,7 +26,7 @@ export function shopConfig(s: SiteSettingsDoc) {
   };
 }
 
-export const CATEGORY_LABEL: Record<string, string> = { tee: "T-shirts", hoodie: "Hoodies", longsleeve: "Long sleeves & sweats", other: "Caps & bags" };
+export const CATEGORY_LABEL: Record<string, string> = { tee: "T-shirts", hoodie: "Hoodies", longsleeve: "Long sleeves & sweats", cap: "Caps & headwear", accessory: "Accessories", souvenir: "Souvenirs", other: "Other merchandise" };
 
 export const stockOf = (p: ProductDoc, size: string) => Math.max(0, Number(p.stock?.[size] ?? 0));
 export const totalStock = (p: ProductDoc) => p.sizes.reduce((s, z) => s + stockOf(p, z), 0);

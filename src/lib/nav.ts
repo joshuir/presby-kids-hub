@@ -36,12 +36,13 @@ export const DEFAULT_MENU: MenuItem[] = [
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
 
 /** Menu from the CMS (or the starter menu) as renderable nav items. */
-export function buildNav(menu?: MenuItem[]): NavItem[] {
+/** `isOn(href)` drops links to pages switched off in the CMS (Pages & interactive spaces). */
+export function buildNav(menu?: MenuItem[], isOn: (href: string) => boolean = () => true): NavItem[] {
   const src = Array.isArray(menu) && menu.length ? menu : DEFAULT_MENU;
   return src
-    .filter((m) => m && m.label && !m.hidden)
+    .filter((m) => m && m.label && !m.hidden && isOn(m.href || "/"))
     .map((m, i) => {
-      const kids = (m.children ?? []).filter((c) => c.label && !c.hidden);
+      const kids = (m.children ?? []).filter((c) => c.label && !c.hidden && isOn(c.href || "/"));
       return {
         key: `${slug(m.label)}-${i}`,
         href: m.href || "/",

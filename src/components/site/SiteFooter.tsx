@@ -1,5 +1,6 @@
 "use client";
 
+import { pageOn } from "@/lib/switches";
 import "@fontsource/poppins/800.css";
 
 import Link from "next/link";
@@ -105,7 +106,7 @@ export function SiteFooter() {
   const onContact = pathname.startsWith("/contact");
   const times = s.serviceTimes.map(parts);
   const socials = cleanSocials(s.socials);
-  const links = (s.footerLinks?.length ? s.footerLinks : ["Classes|/classes/", "Events|/events/", "Gallery|/gallery/", "Resources|/gallery/resources/", "Contact|/contact/"]).map(parts).filter(([l]) => l);
+  const links = (s.footerLinks?.length ? s.footerLinks : ["Classes|/classes/", "Events|/events/", "Gallery|/gallery/", "Resources|/gallery/resources/", "Contact|/contact/"]).map(parts).filter(([l, h]) => l && pageOn(s, h || "/"));
   const legal = (s.legalLinks?.length ? s.legalLinks : ["Safeguarding|/safeguarding/", "Privacy|/privacy/", "Cookies|/cookies/", "Terms|/terms/", "Accessibility|/accessibility/"]).map(parts).filter(([l]) => l);
   const bg = col(s.footerBg, "var(--color-ink)");
   const fg = col(s.footerText, "#FFFFFF");
