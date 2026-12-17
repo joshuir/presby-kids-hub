@@ -1,0 +1,284 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type * as T3 from "three";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Hand, RotateCw } from "lucide-react";
+import { fxOn, motionLevel } from "@/components/motion/MotionDirector";
+import { useSettings } from "@/lib/site";
+import { cn } from "@/lib/cn";
+import type { Built } from "./worlds";
+
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * The 3D world in each page hero (see worlds.ts for the concepts).
+ *  - Drag (mouse) or swipe sideways (touch) to spin it, with momentum; vertical swipes still scroll the page.
+ *  - Tap an object and it bounces and spins. Keyboard / switch users get a "Spin" button (WCAG 2.5.7).
+ *  - Idle: objects bob and turn gently; scrolling away turns the world and sinks it (GSAP ScrollTrigger).
+ *  - Loaded after the page is idle; paused off screen and on hidden tabs; context disposed on unmount.
+ *  - Reduced motion: no idle motion (only what the visitor drives). Motion off, no WebGL, Save-Data or
+ *    CMS "3D shapes" = no: the static `fallback` (sticker art on the disc) shows instead.
+ */
+export function HeroWorld({ world, fallback, className, label }: { world: string; fallback: React.ReactNode; className?: string; label?: string }) {
+  const s = useSettings();
+  const host = useRef<HTMLDivElement>(null);
+  const spinRef = useRef<() => void>(() => {});
+  const [state, setState] = useState<"off" | "loading" | "ready">("loading");
+  const [caption, setCaption] = useState("");
+  const enabled = fxOn(s, "fx3d");
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const level = motionLevel(s.animationLevel);
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!enabled || level === "off" || saveData) {
+      setState("off");
+      return;
+    }
+    setState("loading");
+    const still = level !== "full"; // reduced motion: only visitor-driven movement
+    let disposed = false;
+    let cleanup = () => {};
+
+    const start = async () => {
+      const [THREE, { buildWorld }] = await Promise.all([import("three"), import("./worlds")]);
+      if (disposed || !host.current) return;
+      const small = window.matchMedia("(max-width: 767px)").matches;
+      let renderer: T3.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      } catch {
+        setState("off");
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.4 : 1.75));
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      const canvas = renderer.domElement;
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none";
+      el.appendChild(canvas);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+      camera.position.set(0, 0.6, 13);
+      camera.lookAt(0, 0.2, 0);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 1.6));
+      const key = new THREE.DirectionalLight(0xffffff, 2.2);
+      key.position.set(4, 7, 8);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0xffe7b3, 0.9);
+      rim.position.set(-6, 2, -4);
+      scene.add(rim);
+
+      let built: Built;
+      try {
+        built = buildWorld(world, { THREE, small });
+      } catch {
+        renderer.dispose();
+        canvas.remove();
+        setState("off");
+        return;
+      }
+      const { root, parts, tick } = built;
+      setCaption(built.caption);
+      const holder = new THREE.Group(); // visitor rotation
+      holder.add(root);
+      scene.add(holder);
+      parts.forEach((p) => p.traverse((o) => (o.userData.part = p)));
+
+      const resize = () => {
+        const w = el.clientWidth || 1;
+        const h = el.clientHeight || 1;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        // keep the whole world in frame on narrow boxes
+        camera.position.z = w / h < 0.9 ? 13.5 : 11.6;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+      const ro = new ResizeObserver(resize);
+      ro.observe(el);
+
+      let raf = 0;
+      let visible = true;
+      let idleFrames = 0;
+      const clock = new THREE.Clock();
+      let kick = () => {};
+
+      // ---- interaction: drag to spin (with momentum), tap to bounce
+      const ray = new THREE.Raycaster();
+      const ndc = new THREE.Vector2();
+      let dragging = false;
+      let lastX = 0, lastY = 0, startX = 0, startY = 0, moved = 0;
+      let velY = 0, velX = 0;
+      let targetX = 0; // tilt
+      let touchAxis: "" | "x" | "y" = "";
+      const bounce = (p: T3.Object3D) => {
+        gsap.killTweensOf(p.scale);
+        gsap.killTweensOf(p.rotation);
+        const s0 = p.userData.s0 ?? (p.userData.s0 = p.scale.x);
+        gsap.fromTo(p.scale, { x: s0 * 1.18, y: s0 * 0.82, z: s0 * 1.18 }, { x: s0, y: s0, z: s0, duration: 0.9, ease: "elastic.out(1, 0.35)" });
+        gsap.to(p.rotation, { y: p.rotation.y + Math.PI * 2, duration: 1.1, ease: "power3.out" });
+        kick();
+      };
+      const pick = (cx: number, cy: number) => {
+        const r = canvas.getBoundingClientRect();
+        ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+        ray.setFromCamera(ndc, camera);
+        const hit = ray.intersectObjects(parts, true)[0];
+        return hit ? (hit.object.userData.part as T3.Object3D) : null;
+      };
+      const down = (e: PointerEvent) => {
+        dragging = true;
+        touchAxis = "";
+        lastX = startX = e.clientX;
+        lastY = startY = e.clientY;
+        moved = 0;
+        if (e.pointerType === "mouse") canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = "grabbing";
+        kick();
+      };
+      const move = (e: PointerEvent) => {
+        if (!dragging) {
+          if (e.pointerType === "mouse") canvas.style.cursor = pick(e.clientX, e.clientY) ? "pointer" : "grab";
+          return;
+        }
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (e.pointerType !== "mouse" && !touchAxis && moved > 6) touchAxis = Math.abs(e.clientX - startX) > Math.abs(e.clientY - startY) ? "x" : "y";
+        if (e.pointerType !== "mouse" && touchAxis !== "x") return; // vertical swipe = scroll the page
+        velY = dx * 0.012;
+        holder.rotation.y += velY;
+        if (e.pointerType === "mouse") {
+          velX = dy * 0.006;
+          targetX = Math.max(-0.45, Math.min(0.45, targetX + velX));
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+        kick();
+      };
+      const up = (e: PointerEvent) => {
+        if (!dragging) return;
+        dragging = false;
+        canvas.style.cursor = "grab";
+        if (moved < 8) {
+          const p = pick(e.clientX, e.clientY);
+          if (p) bounce(p);
+        }
+      };
+      canvas.addEventListener("pointerdown", down);
+      window.addEventListener("pointermove", move, { passive: true });
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+      spinRef.current = () => {
+        velY = 0.22;
+        parts.slice(0, 3).forEach((p, i) => setTimeout(() => bounce(p), i * 120));
+      };
+
+      // ---- scroll: the world turns and sinks as the hero leaves
+      const section = el.closest("section, header") ?? el;
+      let scrollP = 0;
+      const st = ScrollTrigger.create({ trigger: section, start: "top top", end: "bottom top", onUpdate: (self) => { scrollP = self.progress; kick(); } });
+
+      // ---- intro: the world rises and unfolds
+      root.scale.setScalar(0.001);
+      gsap.to(root.scale, { x: 1, y: 1, z: 1, duration: still ? 0.01 : 1.4, ease: "elastic.out(1, 0.6)", delay: still ? 0 : 0.25, onUpdate: kick });
+
+      // ---- render loop (runs only while visible and something moves)
+      const frame = () => {
+        raf = 0;
+        const t = clock.getElapsedTime();
+        if (!dragging) {
+          holder.rotation.y += velY;
+          velY *= 0.94;
+          if (Math.abs(velY) < 0.0004) velY = 0;
+        }
+        holder.rotation.x += (targetX + scrollP * 0.25 - holder.rotation.x) * 0.08;
+        root.rotation.y = scrollP * 0.9 + (still ? 0 : Math.sin(t * 0.25) * 0.18);
+        root.position.y = -scrollP * 1.4;
+        if (!still) {
+          root.traverse((o) => {
+            const f = o.userData.float;
+            if (f) o.position.y = f.y + Math.sin(t * f.speed + f.phase) * f.amp;
+            if (o.userData.spin) o.rotation.y += 0.01 * o.userData.spin;
+          });
+          tick?.(t);
+        }
+        renderer.render(scene, camera);
+        const busy = !still || dragging || Math.abs(velY) > 0 || gsap.isTweening(root.scale);
+        idleFrames = busy ? 0 : idleFrames + 1;
+        if (visible && document.visibilityState === "visible" && idleFrames < 30) raf = requestAnimationFrame(frame);
+      };
+      kick = () => {
+        idleFrames = 0;
+        if (!raf && visible) raf = requestAnimationFrame(frame);
+      };
+      const io = new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+        if (visible) kick();
+      });
+      io.observe(el);
+      const vis = () => document.visibilityState === "visible" && kick();
+      document.addEventListener("visibilitychange", vis);
+      kick();
+      setState("ready");
+
+      cleanup = () => {
+        cancelAnimationFrame(raf);
+        st.kill();
+        io.disconnect();
+        ro.disconnect();
+        document.removeEventListener("visibilitychange", vis);
+        canvas.removeEventListener("pointerdown", down);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        gsap.killTweensOf(root.scale);
+        scene.traverse((o) => {
+          const m = o as T3.Mesh;
+          m.geometry?.dispose?.();
+          const mm = m.material as T3.Material | T3.Material[] | undefined;
+          (Array.isArray(mm) ? mm : mm ? [mm] : []).forEach((x) => {
+            (x as T3.MeshBasicMaterial).map?.dispose();
+            x.dispose();
+          });
+        });
+        renderer.dispose();
+        renderer.forceContextLoss();
+        canvas.remove();
+      };
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const id = ric ? ric(() => void start(), { timeout: 1200 }) : window.setTimeout(() => void start(), 300);
+    return () => {
+      disposed = true;
+      (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id as number);
+      clearTimeout(id as number);
+      cleanup();
+    };
+  }, [world, enabled, s.animationLevel]);
+
+  return (
+    <div className={cn("relative", className)}>
+      {/* the static picture shows until the 3D world is ready (and stays if 3D is off) */}
+      <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-500", state === "ready" ? "opacity-0" : "opacity-100")}>{fallback}</div>
+      <div ref={host} data-hero-world={world} className="absolute inset-0" role="img" aria-label={label || caption || "A playful 3D picture"} />
+      {state === "ready" ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center">
+          <button
+            type="button"
+            onClick={() => spinRef.current()}
+            className="hero-spin pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-xs font-extrabold text-ink shadow-soft ring-1 ring-ink/10 backdrop-blur hover:bg-white"
+          >
+            <Hand className="h-3.5 w-3.5" aria-hidden /> <span className="hidden sm:inline">Drag or tap to play ·</span> <RotateCw className="h-3.5 w-3.5" aria-hidden /> Spin
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

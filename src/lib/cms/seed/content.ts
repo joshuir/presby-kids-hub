@@ -23,7 +23,7 @@ export const seedSettings: SiteSettingsDoc[] = [
     churchName: "Presbyterian Church",
     footerBlurb:
       "The children's ministry of Presbyterian Church, Accra — Bible-centred Sunday classes for ages 3 to 13, led by trained, safeguarding-checked teachers.",
-    ctaLabel: "Join Our Service",
+    ctaLabel: "", // "Join Our Service" removed site-wide (Jacq, 17 Dec 2026)
     footerTagline: "Helping children know, love and live God's Word.",
     footerLinks: ["Classes|/classes/", "Events|/events/", "Gallery|/gallery/", "Bible Games|/games/", "Clothing|/collection/", "Contact|/contact/"],
     animationLevel: "full",

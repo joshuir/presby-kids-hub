@@ -9,7 +9,7 @@ import { parts, useSettings, useCopy } from "@/lib/site";
 import { useContent } from "@/lib/useContent";
 import { resolveHeroLayout } from "@/lib/heroLayout";
 import { cn } from "@/lib/cn";
-import { kid, sized } from "@/lib/img";
+import { HeroWorld } from "@/components/three/HeroWorld";
 import { HeroGround, HeroWave } from "@/components/site/PageHero";
 import { accentVars, heroTheme } from "@/lib/heroTheme";
 import { DragToy, StickerArt } from "./Stickers";
@@ -87,7 +87,6 @@ function TypedWord({ words: raw, mode = "type", speed = 1, hold = false, startEm
   );
 }
 
-const DEFAULT_PHOTOS = [kid("girlLaugh", 480, 580), kid("boysExcited", 420, 500)];
 
 export function Hero() {
   const s = useSettings();
@@ -117,12 +116,11 @@ export function Hero() {
     };
   };
   const show = (id: string) => !L[id].hidden;
-  const photos = (s.heroPhotos?.length ? s.heroPhotos : DEFAULT_PHOTOS).filter(Boolean);
 
   return (
     <section ref={ref} data-hero="" data-hero-style="home" data-accent="blue" style={accentVars("blue")} className="relative isolate overflow-hidden bg-cream">
       {/* same ground, disc, 3D layer and wave as every page hero (PageHero.tsx) */}
-      <HeroGround theme={{ ...heroTheme("home"), density: 0.9 }} layout="side" avoid="left" />
+      <HeroGround theme={{ ...heroTheme("home"), density: 0.9 }} layout="side" avoid="left" shapes={false} />
       <Container className="relative pb-20 pt-10 sm:pb-24 sm:pt-14 lg:pb-24">
         {/* desktop: a fixed-shape canvas (positions in %, text sized to the canvas) */}
         <div data-hero-canvas className="relative lg:aspect-[1216/660] lg:w-full lg:[container-type:inline-size]">
@@ -159,12 +157,8 @@ export function Hero() {
           <div className="relative mx-auto mt-12 w-full max-w-[520px] lg:static lg:contents">
             {show("image") ? (
               <div {...place("image", "relative")}>
-                {s.heroImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={s.heroImage} alt="" className="aspect-[46/42] w-full rounded-[2.5rem] object-cover shadow-card" />
-                ) : (
-                  <HeroArt className="w-full drop-shadow-[0_24px_40px_rgba(11,21,48,.15)]" />
-                )}
+                {/* 17 Dec 2026: the hero picture is now an interactive 3D world (Noah's ark, rainbow, dove) */}
+                <HeroWorld world="home" className="aspect-[46/42] w-full" fallback={<HeroArt className="w-full drop-shadow-[0_24px_40px_rgba(11,21,48,.15)]" />} />
               </div>
             ) : null}
             {show("logo") ? (
@@ -182,22 +176,6 @@ export function Hero() {
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-sun text-ink"><Users className="h-5 w-5" aria-hidden /></span>
                   <span className="leading-tight"><span className="block whitespace-nowrap font-display text-base font-bold">{classes.length || 9} classes</span><span className="text-[11px] text-white/65">ages 3 to 13</span></span>
                 </div>
-              </div>
-            ) : null}
-            {show("photo2") && photos[0] ? (
-              <div {...place("photo2", "absolute -left-4 bottom-[-6%] w-[34%] sm:-left-8")}>
-                <figure data-chip style={{ "--i": 2 } as React.CSSProperties} className="cm-float -rotate-[7deg] rounded-[1.1rem] bg-white p-1.5 pb-5 shadow-[0_24px_50px_-22px_rgba(11,21,48,.55)] ring-1 ring-ink/5">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={sized(photos[0], 480, 580)} alt="" decoding="async" className="aspect-[5/6] w-full rounded-[0.7rem] object-cover" />
-                </figure>
-              </div>
-            ) : null}
-            {show("photo3") && photos[1] ? (
-              <div {...place("photo3", "absolute -right-3 top-[38%] w-[28%] sm:-right-8")}>
-                <figure data-chip style={{ "--i": 3 } as React.CSSProperties} className="cm-float rotate-[6deg] rounded-[1.1rem] bg-white p-1.5 pb-5 shadow-[0_24px_50px_-22px_rgba(11,21,48,.55)] ring-1 ring-ink/5 [animation-delay:-2s]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={sized(photos[1], 420, 500)} alt="" decoding="async" className="aspect-[5/6] w-full rounded-[0.7rem] object-cover" />
-                </figure>
               </div>
             ) : null}
             {show("sticker") ? (

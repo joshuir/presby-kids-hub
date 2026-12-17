@@ -76,7 +76,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "fxTilt", label: "3D tilt on stat cards", type: "select", options: ["yes", "no"] },
     { key: "fx3d", label: "Floating 3D shapes behind page headers (Three.js)", type: "select", options: ["yes", "no"], help: "Soft stars and bubbles that drift behind the hero sections. Switched off automatically for visitors who prefer less motion." },
     { key: "fxProgress", label: "Reading-progress bar at the top", type: "select", options: ["yes", "no"] },
-    { key: "fxPageFade", label: "Fade between pages", type: "select", options: ["yes", "no"] },
+    { key: "fxPageFade", label: "Page transitions (colour curtain + fade)", type: "select", options: ["yes", "no"] },
     { key: "galleryStripSeconds", label: "Gallery strips — seconds per full loop (lower = faster)", type: "number" },
     { key: "galleryRotateSeconds", label: "Gallery collages — seconds per photo change", type: "number" },
     { key: "shopRotateSeconds", label: "Clothing carousels — seconds per slide", type: "number" },

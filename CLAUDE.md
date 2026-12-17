@@ -132,6 +132,25 @@ One design language, page-specific accents. Files:
 - The disc's CSS grow-in uses the `scale` property and the scroll drift is on its wrapper — GSAP 3.14 folds CSS
   `scale` into its own transform, so the two must never be on the same element.
 
+## 3D hero worlds (no photos in heroes)
+
+Jacq, 17 Dec: "remove all existing image-based hero designs and replace them with immersive, fully animated 3D environments".
+- `src/components/three/worlds.ts` — `buildWorld(key, {THREE, small})` returns `{root, parts, tick, caption}`. One toon-shaded
+  world per page: home Noah's ark + rainbow + dove; about tree of faith (heart fruit, cross); classes ABC/GOD blocks, book,
+  pencil; lesson open Bible + star; events gift, balloons, star; blog speech bubbles; gallery camera + orbiting photo frames;
+  resources book stack + download arrow; games trophy, dice, bouncing lamb; contact envelope + orbiting paper plane;
+  collection tee on a swinging hanger + cap; policy pages shield; anything else a heart.
+- `src/components/three/HeroWorld.tsx` — lazy-loads three after idle; drag (mouse/touch, horizontal only on touch so the page
+  still scrolls) rotates with momentum; tap a shape to make it bounce and spin; "Spin" button is the keyboard route; scroll turns
+  and sinks the world (ScrollTrigger); renders on demand, pauses off-screen / hidden tab, disposes on unmount; DPR capped.
+  Falls back to the page sticker when CMS 3D is off, motion is off/reduced, Save-Data is on or WebGL is missing. `role="img"`
+  labelled with the world's caption. Camera z 11.6 (13.5 on narrow boxes).
+- `PageHero` uses the world on every layout (CMS hero photos are kept in the data but no longer shown); the home hero's image
+  slot is `HeroWorld world="home"`.
+- Page transitions: `src/components/motion/PageCurtain.tsx` — internal link clicks open a circle in the destination page's
+  accent from the click point (white heart), then navigate; lifts on arrival (2 s safety). Full motion + CMS fxPageFade only;
+  `data-no-curtain` opts a link out.
+
 ## Smooth scrolling (Lenis)
 
 `src/components/motion/SmoothScroll.tsx`, mounted in `src/app/layout.tsx`. Driven by `gsap.ticker`, with
@@ -178,3 +197,4 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 | 2026-12-17 | **Completion & QA round.** Short address `presbykids.vercel.app` added to the project and set as `SITE_URL`. Feature inventory from every preview consolidated above. Heroes: outlined page word per page (heroTheme `word`), wave colour follows the next section (`--hero-next`), 3D shapes kept below the words on stacked (<1024px) layouts, collection hero shows before products load (h1 always present, error/loading below). Fixes: consent switches no longer re-mount on each render (moved out of render), consent close 44px; calendar Today/prev/next 44px; footer links 44px on touch; "Full calendar", "Show everything", "Try again" 44px; mega menu hides "0 classes" when the class list can't load. Lint now clean (12 errors → 0). QA sweep: 18 routes × 390/1440, no sideways scroll, no page errors, one h1. |
 | 2026-12-17 | **Children's elements in the heroes** (Jacq: "use children elements… from premium UI patterns"). Mobbin: Duolingo ABC (kids over a hill, clouds), Superr (hand-drawn doodles), Figma Persona (chunky friendly shapes). New `HeroKids.tsx` wired into `HeroFrame` (every page except home, incl. class and lesson pages): kids peeking over the wave in the page palette, crayon doodles drawing in, paper clouds. Verified 320/390/768/1024/1440 screenshots; QA sweep 18 routes × 390/768/1440 = 54 checks, 0 issues; Lenis test unchanged. |
 | 2026-12-17 | **Reference round (v2 Netlify site).** Researched presbyterian-childrens-ministry.netlify.app (structure, games, homepage, design). Games: Pip welcome, age groups, daily quiz (+20 XP), 3 rotating daily challenges with claimable XP, daily goal 20/40/60, new Arcade games Spell it and Story order, progress events; leaderboard shows nickname first word only; story completion counts only correct answers (bug fix). Offline fallback to starter content when the database is unreachable (Supabase project was paused). Heroes: no 3D on phones for short plain heroes (and no WebGL started), clouds moved clear of breadcrumbs and off phones, 3D shapes kept out of the breadcrumb band. Shop: `.tap` invisible 44px tap areas on swatches, toggles, quick-add sizes, "See availability", product titles; filter rows 44px. Verified: game flows at 1440/390 (Pip → setup → lesson → daily quiz → Spell it → Story order, no errors); QA sweep 54 checks clean; Lenis test unchanged. |
+| 2026-12-17 | **3D worlds replace image heroes; page transitions.** New `worlds.ts` + `HeroWorld.tsx` (one interactive 3D concept per page — drag, tap, Spin button, scroll story; static sticker fallback) in every page hero and the homepage; `PageCurtain.tsx` colour-circle transitions between pages. "Join Our Service" removed everywhere (seed `ctaLabel` empty; live CMS settings `ctaLabel` cleared). Verified 320/390/768/1024/1440 screenshots; QA sweep 36 checks, only an inline "sign in" text link under 44px (exempt). |

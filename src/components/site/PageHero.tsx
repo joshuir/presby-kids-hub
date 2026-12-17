@@ -19,10 +19,10 @@ import { DragToy, StickerArt } from "@/components/home/Stickers";
 import { useContent } from "@/lib/useContent";
 import { seedHeroes } from "@/lib/cms/seed/content";
 import { useSettings } from "@/lib/site";
-import { sized } from "@/lib/img";
 import { buildNav } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 import type { HeroDoc } from "@/lib/cms/types";
+import { HeroWorld } from "@/components/three/HeroWorld";
 import { HeroClouds, HeroDoodles, HeroKidsGroup } from "./HeroKids";
 import { ACCENTS, accentVars, heroTheme, type HeroTheme } from "@/lib/heroTheme";
 
@@ -68,21 +68,10 @@ function Sticker({ kind, className }: { kind: "sun" | "star" | "heart" | "spark"
   );
 }
 
-/** A photo printed like a polaroid. */
-function Polaroid({ src, i, r, className, w = 520, h = 620 }: { src: string; i: number; r: number; className?: string; w?: number; h?: number }) {
-  return (
-    <div className="cm-float" style={{ animationDelay: `${-i * 1.3}s` }}>
-      <figure data-hero-img style={ix(i, r)} className={cn("rounded-[1.2rem] bg-white p-2 pb-6 shadow-[0_24px_50px_-22px_rgba(11,21,48,.55)] ring-1 ring-ink/5", className)}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={sized(src, w, h)} alt="" loading={i < 2 ? "eager" : "lazy"} decoding="async" className="aspect-[5/6] w-full rounded-[0.8rem] object-cover" />
-      </figure>
-    </div>
-  );
-}
 
 
 /** The shared ground every hero sits on: dot grid, a flat accent disc with a line ring, and the 3D shapes. */
-export function HeroGround({ theme, layout, avoid }: { theme: HeroTheme; layout: "side" | "center" | "plain"; avoid: "left" | "center" }) {
+export function HeroGround({ theme, layout, avoid, shapes = true }: { theme: HeroTheme; layout: "side" | "center" | "plain"; avoid: "left" | "center"; /** ambient floating shapes (off when a 3D world is in the hero) */ shapes?: boolean }) {
   return (
     <>
       <div aria-hidden className="dot-grid absolute inset-0 [mask-image:linear-gradient(180deg,#000_20%,transparent_85%)]" />
@@ -104,7 +93,7 @@ export function HeroGround({ theme, layout, avoid }: { theme: HeroTheme; layout:
         </div>
       ) : null}
       {/* short heroes without photos have no room for shapes below the words on phones/tablets */}
-      <HeroScene avoid={avoid} density={theme.density} motif={theme.motif} accent={ACCENTS[theme.accent].three} className={layout === "plain" ? "hidden lg:block" : undefined} />
+      {shapes ? <HeroScene avoid={avoid} density={theme.density} motif={theme.motif} accent={ACCENTS[theme.accent].three} className={layout === "plain" ? "hidden lg:block" : undefined} /> : null}
     </>
   );
 }
@@ -123,7 +112,7 @@ export function HeroWave() {
  * parallax, the disc settling in on load and drifting on scroll, the photo fan opening). Nothing
  * here ever starts at opacity 0, so words and photos can't be left hidden if a script stops.
  */
-export function HeroFrame({ page, layout = "side", children, className, tag = "section", style }: {
+export function HeroFrame({ page, layout = "side", children, className, tag = "section", style, shapes = true }: {
   page: string;
   /** side: art right of the words · center: art under centred words · plain: no art on phones */
   layout?: "side" | "center" | "plain";
@@ -132,6 +121,8 @@ export function HeroFrame({ page, layout = "side", children, className, tag = "s
   tag?: "section" | "header";
   /** CMS layout name, for tests and styling hooks */
   style?: string;
+  /** ambient 3D shapes behind the hero; off when the hero has its own 3D world */
+  shapes?: boolean;
 }) {
   const s = useSettings();
   const theme = heroTheme(page);
@@ -205,7 +196,7 @@ export function HeroFrame({ page, layout = "side", children, className, tag = "s
       style={accentVars(theme.accent)}
       className={cn("relative isolate overflow-hidden bg-cream", className)}
     >
-      <HeroGround theme={theme} layout={layout} avoid={layout === "side" ? "left" : "center"} />
+      <HeroGround theme={theme} layout={layout} avoid={layout === "side" ? "left" : "center"} shapes={shapes} />
       {/* children's elements: paper clouds, crayon doodles, kids peeking over the hill (HeroKids.tsx) */}
       <HeroClouds />
       <HeroDoodles layout={layout} style={style} />
@@ -284,8 +275,12 @@ export function PageHero({
   const navCrumbs = useCrumbs(crumb);
   const crumbs = navCrumbs.length ? navCrumbs : PAGE_LABEL[page] ? [{ href: "", label: PAGE_LABEL[page] }] : navCrumbs;
   const theme = heroTheme(page);
-  const shape = imgs.length ? style : "plain";
-  const center = shape === "scatter" || shape === "strip";
+  // 17 Dec 2026 (Jacq): image heroes replaced by each page's interactive 3D world. CMS photo/layout fields
+  // are kept (older content stays valid) but the hero now always uses the "world" layout.
+  void style;
+  void imgs;
+  const shape = "world";
+  const center = false;
 
   const crumbLd = crumbs.length ? (
     <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ label: "Home", href: "/" }, ...crumbs].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, ...(c.href ? { item: abs(c.href) } : {}) })) }} />
@@ -302,77 +297,29 @@ export function PageHero({
     </div>
   );
 
-  let Art: React.ReactNode = null;
-  if (shape === "poster") {
-    Art = (
-      <div data-hero-art className="relative mx-auto w-[74%] max-w-[330px] sm:max-w-[400px] lg:w-full lg:max-w-[470px]">
-        <div data-depth="12" className="relative" aria-hidden>
-          <div data-hero-img style={ix(0, 0)} className="overflow-hidden rounded-t-[999px] rounded-b-[2.2rem] border-[6px] border-white bg-white shadow-[0_40px_80px_-30px_rgba(11,21,48,.5)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={sized(imgs[0], 1000, 1200)} alt="" fetchPriority="high" decoding="async" width={1000} height={1200} className="aspect-[5/6] w-full object-cover" />
+  const Art = (
+    <div data-hero-art className="relative mx-auto mt-8 aspect-[1/0.92] w-full max-w-[380px] sm:max-w-[460px] lg:mt-0 lg:aspect-square lg:max-w-[600px]">
+      <HeroWorld
+        world={page}
+        className="h-full w-full"
+        fallback={
+          <div className="relative h-full w-full">
+            <Sticker kind={theme.sticker} className="cm-bob left-[22%] top-[18%] h-[56%] w-[56%]" />
+            <Sticker kind="sun" className="cm-spin-slow right-[8%] top-[4%] h-[18%] w-[18%]" />
           </div>
-        </div>
-        {imgs[1] ? <div data-depth="-20" className="absolute -left-8 bottom-[8%] w-[36%] sm:-left-12"><Polaroid src={imgs[1]} i={1} r={-8} className="-rotate-[8deg]" /></div> : null}
-        {imgs[2] ? <div data-depth="24" className="absolute -right-6 top-[42%] w-[32%] sm:-right-10 lg:-right-4 xl:-right-10"><Polaroid src={imgs[2]} i={2} r={7} className="rotate-[7deg]" /></div> : null}
-        <div data-depth="-14"><Sticker kind="sun" className="cm-spin-slow -right-3 -top-4 h-16 w-16 sm:h-24 sm:w-24" /></div>
-        <div data-depth="18"><Sticker kind={theme.sticker} className="cm-bob -left-4 top-[16%] h-11 w-11 sm:h-14 sm:w-14" /></div>
-      </div>
-    );
-  } else if (shape === "scatter") {
-    const spots = [
-      "lg:left-[0%] lg:top-[16%] lg:w-[14%] lg:-rotate-[9deg]",
-      "lg:right-[1%] lg:top-[12%] lg:w-[13%] lg:rotate-[8deg]",
-      "lg:left-[6%] lg:bottom-[6%] lg:w-[11%] lg:rotate-[6deg]",
-      "lg:right-[7%] lg:bottom-[4%] lg:w-[12%] lg:-rotate-[6deg]",
-    ];
-    const rot = [-9, 8, 6, -6];
-    Art = (
-      <div data-hero-art aria-hidden className="relative z-0 mt-10 flex justify-center gap-3 lg:pointer-events-none lg:absolute lg:inset-0 lg:mt-0 lg:block">
-        {imgs.slice(0, 4).map((src, i) => (
-          <div key={src + i} data-depth={String([16, -20, 22, -14][i])} className={cn("pointer-events-auto w-[28%] max-w-[140px] shrink-0 lg:absolute lg:max-w-none", spots[i], i % 2 ? "rotate-[5deg]" : "-rotate-[5deg]", i > 2 && "hidden sm:block")}>
-            <Polaroid src={src} i={i} r={rot[i]} />
-          </div>
-        ))}
-        <Sticker kind={theme.sticker} className="cm-bob pointer-events-auto hidden lg:block left-[21%] top-[12%] h-12 w-12" />
-        <Sticker kind="sun" className="cm-spin-slow pointer-events-auto hidden lg:block right-[20%] bottom-[10%] h-14 w-14" />
-      </div>
-    );
-  } else if (shape === "strip") {
-    const fan = imgs.slice(0, 5);
-    const mid = (fan.length - 1) / 2;
-    Art = (
-      <div data-hero-art aria-hidden data-hero-fan className="relative mx-auto mt-10 flex max-w-4xl items-end justify-center sm:mt-12">
-        {fan.map((src, i) => {
-          const d = i - mid;
-          return (
-            <div key={src + i} className={cn("relative w-[31%] max-w-[190px] shrink-0", Math.abs(d) > 1 && "hidden sm:block")} style={{ marginLeft: i ? "-3%" : 0, zIndex: 10 - Math.abs(Math.round(d)), transform: `translateY(${Math.abs(d) * 16}px) rotate(${d * 6}deg)` }}>
-              <div data-fan={d}><Polaroid src={src} i={i} r={d * 6} w={600} h={720} /></div>
-            </div>
-          );
-        })}
-        <Sticker kind={theme.sticker} className="cm-bob -top-6 left-[8%] hidden h-12 w-12 sm:block" />
-      </div>
-    );
-  } else {
-    // plain: the page's sticker sits on the accent disc (desktop); the disc and 3D shapes carry phones
-    Art = (
-      <div data-hero-art aria-hidden className="relative hidden lg:block">
-        <div data-depth="16" className="relative mx-auto aspect-square w-[62%] max-w-[300px]">
-          <div data-hero-img style={ix(0, -6)} className="h-full w-full"><Sticker kind={theme.sticker} className="cm-bob inset-0 h-full w-full" /></div>
-        </div>
-        <div data-depth="-22"><Sticker kind="sun" className="cm-spin-slow right-[6%] -top-2 h-16 w-16" /></div>
-      </div>
-    );
-  }
+        }
+      />
+    </div>
+  );
 
   return (
-    <HeroFrame page={page} layout={center ? "center" : shape === "plain" ? "plain" : "side"} style={shape} className={className}>
-      <Container className={cn("relative flex flex-col pb-16 pt-5 sm:pb-24 sm:pt-7", shape === "plain" ? "lg:min-h-[440px]" : "lg:min-h-[clamp(560px,74svh,700px)]")}>
+    <HeroFrame page={page} layout="side" style={shape} className={className} shapes={false}>
+      <Container className="relative flex flex-col pb-16 pt-5 sm:pb-24 sm:pt-7 lg:min-h-[clamp(560px,74svh,700px)]">
         {crumbLd}
         {crumbs.length && !noCrumbs ? <HeroCrumbs crumbs={crumbs} /> : null}
         <div className={cn("relative flex flex-1 flex-col justify-center pt-4 sm:pt-6",
           !center && "lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-12",
-          shape === "poster" && "gap-10")}>
+          )}>
           {Words}
           {Art}
         </div>

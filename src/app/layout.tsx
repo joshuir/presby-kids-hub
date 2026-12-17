@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteSettingsProvider } from "@/lib/site";
 import { PageGate } from "@/components/site/PageGate";
+import { PageCurtain } from "@/components/motion/PageCurtain";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { MotionDirector } from "@/components/motion/MotionDirector";
 import { AnalyticsBoot, CookieConsent } from "@/components/site/Consent";
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <CartDrawer />
           <MotionDirector />
           <SmoothScroll />
+          <PageCurtain />
           <AnalyticsBoot />
           <CookieConsent />
         </SiteSettingsProvider>
