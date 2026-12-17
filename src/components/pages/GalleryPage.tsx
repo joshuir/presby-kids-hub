@@ -341,7 +341,7 @@ function GalleryInner() {
 
         {!shown.length && !photoHits.length && !eventHits.length ? (
           <p className="card mt-6 p-8 text-center text-ink/55">
-            Nothing matches yet — try another word or category. <button type="button" onClick={clear} className="font-bold text-blueBrand-700 underline underline-offset-4">Show everything</button>
+            Nothing matches yet — try another word or category. <button type="button" onClick={clear} className="inline-flex min-h-11 items-center font-bold text-blueBrand-700 underline underline-offset-4">Show everything</button>
           </p>
         ) : null}
       </Container>

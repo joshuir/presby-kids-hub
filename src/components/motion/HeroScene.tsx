@@ -41,6 +41,7 @@ export function HeroScene({ avoid = "center", className, density = 1, motif = "m
       const THREE = await import("three");
       if (disposed || !host.current) return;
       const small = window.matchMedia("(max-width: 767px)").matches;
+      const stacked = window.matchMedia("(max-width: 1023px)").matches;
       let renderer: T3.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
@@ -96,7 +97,8 @@ export function HeroScene({ avoid = "center", className, density = 1, motif = "m
       // is this spot (in screen terms, -1..1) clear of the words?
       const clear = (nx: number, ny: number) => {
         if (avoid === "none") return true;
-        if (small) return ny < -0.55; // phones: the words fill the top, so shapes stay low (around the photos)
+        // phones and tablets stack the words above the art, so shapes stay low (around the photos)
+        if (stacked) return ny < -0.5 || (avoid === "left" && Math.abs(nx) > 0.9 && ny < 0.2);
         if (avoid === "center") return Math.abs(nx) > 0.58 || Math.abs(ny) > 0.86;
         return nx > 0.12 || Math.abs(ny) > 0.86; // "left": words on the left half
       };

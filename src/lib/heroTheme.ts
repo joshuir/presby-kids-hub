@@ -15,27 +15,27 @@ export const ACCENTS: Record<HeroAccent, { hx: string; soft: string; ink: string
   mint: { hx: "var(--color-mint)", soft: "#DCFCE7", ink: "#15803D", three: "--color-mint", tone: "mint" },
 };
 
-export type HeroTheme = { accent: HeroAccent; motif: HeroMotif; sticker: HeroSticker; density: number };
+export type HeroTheme = { accent: HeroAccent; motif: HeroMotif; sticker: HeroSticker; density: number; /** the big outlined word behind the hero */ word?: string };
 
 const THEMES: Record<string, HeroTheme> = {
   home: { accent: "blue", motif: "mixed", sticker: "sun", density: 0.9 },
-  about: { accent: "blue", motif: "hearts", sticker: "heart", density: 0.8 },
-  classes: { accent: "sun", motif: "stars", sticker: "star", density: 0.9 },
-  "class-view": { accent: "sun", motif: "stars", sticker: "star", density: 0.6 },
-  lesson: { accent: "sun", motif: "stars", sticker: "sun", density: 0.5 },
-  events: { accent: "coral", motif: "rings", sticker: "star", density: 0.9 },
-  blog: { accent: "blue", motif: "bubbles", sticker: "rainbow", density: 0.8 },
-  gallery: { accent: "mint", motif: "bubbles", sticker: "sun", density: 0.8 },
-  resources: { accent: "mint", motif: "rings", sticker: "star", density: 0.7 },
-  games: { accent: "mint", motif: "stars", sticker: "star", density: 1 },
-  contact: { accent: "coral", motif: "hearts", sticker: "heart", density: 0.8 },
-  collection: { accent: "sun", motif: "hearts", sticker: "heart", density: 0.8 },
+  about: { accent: "blue", motif: "hearts", sticker: "heart", density: 0.8, word: "Faith" },
+  classes: { accent: "sun", motif: "stars", sticker: "star", density: 0.9, word: "Learn" },
+  "class-view": { accent: "sun", motif: "stars", sticker: "star", density: 0.6, word: "Learn" },
+  lesson: { accent: "sun", motif: "stars", sticker: "sun", density: 0.5, word: "Grow" },
+  events: { accent: "coral", motif: "rings", sticker: "star", density: 0.9, word: "Gather" },
+  blog: { accent: "blue", motif: "bubbles", sticker: "rainbow", density: 0.8, word: "Stories" },
+  gallery: { accent: "mint", motif: "bubbles", sticker: "sun", density: 0.8, word: "Joy" },
+  resources: { accent: "mint", motif: "rings", sticker: "star", density: 0.7, word: "Vault" },
+  games: { accent: "mint", motif: "stars", sticker: "star", density: 1, word: "Play" },
+  contact: { accent: "coral", motif: "hearts", sticker: "heart", density: 0.8, word: "Hello" },
+  collection: { accent: "sun", motif: "hearts", sticker: "heart", density: 0.8, word: "Wear" },
   // policy pages stay calm: fewer shapes, no extra stickers
-  safeguarding: { accent: "blue", motif: "bubbles", sticker: "heart", density: 0.4 },
-  accessibility: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4 },
-  privacy: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4 },
-  terms: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4 },
-  cookies: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4 },
+  safeguarding: { accent: "blue", motif: "bubbles", sticker: "heart", density: 0.4, word: "Safe" },
+  accessibility: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4, word: "Welcome" },
+  privacy: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4, word: "Trust" },
+  terms: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4, word: "Fair" },
+  cookies: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4, word: "Choice" },
 };
 
 const FALLBACK: HeroTheme = { accent: "blue", motif: "mixed", sticker: "star", density: 0.7 };

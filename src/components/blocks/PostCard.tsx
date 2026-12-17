@@ -115,6 +115,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
 
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
       setSaved((JSON.parse(localStorage.getItem("cm-saved") ?? "[]") as string[]).includes(post.id));
     } catch {}
     getCommentCounts().then((c) => setNComments(c[post.id] ?? 0));

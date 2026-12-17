@@ -512,10 +512,12 @@ export function ShopGrid({ products }: { products: ProductDoc[] }) {
   const [sheet, setSheet] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the order is reset when new products arrive, then the visitor can reorder
   useEffect(() => setOrder(products.map((p) => p.id)), [products]);
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
     const id = sp.get("item");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is only readable after hydration
     if (id && products.some((p) => p.id === id)) setOpen({ id, colour: 0 });
     const q = sp.get("q");
     if (q) setF((x) => ({ ...x, q }));

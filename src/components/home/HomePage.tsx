@@ -205,7 +205,7 @@ export function HomePage() {
             </div>
             {shown.map((e) => <EventCard key={e.id} e={e} />)}
             {!shown.length ? <p className="card p-6 text-ink/55">{t("home.events.empty")}</p> : null}
-            <Link href="/events/" className="text-sm font-bold text-blueBrand-700">Full calendar →</Link>
+            <Link href="/events/" className="inline-flex min-h-11 items-center text-sm font-bold text-blueBrand-700">Full calendar →</Link>
           </div>
         </div>
       </Container>

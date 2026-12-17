@@ -23,25 +23,30 @@ export function ShopLoader() {
     }
   }, []);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads products after mount (static export)
     load();
   }, [load]);
 
-  if (err) return <div className="p-8"><LoadError message={`Couldn’t load the collection. ${err}`} retry={load} /></div>;
-  if (!products) return <div className="min-h-[70dvh] bg-[#EEEDE8]"><Loading label="Loading the collection…" /></div>;
-  const ticker = ["New drops", "Accra", ...products.map((p) => p.name)].join(" • ").toUpperCase();
+  const ticker = ["New drops", "Accra", ...(products ?? []).map((p) => p.name)].join(" • ").toUpperCase();
+  // the hero shows straight away; only the products wait for the data (or show the error with a retry)
+  const body = err ? (
+    <div className="mx-auto max-w-3xl px-4 pb-16"><LoadError message={`Couldn’t load the collection. ${err}`} retry={load} /></div>
+  ) : !products ? (
+    <div className="min-h-[50dvh]"><Loading label="Loading the collection…" /></div>
+  ) : (
+    <>
+      <CollectionShowcase products={products} ticker={ticker} />
+      <ShopGrid products={products} />
+    </>
+  );
 
   return (
-    <div className="-mt-[76px] bg-[#EEEDE8] pt-[76px]">
+    <div className="-mt-[76px] bg-[#EEEDE8] pt-[76px]" style={{ "--hero-next": "#EEEDE8" } as React.CSSProperties}>
       <PageLayout
         page="collection"
         sections={{
           hero: <PageHero page="collection" eyebrow="Kids Zone · Clothing" title="Wear your *faith*" intro="Choose your colour and size, then request yours." />,
-          shop: (
-            <>
-              <CollectionShowcase products={products} ticker={ticker} />
-              <ShopGrid products={products} />
-            </>
-          ),
+          shop: body,
         }}
       />
     </div>

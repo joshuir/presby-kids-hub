@@ -6,14 +6,58 @@ to switch projects.
 
 ## The project
 
-- Repo `joshuir/presby-kids-hub`. Vercel project **childrens-ministry-v3** (`prj_28CI7yTWZNMDcBikOjhni3hAP8xP`), git-connected:
-  `main` → production; any other branch → preview deploy. Active branch: `about-merge`.
+- Repo `joshuir/presby-kids-hub`. Vercel project **childrens-ministry-v3** (`prj_28CI7yTWZNMDcBikOjhni3hAP8xP`, team
+  `team_QrnAOCtiKnDjcZdWs9cAP6z1` / `josh-mens-projects`), git-connected: `main` → production; any other branch → preview.
+  Active branch: `about-merge`.
+- **Address: https://presbykids.vercel.app** (added 17 Dec 2026; `childrens-ministry-v3.vercel.app` still works). The code's
+  canonical address is `SITE_URL` in `src/lib/seo.ts` (override with env `NEXT_PUBLIC_SITE_URL` for a custom domain);
+  it feeds metadataBase, canonical/OG URLs, JSON-LD, sitemap.xml and robots.txt.
+- **Production is behind.** `main` is still at `a36ab43` (29 Oct). Everything from the CMS redesign onwards lives only on
+  `about-merge` previews until Jacq approves merging `about-merge` into `main`.
 - Next.js 16 App Router with `output: "export"` (fully static), React 19, Tailwind v4, TypeScript.
 - Data and CMS: Supabase project `mqmqgjynkocnvfwwhrof`, everything in the `cm.*` schema. Seed fallbacks in
   `src/lib/cms/seed/`. CMS at `/admin` (`src/components/admin/cms/`).
 - Motion: GSAP 3.14 + ScrollTrigger, Lenis 1.3 (smooth scroll), Three.js 0.180 (hero 3D), framer-motion, Remotion (verse videos).
 - Fonts: Bricolage Grotesque Variable (headings, `font-display`), Nunito Sans Variable (body). Self-hosted via @fontsource.
 - Build: `npm ci && npm run build` (`next build --webpack`, output in `out/`). Lint: `npm run lint`. Types: `npx tsc --noEmit`.
+
+## Feature inventory (from every preview round — don't drop any of these)
+
+Earlier v2 site (`childrens-ministry-website`, Oct 2026) set the brief: Presbyterian crest and name, blue/black/white
+palette with yellow and orange accents only (Jacq rejected greens/purples as *brand* colours; mint stays a small
+accent), self-hosted fonts, nine classes (Beginners 1–2, Primary 1–3, Juniors, Seniors 1–2), safeguarding first
+(no child accounts, moderated comments, no personal details in posts, consent on uploads).
+
+v3 rounds on this repo (commit → preview):
+- `6f4837d` 29 Oct — v3 redesign: gallery rail, team portraits, history, page heroes, motion, shop, mascots, comments, calendar sync (iCal).
+- `aaad52c` — About holds vision & mission, team roster, history timeline (download), achievements; `/about/team/` and
+  `/about/history/` forward to the sections (keeping `?teacher=`).
+- `e81ec21` — mobile flicker fix: no ScrollTrigger refresh loop, `ignoreMobileResize`, CSS hero entrances (never JS).
+- `7ad63cf` — custom cursor with labels, card spotlight, menu text shuffle, page fade after first page; every effect
+  switchable in CMS; reduced motion = gentle fades; navy footer and featured-lesson band; gallery two auto-moving strips
+  (no play/pause), category dropdown and search; clothing photos per colour; navigation simplified.
+- `f03c75e` — clothing shop (search, filters, size/colour, front/back, stock, size guide, bag, checkout delivery or
+  collection, Paystack/Flutterwave **test mode only**, order lookup, CMS Orders); 640 rewritten Bible questions; dropdowns
+  replace chip rows.
+- `7804657` — games arcade (Quick-fire 60, Memory match, Verse builder, XP leaderboard; "Let's play!" always works);
+  Contact cards with tel / wa.me / mailto / Maps; no hero CTAs on Contact.
+- `41d764c` — CMS shell (grouped sidebar, Cmd/Ctrl+K, dashboard), theme & fonts with live preview, navigation and mega-menu
+  builder, footer editor (wordmark trail, hover effects), page layouts (reorder/hide/insert blocks), custom pages
+  `/p/?s=slug`, editable site text and images, media library, bulk actions, scheduling.
+- `4c4ef65`, `c820d31` — home hero: only the rotating word types (Know/Love/Live); drag-and-drop hero layout editor.
+- `9734897` — CMS Social media (12 networks, link cleaning, Test button); Contact "Follow us"; resizable live preview.
+- `723ad44` — sub-admins sign in with a username; main admin creates/deactivates/removes them (owner-only `cm-staff` function).
+- `5d90cf1` 2 Nov — page heroes v1 (poster/scatter/strip/plain, no buttons, no text on photos); home hero dove sticker;
+  lessons: main thrust, objectives, full lesson, hymns, story video, flyer; families see only the current lesson (database
+  rule), older lessons need teacher/admin sign-in; Remotion memory-verse video; Resource vault (public/teachers/admins,
+  signed links); cookie banner + Consent Mode v2, GA4/GTM only after consent; SEO (canonical, OG, JSON-LD, sitemap,
+  robots, Search Console); CSP and security headers; upload checks; vault private by default.
+- `f2d10b2` — CSP allows the Vercel preview toolbar.
+- `5d53c81` 17 Dec — hero system v2 + Lenis (see sections below).
+- 17 Dec (this round) — short domain, hero page words, QA fixes (see log).
+
+Content still to come from the church (placeholders today): phone, email, address, social handles, teacher bios and
+photos, real class photos. Don't invent replacements.
 
 ## Rules that are not negotiable
 
@@ -49,6 +93,9 @@ One design language, page-specific accents. Files:
     with dashed ring, `HeroScene`), `HeroWave`, and the GSAP layer (pointer parallax on `[data-depth]`, scroll drift of
     `[data-hero-art]` and `[data-hero-drift]`, the strip fan opening). Used directly by ClassPage and LessonPage.
   - `HeroCrumbs` — breadcrumb, always top-left, 44px targets, plus BreadcrumbList JSON-LD.
+  - Big outlined page word (`word` in heroTheme: Faith, Learn, Gather, Joy, Play, Hello…) tucked under the wave,
+    sliding sideways on scroll; hidden on phones and on short `plain` heroes.
+  - The wave takes the next section's colour from `--hero-next` (default cream; the collection sets `#EEEDE8`).
   - `PageHero` — CMS-driven words and photos (Website → Page heroes). Layouts kept compatible with the CMS editor:
     `poster` (arched photo right), `scatter` (centred words, floating polaroids), `strip` (centred words, photo fan),
     `plain` (no photos: the page's sticker on the disc; phones get a smaller disc top-right).
@@ -71,16 +118,25 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
   the cookie choice (`localStorage["cm-consent"]`) and records h1 count, overflow, 3D canvas and page errors per width.
   The cloud sandbox can't reach Supabase or Unsplash, so data-driven pages (class/lesson/collection/games) must be
   checked on the Vercel preview.
-- Before pushing: `npx tsc --noEmit`, `npm run lint`, `npm run build`.
+- QA sweep (`qa.js`, same approach): every route at 390 and 1440 for h1 count, sideways scroll, tap targets
+  (≥40px tall on touch), unnamed controls, images without alt, duplicate ids, page errors. Also drive the phone menu,
+  desktop mega menu and footer.
+- Before pushing: `npx tsc --noEmit`, `npm run lint` (clean since 17 Dec — keep it clean), `npm run build`.
+- `react-hooks/set-state-in-effect` is disabled line-by-line only where state must come from the URL, localStorage or
+  a fetch after hydration (static export); each disable says why.
 
 ## Vercel projects
 
 - `childrens-ministry-v3` — this site (keep).
 - `childrens-ministry-website` (`prj_LfBCUiykAYNybIjhVnTpY7eJBzHv`) — older copy, last deployed October 2026, no git link.
-  Jacq asked for it to be removed (17 Dec 2026); deletion is irreversible, so it's done by Jacq from the Vercel dashboard.
+  Jacq asked for it to be removed (17 Dec 2026); deletion is irreversible, so Jacq does it in Vercel: project →
+  Settings → General → Delete Project.
+- After a domain change, Supabase Auth (Dashboard → Authentication → URL configuration) must list the new address as
+  Site URL / redirect URL, or sign-in and password-reset links point at the old one.
 
 ## Change log
 
 | Date | Change |
 |---|---|
 | 2026-12-17 | **Hero redesign across every page.** Mobbin research (Maxima Therapy, Duolingo, Yellowbird, Headspace: big confident type on flat colour, wave dividers, line-art accents). New `heroTheme.ts` (per-page accent / motif / sticker); `PageHero` rebuilt on a shared `HeroFrame` (accent disc + dashed ring, dot grid, wave on every layout, breadcrumb always top-left, one title scale, accent eyebrow and squiggle, consistent heights `lg:min-h-[clamp(560px,74svh,700px)]`); ClassPage, LessonPage and the homepage hero moved onto the same frame. `HeroScene` gains `motif` and `accent`, skips Save-Data and missing WebGL. Lenis smooth scroll added (`SmoothScroll.tsx`, CMS switch `fxSmooth`). Verified 320/390/768/1024/1440: one h1, no sideways scroll, no page errors, 3D off under reduced motion, Lenis on for mouse, off for touch and reduced motion, pauses on scroll locks. CLAUDE.md created. |
+| 2026-12-17 | **Completion & QA round.** Short address `presbykids.vercel.app` added to the project and set as `SITE_URL`. Feature inventory from every preview consolidated above. Heroes: outlined page word per page (heroTheme `word`), wave colour follows the next section (`--hero-next`), 3D shapes kept below the words on stacked (<1024px) layouts, collection hero shows before products load (h1 always present, error/loading below). Fixes: consent switches no longer re-mount on each render (moved out of render), consent close 44px; calendar Today/prev/next 44px; footer links 44px on touch; "Full calendar", "Show everything", "Try again" 44px; mega menu hides "0 classes" when the class list can't load. Lint now clean (12 errors → 0). QA sweep: 18 routes × 390/1440, no sideways scroll, no page errors, one h1. |

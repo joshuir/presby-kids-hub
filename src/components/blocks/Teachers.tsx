@@ -31,6 +31,7 @@ export function Teachers({ filter = false, limit }: { filter?: boolean; limit?: 
   const [sel, setSel] = useState<string | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("teacher");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is only readable after hydration
     if (q) setSel(q);
   }, []);
   const list = all.filter((t) => team === "All" || t.team === team.toLowerCase());

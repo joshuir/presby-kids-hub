@@ -18,6 +18,7 @@ export function CartDrawer() {
   useEffect(() => {
     const show = () => setOpen(true);
     window.addEventListener("cm:open-bag", show);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is only readable after hydration
     if (new URLSearchParams(location.search).get("bag") === "open") setOpen(true);
     return () => window.removeEventListener("cm:open-bag", show);
   }, []);

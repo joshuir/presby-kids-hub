@@ -33,7 +33,7 @@ function ClassesMega({ onClose }: { onClose: () => void }) {
           >
             <span className="block text-[11px] font-bold uppercase tracking-wider text-blueBrand-600">{ages}</span>
             <span className="mt-1 block font-display text-lg font-bold">{label}</span>
-            <span className="text-xs text-ink/55">{classes.filter((c) => c.group === key).length} classes</span>
+            {classes.some((c) => c.group === key) ? <span className="text-xs text-ink/55">{classes.filter((c) => c.group === key).length} classes</span> : null}
           </Link>
         ))}
       </div>

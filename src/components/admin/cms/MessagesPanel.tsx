@@ -21,6 +21,7 @@ export function MessagesPanel({ notify }: { notify: (m: string, t?: "ok" | "err"
     }
   }, [notify]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads data after mount (static export)
     load();
   }, [load]);
 

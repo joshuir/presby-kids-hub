@@ -96,6 +96,12 @@ export function HeroGround({ theme, layout, avoid }: { theme: HeroTheme; layout:
         <span className={cn("absolute inset-[-3.5%] rounded-full border-2 border-dashed border-[var(--hx)] opacity-40", layout === "center" ? "hidden" : "hidden sm:block")} />
       </div>
       </div>
+      {/* tucked under the wave at the bottom, clear of the words; left out of the short plain heroes */}
+      {theme.word && layout !== "plain" ? (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 hidden select-none overflow-hidden sm:block">
+          <span data-hero-word className="hero-word block whitespace-nowrap font-display font-extrabold leading-none">{theme.word}</span>
+        </div>
+      ) : null}
       <HeroScene avoid={avoid} density={theme.density} motif={theme.motif} accent={ACCENTS[theme.accent].three} />
     </>
   );
@@ -104,7 +110,7 @@ export function HeroGround({ theme, layout, avoid }: { theme: HeroTheme; layout:
 /** The wave that hands each hero over to the page below. */
 export function HeroWave() {
   return (
-    <svg aria-hidden viewBox="0 0 1440 80" preserveAspectRatio="none" className="absolute inset-x-0 bottom-[-1px] z-10 h-8 w-full text-cream sm:h-14">
+    <svg aria-hidden viewBox="0 0 1440 80" preserveAspectRatio="none" className="absolute inset-x-0 bottom-[-1px] z-10 h-8 w-full text-[var(--hero-next,var(--color-cream))] sm:h-14">
       <path d="M0 48 C 240 92 480 6 720 34 C 960 62 1200 12 1440 40 L1440 80 L0 80 Z" fill="currentColor" />
     </svg>
   );
@@ -143,6 +149,9 @@ export function HeroFrame({ page, layout = "side", children, className, tag = "s
       const st = { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 };
       if (art) gsap.fromTo(art, { yPercent: 0 }, { yPercent: 12, ease: "none", scrollTrigger: st });
       if (disc) gsap.fromTo(disc, { yPercent: 0 }, { yPercent: 8, ease: "none", scrollTrigger: st });
+      // the big outlined word slides sideways
+      const word = el.querySelector<HTMLElement>("[data-hero-word]");
+      if (word) gsap.fromTo(word, { xPercent: 0 }, { xPercent: -14, ease: "none", scrollTrigger: st });
       // strip: the fan of photos opens out as you scroll
       const fan = Array.from(el.querySelectorAll<HTMLElement>("[data-fan]"));
       if (fan.length) {

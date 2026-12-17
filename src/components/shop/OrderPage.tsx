@@ -226,6 +226,7 @@ function Inner() {
     }
   }, [ref]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the order after mount (static export)
     load();
   }, [load]);
 

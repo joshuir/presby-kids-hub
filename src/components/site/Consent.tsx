@@ -8,6 +8,23 @@ import { useCopy, useSettings } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
 /** Loads analytics after consent, sends page views on navigation and tracks key clicks. */
+/** One consent switch. Kept outside the banner so it isn't re-created (and re-mounted, losing focus) on every render. */
+function Toggle({ on, set, label, help, locked }: { on: boolean; set?: (v: boolean) => void; label: string; help: string; locked?: boolean }) {
+  return (
+    <label className={cn("flex items-start justify-between gap-4 rounded-2xl border border-ink/10 p-4", locked ? "bg-paper" : "cursor-pointer bg-white")}>
+      <span>
+        <span className="block font-bold">{label}</span>
+        <span className="block text-sm leading-6 text-ink/60">{help}</span>
+      </span>
+      <span className="relative mt-1 inline-flex shrink-0">
+        <input type="checkbox" className="peer sr-only" checked={on} disabled={locked} onChange={(e) => set?.(e.target.checked)} aria-label={label} data-consent={label.split(" ")[0].toLowerCase()} />
+        <span className="h-7 w-12 rounded-full bg-ink/20 transition peer-checked:bg-blueBrand-600 peer-disabled:opacity-60 peer-focus-visible:ring-4 peer-focus-visible:ring-blueBrand-500/30" />
+        <span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+      </span>
+    </label>
+  );
+}
+
 export function AnalyticsBoot() {
   const s = useSettings();
   const path = usePathname();
@@ -91,19 +108,6 @@ export function CookieConsent() {
 
   if (!open) return null;
   const choose = (analytics: boolean, marketing: boolean) => saveConsent({ analytics, marketing });
-  const Toggle = ({ on, set, label, help, locked }: { on: boolean; set?: (v: boolean) => void; label: string; help: string; locked?: boolean }) => (
-    <label className={cn("flex items-start justify-between gap-4 rounded-2xl border border-ink/10 p-4", locked ? "bg-paper" : "cursor-pointer bg-white")}>
-      <span>
-        <span className="block font-bold">{label}</span>
-        <span className="block text-sm leading-6 text-ink/60">{help}</span>
-      </span>
-      <span className="relative mt-1 inline-flex shrink-0">
-        <input type="checkbox" className="peer sr-only" checked={on} disabled={locked} onChange={(e) => set?.(e.target.checked)} aria-label={label} data-consent={label.split(" ")[0].toLowerCase()} />
-        <span className="h-7 w-12 rounded-full bg-ink/20 transition peer-checked:bg-blueBrand-600 peer-disabled:opacity-60 peer-focus-visible:ring-4 peer-focus-visible:ring-blueBrand-500/30" />
-        <span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
-      </span>
-    </label>
-  );
 
   if (open === "custom") {
     return (
@@ -111,7 +115,7 @@ export function CookieConsent() {
         <div ref={dlg} className="w-full max-w-lg rounded-[1.8rem] bg-cream p-6 shadow-2xl sm:p-7">
           <div className="flex items-start justify-between gap-3">
             <h2 id="ck-title" className="font-display text-2xl font-extrabold">{t("cookies.customTitle")}</h2>
-            <button type="button" onClick={() => setOpen(readConsent() ? "" : "banner")} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/5"><X className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setOpen(readConsent() ? "" : "banner")} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5"><X className="h-5 w-5" /></button>
           </div>
           <p className="mt-2 text-sm leading-6 text-ink/65">{t("cookies.customIntro")} <a href="/cookies/" className="font-bold text-blueBrand-700 underline decoration-2 underline-offset-2">{t("cookies.policyLink")}</a></p>
           <div className="mt-5 grid gap-3">

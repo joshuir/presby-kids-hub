@@ -57,6 +57,7 @@ export function TeamRoster({ heading = true, limit, filter = true }: { heading?:
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("teacher");
     if (q) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is only readable after hydration
       setSel(q);
       setOpenM(q);
     }

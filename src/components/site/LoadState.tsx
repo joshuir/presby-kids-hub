@@ -16,7 +16,7 @@ export function LoadError({ message, retry }: { message: string; retry?: () => v
     <div className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-700">
       {message}{" "}
       {retry ? (
-        <button type="button" className="font-semibold underline" onClick={retry}>
+        <button type="button" className="inline-flex min-h-11 items-center font-semibold underline" onClick={retry}>
           Try again
         </button>
       ) : null}

@@ -47,13 +47,13 @@ export function MonthCalendar({
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-2xl font-extrabold sm:text-3xl" aria-live="polite">{label}</h2>
         <div className="flex items-center gap-1">
-          <button type="button" className="rounded-full px-3 py-2 text-xs font-bold ring-1 ring-ink/10 hover:bg-paper" onClick={() => { onMonth(new Date()); onSelect(null); }}>
+          <button type="button" className="min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-ink/10 hover:bg-paper" onClick={() => { onMonth(new Date()); onSelect(null); }}>
             Today
           </button>
-          <button type="button" aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/10 hover:bg-paper" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
+          <button type="button" aria-label="Previous month" className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-ink/10 hover:bg-paper" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </button>
-          <button type="button" aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/10 hover:bg-paper" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
+          <button type="button" aria-label="Next month" className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-ink/10 hover:bg-paper" onClick={() => onMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
             <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
         </div>

@@ -493,6 +493,7 @@ export function BibleQuest() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved player lives in localStorage, readable only after hydration
     setPlayer(load());
     setReady(true);
     Promise.all([getPublic("questions"), getPublic("units"), getPublic("mascots")])
@@ -589,7 +590,7 @@ export function BibleQuest() {
     playerRef.current = p;
     persist(p);
     submit(p);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   const lv = useMemo(() => level(player?.xp ?? 0), [player?.xp]);
