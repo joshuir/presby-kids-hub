@@ -300,6 +300,7 @@ export type SiteSettingsDoc = BaseDoc & {
   fxSpotlight?: string;
   fxScramble?: string;
   fxParallax?: string;
+  fxSmooth?: string;
   fxMagnetic?: string;
   fxTilt?: string;
   /** floating Three.js shapes behind heroes */

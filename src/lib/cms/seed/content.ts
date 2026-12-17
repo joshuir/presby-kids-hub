@@ -33,6 +33,7 @@ export const seedSettings: SiteSettingsDoc[] = [
     fxSpotlight: "yes",
     fxScramble: "yes",
     fxParallax: "yes",
+    fxSmooth: "yes",
     fxMagnetic: "yes",
     fxTilt: "yes",
     fxHeroIntro: "yes",

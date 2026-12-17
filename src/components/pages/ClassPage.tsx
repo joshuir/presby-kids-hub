@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, CalendarClock, DoorOpen, Lock, ShieldCheck, Target, User } from "lucide-react";
+import { HeroFrame } from "@/components/site/PageHero";
 import { Container } from "@/components/site/Container";
 import { Loading } from "@/components/site/LoadState";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
@@ -38,16 +39,15 @@ export function ClassPage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="dot-grid absolute inset-0 [mask-image:linear-gradient(180deg,#000_30%,transparent)]" />
-        <Container className="relative grid items-center gap-8 py-12 lg:grid-cols-[1.3fr_1fr]">
+      <HeroFrame page="class-view" style="class">
+        <Container className="relative grid items-center gap-8 pb-20 pt-8 sm:pb-24 lg:min-h-[480px] lg:grid-cols-[1.3fr_1fr]">
           <div>
-            <nav aria-label="Breadcrumb" data-ph style={{ "--i": 0 } as React.CSSProperties} className="text-sm font-bold text-ink/50">
+            <nav aria-label="Breadcrumb" data-ph style={{ "--i": 0 } as React.CSSProperties} className="text-sm font-bold text-ink/60">
               <Link href="/classes/" className="hover:text-ink">Classes</Link> <span aria-hidden>›</span> <Link href={`/classes/#${c.group}`} className="capitalize hover:text-ink">{c.group}</Link>
             </nav>
             <div data-ph style={{ "--i": 1 } as React.CSSProperties} className="mt-4 flex items-center gap-4">
               <span className="grid h-16 w-16 place-items-center rounded-2xl font-display text-3xl font-extrabold text-white shadow-[0_4px_0_rgba(0,0,0,.15)]" style={{ background: c.color }}>{c.number}</span>
-              <h1 className="font-display text-5xl font-extrabold sm:text-6xl">{c.name}</h1>
+              <h1 className="hero-title-sm font-display font-extrabold text-balance">{c.name}</h1>
             </div>
             <p data-ph style={{ "--i": 2 } as React.CSSProperties} className="mt-4 max-w-xl text-lg leading-8 text-ink/65">{c.description}</p>
             <ul data-ph style={{ "--i": 3 } as React.CSSProperties} className="mt-5 flex flex-wrap gap-2 text-sm font-bold">
@@ -71,7 +71,7 @@ export function ClassPage() {
             <GroupArt group={c.group} className="aspect-[16/9] w-full rounded-[2rem]" />
           )}
         </Container>
-      </section>
+      </HeroFrame>
 
       {current ? (
         <Container className="mt-6">

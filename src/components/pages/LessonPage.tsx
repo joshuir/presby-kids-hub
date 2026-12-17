@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics";
 import { SplitWords } from "@/components/motion/SplitWords";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpenText, Download, FileText, HandHeart, Image as ImageIcon, Lock, Music, Music2, Play, Printer, Sparkles, Target } from "lucide-react";
+import { HeroFrame } from "@/components/site/PageHero";
 import { Container } from "@/components/site/Container";
 import { Loading } from "@/components/site/LoadState";
 import { VideoEmbed } from "@/components/ui/VideoEmbed";
@@ -92,13 +93,12 @@ export function LessonPage() {
       {l.status !== "published" && l.status !== "archived" ? (
         <div className="no-print bg-sun px-4 py-2 text-center text-sm font-bold">Preview — this lesson is {l.status} and not visible to families yet.</div>
       ) : null}
-      <header className="relative overflow-hidden">
-        <div aria-hidden className="dot-grid absolute inset-0 [mask-image:linear-gradient(180deg,#000_20%,transparent)]" />
-        <Container className="relative max-w-4xl py-12">
-          <nav aria-label="Breadcrumb" data-ph style={{ "--i": 0 } as React.CSSProperties} className="text-sm font-bold text-ink/50">
+      <HeroFrame page="lesson" tag="header" style="lesson" layout="center">
+        <Container className="relative max-w-4xl pb-20 pt-8 sm:pb-24">
+          <nav aria-label="Breadcrumb" data-ph style={{ "--i": 0 } as React.CSSProperties} className="text-sm font-bold text-ink/60">
             <Link href={`/classes/view/?c=${c.id}`} className="hover:text-ink">{c.name}</Link> · {fmtDate(l.lessonDate)}
           </nav>
-          <h1 className="mt-3 font-display text-5xl font-extrabold leading-[1.02] sm:text-6xl text-balance"><SplitWords hero text={l.title} mark="none" /></h1>
+          <h1 className="hero-title-sm mt-3 font-display font-extrabold text-balance"><SplitWords hero text={l.title} mark="none" /></h1>
           <div data-ph style={{ "--i": 2 } as React.CSSProperties} className="mt-4 flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-ink px-3.5 py-1.5 text-sm font-bold text-white">{l.bibleRef}</span>
             <span className="rounded-full bg-sun-soft px-3.5 py-1.5 text-sm font-bold text-[#9A6400]">{l.topic}</span>
@@ -107,7 +107,7 @@ export function LessonPage() {
             </button>
           </div>
         </Container>
-      </header>
+      </HeroFrame>
 
       <Container className="max-w-4xl">
         {l.bannerUrl ? (

@@ -59,6 +59,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "fxSpotlight", label: "Card spotlight that follows the mouse", type: "select", options: ["yes", "no"] },
     { key: "fxScramble", label: "Menu text shuffle on hover", type: "select", options: ["yes", "no"] },
     { key: "fxParallax", label: "Parallax photos while scrolling", type: "select", options: ["yes", "no"] },
+    { key: "fxSmooth", label: "Smooth scrolling (mouse and trackpad only)", type: "select", options: ["yes", "no"] },
     { key: "fxMagnetic", label: "Magnetic buttons", type: "select", options: ["yes", "no"] },
     { key: "fxTilt", label: "3D tilt on stat cards", type: "select", options: ["yes", "no"] },
     { key: "fx3d", label: "Floating 3D shapes behind page headers (Three.js)", type: "select", options: ["yes", "no"], help: "Soft stars and bubbles that drift behind the hero sections. Switched off automatically for visitors who prefer less motion." },

@@ -10,7 +10,8 @@ import { useContent } from "@/lib/useContent";
 import { resolveHeroLayout } from "@/lib/heroLayout";
 import { cn } from "@/lib/cn";
 import { kid, sized } from "@/lib/img";
-import { HeroScene } from "@/components/motion/HeroScene";
+import { HeroGround, HeroWave } from "@/components/site/PageHero";
+import { accentVars, heroTheme } from "@/lib/heroTheme";
 import { DragToy, StickerArt } from "./Stickers";
 
 const RM = "(prefers-reduced-motion: reduce)";
@@ -119,10 +120,10 @@ export function Hero() {
   const photos = (s.heroPhotos?.length ? s.heroPhotos : DEFAULT_PHOTOS).filter(Boolean);
 
   return (
-    <section ref={ref} className="relative overflow-hidden">
-      <div aria-hidden className="dot-grid absolute inset-0 bg-[linear-gradient(180deg,#EAF1FF_0%,#FBFAF7_100%)] [mask-image:linear-gradient(180deg,#000_55%,transparent)]" />
-      <HeroScene avoid="left" density={0.9} />
-      <Container className="relative pb-16 pt-10 sm:pt-14 lg:pb-20">
+    <section ref={ref} data-hero="" data-hero-style="home" data-accent="blue" style={accentVars("blue")} className="relative isolate overflow-hidden bg-cream">
+      {/* same ground, disc, 3D layer and wave as every page hero (PageHero.tsx) */}
+      <HeroGround theme={{ ...heroTheme("home"), density: 0.9 }} layout="side" avoid="left" />
+      <Container className="relative pb-20 pt-10 sm:pb-24 sm:pt-14 lg:pb-24">
         {/* desktop: a fixed-shape canvas (positions in %, text sized to the canvas) */}
         <div data-hero-canvas className="relative lg:aspect-[1216/660] lg:w-full lg:[container-type:inline-size]">
           <div className="lg:contents">
@@ -214,6 +215,7 @@ export function Hero() {
           </div>
         </div>
       </Container>
+      <HeroWave />
     </section>
   );
 }

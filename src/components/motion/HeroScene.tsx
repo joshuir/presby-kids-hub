@@ -14,7 +14,16 @@ import { cn } from "@/lib/cn";
  *  - off for "reduce motion", when animations are off, or when CMS → Site settings → 3D shapes = no
  * `avoid` keeps a clear area for the words ("center" or "left").
  */
-export function HeroScene({ avoid = "center", className, density = 1 }: { avoid?: "center" | "left" | "none"; className?: string; density?: number }) {
+/** Which shapes each motif uses (0 star, 1 bubble, 2 ring, 3 heart), in rotation. */
+const MOTIFS: Record<string, number[]> = {
+  mixed: [0, 1, 2, 3],
+  stars: [0, 0, 1, 0, 2],
+  hearts: [3, 1, 3, 0, 3],
+  bubbles: [1, 2, 1, 1, 0],
+  rings: [2, 0, 2, 1],
+};
+
+export function HeroScene({ avoid = "center", className, density = 1, motif = "mixed", accent }: { avoid?: "center" | "left" | "none"; className?: string; density?: number; /** shape mix (see MOTIFS) */ motif?: string; /** CSS colour variable that leads the palette, e.g. --color-coral */ accent?: string }) {
   const s = useSettings();
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -24,13 +33,20 @@ export function HeroScene({ avoid = "center", className, density = 1 }: { avoid?
     const el = host.current;
     if (!el || !enabled) return;
     if (motionLevel(s.animationLevel) !== "full") return;
+    // no 3D for visitors saving data; the flat disc and stickers carry the hero on their own
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     let disposed = false;
     let cleanup = () => {};
     const start = async () => {
       const THREE = await import("three");
       if (disposed || !host.current) return;
       const small = window.matchMedia("(max-width: 767px)").matches;
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      let renderer: T3.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      } catch {
+        return; // no WebGL: leave the hero without the 3D layer
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5));
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -49,7 +65,11 @@ export function HeroScene({ avoid = "center", className, density = 1 }: { avoid?
 
       const css = getComputedStyle(document.documentElement);
       const col = (v: string, d: string) => new THREE.Color((css.getPropertyValue(v).trim() || d) as T3.ColorRepresentation);
-      const palette = [col("--color-blueBrand-500", "#3B82F6"), col("--color-sun", "#FFC53D"), col("--color-coral", "#F97316"), col("--color-mint", "#10B981"), col("--color-blueBrand-300", "#93C5FD")];
+      const base = [col("--color-blueBrand-500", "#3B82F6"), col("--color-sun", "#FFC53D"), col("--color-coral", "#FF7A59"), col("--color-mint", "#22C55E"), col("--color-blueBrand-300", "#93C5FD")];
+      // the page's accent leads: every other shape is the accent colour
+      const lead = accent ? col(accent, "#3B82F6") : null;
+      const palette = lead ? base.flatMap((c) => [lead, c]) : base;
+      const order = MOTIFS[motif] ?? MOTIFS.mixed;
 
       // a chunky five-point star
       const star = new THREE.Shape();
@@ -82,7 +102,7 @@ export function HeroScene({ avoid = "center", className, density = 1 }: { avoid?
       };
       for (let i = 0; i < count; i++) {
         const mat = new THREE.MeshStandardMaterial({ color: palette[i % palette.length], roughness: 0.45, metalness: 0.05 });
-        const m = new THREE.Mesh(geos[i % geos.length], mat);
+        const m = new THREE.Mesh(geos[order[i % order.length]], mat);
         let nx = 0.9;
         let ny = 0.9;
         for (let k = 0; k < 40; k++) {
@@ -173,7 +193,7 @@ export function HeroScene({ avoid = "center", className, density = 1 }: { avoid?
       else window.clearTimeout(id);
       cleanup();
     };
-  }, [enabled, s.animationLevel, avoid, density]);
+  }, [enabled, s.animationLevel, avoid, density, motif, accent]);
 
   if (!enabled) return null;
   return <div ref={host} aria-hidden data-hero-3d className={cn("pointer-events-none absolute inset-0 transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0", className)} />;

@@ -272,3 +272,31 @@ html[data-radius="sharp"] main:not([data-cms-tab]) .rounded-xl { border-radius: 
 .cm-spin-slow { animation: cm-spin 40s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .cm-float, .cm-bob, .cm-spin-slow { animation: none; } }
 html[data-motion="off"] :is(.cm-float, .cm-bob, .cm-spin-slow) { animation: none; }
+
+/* ---- Page heroes (PageHero / HeroFrame) -------------------------------------------------------
+   One type scale for every hero title, anchored 390 → 1440: 40px on phones, 84px on desktop. */
+.hero-title { font-size: clamp(2.5rem, 1.55rem + 4.1vw, 5.25rem); line-height: .95; letter-spacing: -0.025em; }
+.hero-title-sm { font-size: clamp(2.25rem, 1.6rem + 2.7vw, 4rem); line-height: 1; letter-spacing: -0.02em; }
+/* each word is clipped for the rise-in; give the clip room below so the squiggle shows (line spacing unchanged) */
+:is(.hero-title, .hero-title-sm) > span > span { padding-bottom: .26em; margin-bottom: -.18em; }
+/* the accent disc settles in with the words; the CSS `scale` property composes with GSAP's scroll transform */
+@keyframes hero-disc { from { scale: .86; } }
+[data-hero-disc] { animation: hero-disc 1.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { [data-hero-disc] { animation: none; } }
+html:is([data-motion="off"], [data-hero-intro="off"]) [data-hero-disc] { animation: none; }
+/* the highlighted word's squiggle takes the page's accent colour */
+[data-hero] .squiggle { position: relative; background-image: none; }
+[data-hero] .squiggle::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: .16em; height: 8px; background: var(--hx);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8' viewBox='0 0 20 8'%3E%3Cpath d='M0 4 Q5 0 10 4 T20 4' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x 0 0 / 20px 8px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8' viewBox='0 0 20 8'%3E%3Cpath d='M0 4 Q5 0 10 4 T20 4' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x 0 0 / 20px 8px;
+}
+/* the sun accent is too light for a thin line on cream; use its darker ink */
+[data-hero][data-accent="sun"] .squiggle::after { background: #E0A100; }
+
+/* ---- Lenis smooth scrolling (SmoothScroll.tsx) ---- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+@media print { [data-hero-disc], [data-hero-3d], [data-hero] > svg { display: none !important; } }
