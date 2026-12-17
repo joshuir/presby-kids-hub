@@ -137,6 +137,11 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 - `childrens-ministry-website` (`prj_LfBCUiykAYNybIjhVnTpY7eJBzHv`) — older copy, last deployed October 2026, no git link.
   Jacq asked for it to be removed (17 Dec 2026); deletion is irreversible, so Jacq does it in Vercel: project →
   Settings → General → Delete Project.
+- **Supabase pauses free projects after ~7 days without traffic.** On 17 Dec 2026 `presby-kids-hub`
+  (`mqmqgjynkocnvfwwhrof`) was found INACTIVE: classes, lessons, shop, games questions, CMS and sign-in all fail and
+  pages fall back to seed or empty states (e.g. no class links, "Class not found"). Restore it from the Supabase
+  dashboard (or with Jacq's approval via the MCP `restore_project`), then check classes, a lesson, the collection and
+  `/admin` on the preview. Keep it awake with regular traffic or a paid plan.
 - After a domain change, Supabase Auth (Dashboard → Authentication → URL configuration) must list the new address as
   Site URL / redirect URL, or sign-in and password-reset links point at the old one.
 
