@@ -55,10 +55,30 @@ v3 rounds on this repo (commit → preview):
 - `f2d10b2` — CSP allows the Vercel preview toolbar.
 - `5d53c81` 17 Dec — hero system v2 + Lenis (see sections below).
 - `c3a03e1` 17 Dec — short domain, hero page words, QA fixes, clean lint.
-- 17 Dec — children's elements in every hero except home (see log).
+- `b09de48` 17 Dec — children's elements in every hero except home.
+- 17 Dec — reference round (v2 Netlify site): daily play in the games, offline fallback, shop tap targets (see log).
+
+Reference site **https://presbyterian-childrens-ministry.netlify.app** (the v2 build, Oct 2026). Studied 17 Dec:
+nav Home/About/Classes/Games(`/learn`)/Events/Blog/Gallery/Contact + "Join Our Service"; homepage sections all already in
+v3 (welcome, Sunday steps, class groups, calendar, featured lesson, posts, gallery, teachers, app promo, social, FAQ
+filters, newsletter, visit). **No clothing shop** there — v3's collection is our own. Its games page (Pip the lamb,
+Seeds→Fruit path, daily quiz, today's challenges, daily goal, hearts, anonymous age-group team league, 15 badges, age
+settings) is the model for v3's daily play. Not adopted: its stats (2,500+ children, 40 teachers, 170 years) and staff
+names — content Jacq must confirm before it goes on the site; the team league (needs a server total by age group).
 
 Content still to come from the church (placeholders today): phone, email, address, social handles, teacher bios and
 photos, real class photos. Don't invent replacements.
+
+## Games (Kids Zone → Bible Games, `/games/`)
+
+- `BibleQuest.tsx` shell: tabs Learn (unit path) / Arcade / Leaderboard / Badges; sidebar profile + `DailyPanel`.
+- `DailyPlay.tsx`: `PipWelcome` (first visit, `localStorage cm_pip_hi`), `AgePicker` (Little learners 3–6 / Explorers
+  7–9 / Champions 10–13 → daily quiz difficulty), `DailyPanel` (daily quiz +20 XP, 3 challenges rotating daily from
+  `CHALLENGE_POOL`, daily goal 20/40/60 XP, streak, hearts), `DailyQuiz` (same 5 questions all day per age group),
+  Arcade games `SpellGame` (Bible names from "Who…?" answers) and `StoryOrder` (Bible book order via `refOrder`).
+- Progress events: games call `emitGameEvent(kind, n)` → window `cm:game-event` → BibleQuest updates `player.daily`.
+- Everything is per device (`localStorage cm_player_v1`); the server only gets the leaderboard score. The leaderboard
+  shows the first word of a nickname only. Story completion now counts only answers right first time (`rightIds`).
 
 ## Rules that are not negotiable
 
@@ -142,6 +162,10 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
   pages fall back to seed or empty states (e.g. no class links, "Class not found"). Restore it from the Supabase
   dashboard (or with Jacq's approval via the MCP `restore_project`), then check classes, a lesson, the collection and
   `/admin` on the preview. Keep it awake with regular traffic or a paid plan.
+- **Offline fallback** (`getPublic` in `src/lib/cms/client.ts`): if the database can't be reached, collections in
+  `OFFLINE_OK` (classes, lessons — current only, units, questions, mascots, products, heroes, pages, blocks, public
+  resources) show the built-in starter content. Teachers, events and posts never fall back (no placeholder people or
+  invented dates in public). Checkout, sign-in, comments and the CMS still need the database.
 - After a domain change, Supabase Auth (Dashboard → Authentication → URL configuration) must list the new address as
   Site URL / redirect URL, or sign-in and password-reset links point at the old one.
 
@@ -152,3 +176,4 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 | 2026-12-17 | **Hero redesign across every page.** Mobbin research (Maxima Therapy, Duolingo, Yellowbird, Headspace: big confident type on flat colour, wave dividers, line-art accents). New `heroTheme.ts` (per-page accent / motif / sticker); `PageHero` rebuilt on a shared `HeroFrame` (accent disc + dashed ring, dot grid, wave on every layout, breadcrumb always top-left, one title scale, accent eyebrow and squiggle, consistent heights `lg:min-h-[clamp(560px,74svh,700px)]`); ClassPage, LessonPage and the homepage hero moved onto the same frame. `HeroScene` gains `motif` and `accent`, skips Save-Data and missing WebGL. Lenis smooth scroll added (`SmoothScroll.tsx`, CMS switch `fxSmooth`). Verified 320/390/768/1024/1440: one h1, no sideways scroll, no page errors, 3D off under reduced motion, Lenis on for mouse, off for touch and reduced motion, pauses on scroll locks. CLAUDE.md created. |
 | 2026-12-17 | **Completion & QA round.** Short address `presbykids.vercel.app` added to the project and set as `SITE_URL`. Feature inventory from every preview consolidated above. Heroes: outlined page word per page (heroTheme `word`), wave colour follows the next section (`--hero-next`), 3D shapes kept below the words on stacked (<1024px) layouts, collection hero shows before products load (h1 always present, error/loading below). Fixes: consent switches no longer re-mount on each render (moved out of render), consent close 44px; calendar Today/prev/next 44px; footer links 44px on touch; "Full calendar", "Show everything", "Try again" 44px; mega menu hides "0 classes" when the class list can't load. Lint now clean (12 errors → 0). QA sweep: 18 routes × 390/1440, no sideways scroll, no page errors, one h1. |
 | 2026-12-17 | **Children's elements in the heroes** (Jacq: "use children elements… from premium UI patterns"). Mobbin: Duolingo ABC (kids over a hill, clouds), Superr (hand-drawn doodles), Figma Persona (chunky friendly shapes). New `HeroKids.tsx` wired into `HeroFrame` (every page except home, incl. class and lesson pages): kids peeking over the wave in the page palette, crayon doodles drawing in, paper clouds. Verified 320/390/768/1024/1440 screenshots; QA sweep 18 routes × 390/768/1440 = 54 checks, 0 issues; Lenis test unchanged. |
+| 2026-12-17 | **Reference round (v2 Netlify site).** Researched presbyterian-childrens-ministry.netlify.app (structure, games, homepage, design). Games: Pip welcome, age groups, daily quiz (+20 XP), 3 rotating daily challenges with claimable XP, daily goal 20/40/60, new Arcade games Spell it and Story order, progress events; leaderboard shows nickname first word only; story completion counts only correct answers (bug fix). Offline fallback to starter content when the database is unreachable (Supabase project was paused). Heroes: no 3D on phones for short plain heroes (and no WebGL started), clouds moved clear of breadcrumbs and off phones, 3D shapes kept out of the breadcrumb band. Shop: `.tap` invisible 44px tap areas on swatches, toggles, quick-add sizes, "See availability", product titles; filter rows 44px. Verified: game flows at 1440/390 (Pip → setup → lesson → daily quiz → Spell it → Story order, no errors); QA sweep 54 checks clean; Lenis test unchanged. |

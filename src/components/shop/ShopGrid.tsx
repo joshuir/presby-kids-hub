@@ -408,7 +408,7 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
             <div className="mb-1.5 text-center text-[10px] font-extrabold uppercase tracking-widest text-ink/55">{justAdded ? `Added ${sizeName(justAdded)} ✓` : "Quick add"}</div>
             <div className="flex flex-wrap justify-center gap-1">
               {p.sizes.map((z) => (
-                <button key={z} type="button" disabled={stockOf(p, z) <= 0} onClick={() => quickAdd(z)} aria-label={`Add ${p.name}, ${cw?.name}, size ${sizeName(z)} to bag`} className="min-w-9 rounded-full px-2 py-1 text-xs font-bold ring-1 ring-ink/15 transition hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:text-ink/25 disabled:line-through disabled:hover:bg-transparent">
+                <button key={z} type="button" disabled={stockOf(p, z) <= 0} onClick={() => quickAdd(z)} aria-label={`Add ${p.name}, ${cw?.name}, size ${sizeName(z)} to bag`} className="tap min-w-9 rounded-full px-2 py-1 text-xs font-bold ring-1 ring-ink/15 transition hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:text-ink/25 disabled:line-through disabled:hover:bg-transparent">
                   {z}
                 </button>
               ))}
@@ -418,14 +418,14 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
       </div>
       <div className="mt-3 flex items-start justify-between gap-2">
         <h3 className="text-[13px] font-extrabold uppercase leading-snug sm:text-sm">
-          <button type="button" onClick={() => onOpen(ci)} className="text-left hover:underline">{p.name}</button>
+          <button type="button" onClick={() => onOpen(ci)} className="tap text-left hover:underline">{p.name}</button>
         </h3>
         <Price p={p} className="shrink-0 text-[13px] font-bold sm:text-sm" />
       </div>
       <div className="mt-1 text-xs text-ink/50">{CATEGORY_LABEL[p.category] ?? p.category} · {p.colorways.length} colour{p.colorways.length === 1 ? "" : "s"}</div>
       <div className="mt-2 flex gap-1.5" role="radiogroup" aria-label={`${p.name} colours`}>
         {p.colorways.map((c, i) => (
-          <button key={c.name + i} type="button" role="radio" aria-checked={i === ci} aria-label={c.name} title={c.name} onMouseEnter={() => setCi(i)} onClick={() => setCi(i)} className={cn("h-5 w-5 rounded-full ring-1 ring-offset-2 transition", i === ci ? "ring-ink" : "ring-ink/15")} style={{ background: c.hex }} />
+          <button key={c.name + i} type="button" role="radio" aria-checked={i === ci} aria-label={c.name} title={c.name} onMouseEnter={() => setCi(i)} onClick={() => setCi(i)} className={cn("tap h-5 w-5 rounded-full ring-1 ring-offset-2 transition", i === ci ? "ring-ink" : "ring-ink/15")} style={{ background: c.hex }} />
         ))}
       </div>
     </motion.article>
@@ -486,11 +486,11 @@ function FilterPanel({ products, f, setF, cfgCurrency }: { products: ProductDoc[
         ]}
       />
       <div className="grid gap-2">
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-bold">
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-bold">
           In stock only
           <input type="checkbox" checked={f.inStock} onChange={(e) => setF({ ...f, inStock: e.target.checked })} className="h-5 w-5 accent-[#0B1530]" />
         </label>
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-bold">
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-bold">
           On sale
           <input type="checkbox" checked={f.sale} onChange={(e) => setF({ ...f, sale: e.target.checked })} className="h-5 w-5 accent-[#0B1530]" />
         </label>

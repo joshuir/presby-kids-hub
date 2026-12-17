@@ -107,8 +107,9 @@ export function HeroClouds({ className }: { className?: string }) {
   );
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 z-[3] h-full", className)}>
-      <div data-depth="-6" className="hero-cloud absolute left-[30%] top-[7%] hidden sm:block" style={{ "--c": 0 } as React.CSSProperties}>{cloud(96)}</div>
-      <div data-depth="-14" className="hero-cloud absolute right-[4%] top-[2%] lg:right-[44%] lg:top-[6%]" style={{ "--c": 1 } as React.CSSProperties}>{cloud(70, true)}</div>
+      {/* right of centre, clear of the breadcrumb (which can be long); not on phones */}
+      <div data-depth="-6" className="hero-cloud absolute right-[18%] top-[4%] hidden sm:block lg:left-[60%] lg:right-auto" style={{ "--c": 0 } as React.CSSProperties}>{cloud(96)}</div>
+      <div data-depth="-14" className="hero-cloud absolute right-[4%] top-[10%] hidden sm:block lg:left-[47%] lg:right-auto lg:top-[8%]" style={{ "--c": 1 } as React.CSSProperties}>{cloud(70, true)}</div>
     </div>
   );
 }

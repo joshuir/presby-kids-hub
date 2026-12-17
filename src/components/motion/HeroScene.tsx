@@ -32,6 +32,8 @@ export function HeroScene({ avoid = "center", className, density = 1, motif = "m
   useEffect(() => {
     const el = host.current;
     if (!el || !enabled) return;
+    // hidden by CSS at this size (e.g. plain heroes on phones): don't start WebGL at all
+    if (getComputedStyle(el).display === "none") return;
     if (motionLevel(s.animationLevel) !== "full") return;
     // no 3D for visitors saving data; the flat disc and stickers carry the hero on their own
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
@@ -99,8 +101,9 @@ export function HeroScene({ avoid = "center", className, density = 1, motif = "m
         if (avoid === "none") return true;
         // phones and tablets stack the words above the art, so shapes stay low (around the photos)
         if (stacked) return ny < -0.5 || (avoid === "left" && Math.abs(nx) > 0.9 && ny < 0.2);
-        if (avoid === "center") return Math.abs(nx) > 0.58 || Math.abs(ny) > 0.86;
-        return nx > 0.12 || Math.abs(ny) > 0.86; // "left": words on the left half
+        // the top band holds the breadcrumb (top-left), so shapes only use it on the right
+        if (avoid === "center") return Math.abs(nx) > 0.58 || ny < -0.86 || (ny > 0.86 && nx > 0.1);
+        return nx > 0.12 || ny < -0.86; // "left": words (and breadcrumb) on the left half
       };
       for (let i = 0; i < count; i++) {
         const mat = new THREE.MeshStandardMaterial({ color: palette[i % palette.length], roughness: 0.45, metalness: 0.05 });

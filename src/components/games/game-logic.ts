@@ -51,7 +51,86 @@ export type Player = {
   answeredTotal: number;
   /** learning-path progress: node id → best accuracy (0–100) */
   path?: Record<string, number>;
+  /** age group — sets the daily quiz difficulty (and, once the server supports it, the team) */
+  ageGroup?: AgeGroup;
+  /** today's daily quiz, challenges and XP (reset each day) */
+  daily?: DailyState;
 };
+
+/* ------------------------------------------------------------------ daily play (reference: the v2 Netlify site) */
+
+export type AgeGroup = "little" | "explorers" | "champions";
+export const AGE_GROUPS: { key: AgeGroup; label: string; ages: string; levels: Difficulty[] }[] = [
+  { key: "little", label: "Little learners", ages: "Ages 3–6", levels: ["easy"] },
+  { key: "explorers", label: "Explorers", ages: "Ages 7–9", levels: ["easy", "medium"] },
+  { key: "champions", label: "Champions", ages: "Ages 10–13", levels: ["medium", "hard", "expert"] },
+];
+
+export type DailyState = { day: string; xp: number; quizDone: boolean; progress: Record<string, number>; claimed: string[] };
+export const DAILY_GOALS = [
+  { xp: 20, label: "Little steps" },
+  { xp: 40, label: "Steady walker" },
+  { xp: 60, label: "Super runner" },
+];
+export const DAILY_QUIZ_BONUS = 20;
+
+/** Kinds of progress the games report (window event "cm:game-event"). */
+export type GameEventKind = "order" | "spell" | "people" | "quick" | "memory" | "verse";
+export const CHALLENGE_POOL: { id: GameEventKind; label: string; target: number; xp: number }[] = [
+  { id: "order", label: "Put 3 Bible stories in order", target: 3, xp: 15 },
+  { id: "spell", label: "Spell 4 Bible words", target: 4, xp: 15 },
+  { id: "people", label: "Answer 5 Bible people questions", target: 5, xp: 15 },
+  { id: "quick", label: "Get 10 right in Quick-fire 60", target: 10, xp: 15 },
+  { id: "memory", label: "Finish a Memory match", target: 1, xp: 15 },
+  { id: "verse", label: "Build 2 memory verses", target: 2, xp: 15 },
+];
+
+/** A number from a string (stable per day), for picking the same daily set for everyone. */
+export function seedOf(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+/** Shuffle with a seed, so a day's quiz and challenges are the same on every refresh. */
+export function seededShuffle<T>(arr: T[], seed: number) {
+  const a = [...arr];
+  let x = seed || 1;
+  for (let i = a.length - 1; i > 0; i--) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    const j = x % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Today's three challenges (rotate daily). */
+export function todaysChallenges(day = today()) {
+  return seededShuffle(CHALLENGE_POOL, seedOf("ch" + day)).slice(0, 3);
+}
+
+/** Today's daily state, starting fresh on a new day. */
+export function dailyOf(p: Player): DailyState {
+  const d = today();
+  return p.daily?.day === d ? p.daily : { day: d, xp: 0, quizDone: false, progress: {}, claimed: [] };
+}
+
+/** A "people" question asks who someone was ("Who…?"). */
+export const isPeopleQ = (q: { question: string }) => /^who\b/i.test(q.question.trim());
+
+/** Tell the game shell about progress (challenges listen for this). */
+export function emitGameEvent(kind: GameEventKind, n = 1) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("cm:game-event", { detail: { kind, n } }));
+}
+
+/** Books of the Bible in order, for "put the stories in order". */
+export const BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Psalm", "Proverbs", "Ecclesiastes", "Song of Songs", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"];
+/** Position of a reference like "1 Samuel 17" or "Genesis 2–3" (book index × 1000 + chapter), or -1. */
+export function refOrder(ref: string) {
+  const m = ref.trim().match(/^((?:[1-3] )?[A-Za-z ]+?)\s+(\d+)/);
+  if (!m) return -1;
+  const b = BOOKS.indexOf(m[1].trim());
+  return b < 0 ? -1 : b * 1000 + Number(m[2]);
+}
 
 export const DIFFICULTIES: { key: Difficulty; label: string; xp: number; unlockXp: number; color: string }[] = [
   { key: "easy", label: "Easy", xp: 10, unlockXp: 0, color: "#22C55E" },

@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Brain, Check, Puzzle, RotateCcw, Timer, X, Zap } from "lucide-react";
+import { ArrowLeft, Brain, Check, ListOrdered, Puzzle, RotateCcw, SpellCheck, Timer, X, Zap } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { shuffle, type GameQuestion } from "./game-logic";
+import { emitGameEvent, shuffle, type GameQuestion } from "./game-logic";
+import { SpellGame, StoryOrder } from "./DailyPlay";
 
 /* ------------------------------------------------------------------ content */
 
@@ -40,11 +41,13 @@ const VERSES: { ref: string; text: string }[] = [
   { ref: "1 John 4:19", text: "We love Him, because he first loved us." },
 ];
 
-type GameKey = "memory" | "verse" | "quick";
+type GameKey = "memory" | "verse" | "quick" | "spell" | "order";
 const GAMES: { key: GameKey; title: string; blurb: string; icon: typeof Brain; color: string; xp: string }[] = [
   { key: "quick", title: "Quick-fire 60", blurb: "True or false? Answer as many as you can in 60 seconds.", icon: Timer, color: "#EF4444", xp: "2 XP per right answer" },
   { key: "memory", title: "Memory match", blurb: "Flip the cards and match each Bible person to their story.", icon: Brain, color: "#8B5CF6", xp: "Up to 30 XP" },
   { key: "verse", title: "Verse builder", blurb: "Tap the words in the right order to build a memory verse.", icon: Puzzle, color: "#0EA5E9", xp: "10 XP per verse" },
+  { key: "spell", title: "Spell it", blurb: "Read the clue, then tap the letters to spell the Bible name.", icon: SpellCheck, color: "#22C55E", xp: "3 XP per word" },
+  { key: "order", title: "Story order", blurb: "Which comes first in the Bible? Put three stories in order.", icon: ListOrdered, color: "#FF7A59", xp: "5 XP per round" },
 ];
 
 const BEST_KEY = "cm_arcade_best_v1";
@@ -98,6 +101,8 @@ export function Arcade({ questions, onXp }: { questions: GameQuestion[]; onXp: (
           {game === "quick" ? <QuickFire questions={questions} onXp={onXp} /> : null}
           {game === "memory" ? <MemoryMatch onXp={onXp} /> : null}
           {game === "verse" ? <VerseBuilder onXp={onXp} /> : null}
+          {game === "spell" ? <SpellGame questions={questions} onXp={onXp} /> : null}
+          {game === "order" ? <StoryOrder questions={questions} onXp={onXp} /> : null}
         </div>
       </div>
     );
@@ -107,7 +112,7 @@ export function Arcade({ questions, onXp }: { questions: GameQuestion[]; onXp: (
     <div ref={top} className="scroll-mt-40">
       <h2 className="font-display text-2xl font-extrabold">Arcade</h2>
       <p className="mt-1 text-ink/60">Quick games to play any time. Every game earns XP for the leaderboard.</p>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {GAMES.map((g) => (
           <li key={g.key}>
             <button
@@ -174,7 +179,10 @@ function QuickFire({ questions, onXp }: { questions: GameQuestion[]; onXp: (xp: 
     if (state === "done" && !awarded.current) {
       awarded.current = true;
       writeBest("quick", score);
-      if (score) onXp(score * 2);
+      if (score) {
+        onXp(score * 2);
+        emitGameEvent("quick", score);
+      }
     }
   }, [state, score, onXp]);
 
@@ -262,6 +270,7 @@ function MemoryMatch({ onXp }: { onXp: (xp: number) => void }) {
       awarded.current = true;
       writeBest("memory", xp);
       onXp(xp);
+      emitGameEvent("memory");
     }
   }, [finished, xp, onXp]);
 
@@ -337,6 +346,7 @@ function VerseBuilder({ onXp }: { onXp: (xp: number) => void }) {
         setSolved((x) => x + 1);
         writeBest("verse", solved + 1);
         onXp(10);
+        emitGameEvent("verse");
       }}
       onNext={() => setN((x) => x + 1)}
     />

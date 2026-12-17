@@ -14,11 +14,16 @@ import {
   ACCESSORIES,
   ACHIEVEMENTS,
   MASCOT_COLORS,
+  DAILY_QUIZ_BONUS,
   STORY_DONE_AT,
+  dailyOf,
   evaluateAchievements,
+  isPeopleQ,
   level,
   newPlayer,
   updateStreak,
+  type AgeGroup,
+  type GameEventKind,
   type GameMascot,
   type GameQuestion,
   type LeaderRow,
@@ -26,6 +31,7 @@ import {
 } from "./game-logic";
 import { NODE_LABEL, NODE_XP, PASS_MARK, buildLesson, pathState, type LessonQ, type NodeKind } from "./path";
 import { Buddy, Mascot, useMascotDoc, type Mood } from "./Mascot";
+import { AgePicker, DailyPanel, DailyQuiz, PipWelcome, dailyQuestions } from "./DailyPlay";
 
 const LS_KEY = "cm_player_v1";
 const HEARTS = 5;
@@ -49,6 +55,9 @@ function save(p: Player) {
   }
 }
 
+/** Show only a first word on the public board, so a full name typed by mistake never appears. */
+const nickname = (n: string) => (n || "Player").trim().split(/\s+/)[0].slice(0, 14);
+
 /* ------------------------------------------------------------------ setup */
 
 function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; initial: Player; onDone: (p: Player) => void; onCancel?: () => void }) {
@@ -56,6 +65,7 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
   const [m, setM] = useState(mascots.find((x) => x.id === initial.mascotId) ?? mascots[0]);
   const [color, setColor] = useState(initial.mascotColor);
   const [acc, setAcc] = useState(initial.accessory);
+  const [age, setAge] = useState<AgeGroup | undefined>(initial.ageGroup);
   const free = mascots.filter((x) => x.unlockXp <= initial.xp);
   return (
     <div className="mx-auto max-w-2xl">
@@ -67,6 +77,7 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
           Your name
           <input aria-label="Your name" value={name} maxLength={20} onChange={(e) => setName(e.target.value.replace(/[<>]/g, ""))} placeholder="e.g. Kofi (or leave blank)" className="h-12 rounded-2xl bg-paper px-4 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
         </label>
+        <div className="mt-5"><AgePicker value={age} onChange={setAge} /></div>
         <div className="mt-5 text-sm font-bold">Mascot</div>
         <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {mascots.map((x) => {
@@ -111,7 +122,7 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
             onClick={() => {
               const pick = m ?? mascots[0];
               const nick = name.trim() || `${pick ? pick.name.split(" ")[0] : "Bible"} Explorer ${Math.floor(10 + Math.random() * 90)}`;
-              onDone({ ...initial, name: nick, mascotId: pick?.id ?? "", mascotEmoji: pick?.emoji ?? "🦁", mascotColor: color, accessory: acc });
+              onDone({ ...initial, name: nick, mascotId: pick?.id ?? "", mascotEmoji: pick?.emoji ?? "🦁", mascotColor: color, accessory: acc, ageGroup: age ?? initial.ageGroup ?? "explorers" });
             }}
           >
             {initial.name ? "Save" : "Let’s play!"}
@@ -255,7 +266,7 @@ function ResultMascot({ player, passed }: { player: Player; passed: boolean }) {
 
 /* ------------------------------------------------------------------ lesson */
 
-type LessonResult = { correct: number; total: number; xp: number; seconds: number; maxCombo: number; answered: LessonQ[]; failed: boolean };
+type LessonResult = { correct: number; total: number; xp: number; seconds: number; maxCombo: number; answered: LessonQ[]; /** ids answered right first time */ rightIds: string[]; failed: boolean };
 
 function Lesson({ player, unit, kind, questions, onExit, onFinish }: { player: Player; unit: UnitDoc; kind: NodeKind; questions: LessonQ[]; onExit: () => void; onFinish: (r: LessonResult) => void }) {
   const [queue, setQueue] = useState<LessonQ[]>(questions);
@@ -304,7 +315,7 @@ function Lesson({ player, unit, kind, questions, onExit, onFinish }: { player: P
     const out = hearts <= 0;
     if (out || pos + 1 >= queue.length) {
       const pct = Math.round((correct / total) * 100);
-      onFinish({ correct, total, xp: out ? 0 : Math.round((NODE_XP[kind] * correct) / 2) + (pct === 100 ? 10 : 0), seconds: Math.round((Date.now() - started) / 1000), maxCombo, answered: answered.current, failed: out });
+      onFinish({ correct, total, xp: out ? 0 : Math.round((NODE_XP[kind] * correct) / 2) + (pct === 100 ? 10 : 0), seconds: Math.round((Date.now() - started) / 1000), maxCombo, answered: answered.current, rightIds: [...firstTry.current], failed: out });
       return;
     }
     setPos((p) => p + 1);
@@ -491,10 +502,17 @@ export function BibleQuest() {
   const [lesson, setLesson] = useState<{ unit: UnitDoc; kind: NodeKind; qs: LessonQ[] } | null>(null);
   const [result, setResult] = useState<{ r: LessonResult; fresh: string[] } | null>(null);
   const [error, setError] = useState("");
+  const [quiz, setQuiz] = useState<GameQuestion[] | null>(null);
+  const [pipSeen, setPipSeen] = useState(true);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved player lives in localStorage, readable only after hydration
     setPlayer(load());
+    try {
+      setPipSeen(localStorage.getItem("cm_pip_hi") === "1");
+    } catch {
+      /* storage unavailable */
+    }
     setReady(true);
     Promise.all([getPublic("questions"), getPublic("units"), getPublic("mascots")])
       .then(([q, u, m]) => {
@@ -549,14 +567,19 @@ export function BibleQuest() {
     const pct = Math.round((r.correct / r.total) * 100);
     let p = updateStreak(player);
     const storyCorrect = { ...p.storyCorrect };
-    r.answered.filter((q) => !q.retry).forEach((q) => {
+    const right = new Set(r.rightIds);
+    // only right answers count towards completing a story (STORY_DONE_AT correct answers)
+    r.answered.filter((q) => !q.retry && right.has(q.id)).forEach((q) => {
       storyCorrect[q.story] = (storyCorrect[q.story] ?? 0) + 1;
     });
     const id = `${unit.id}:${kind}`;
     const path = { ...(p.path ?? {}) };
     if (!r.failed) path[id] = Math.max(path[id] ?? 0, pct);
+    const d = dailyOf(p);
+    const people = r.answered.filter((q) => !q.retry && isPeopleQ(q) && right.has(q.id)).length;
     p = {
       ...p,
+      daily: { ...d, xp: d.xp + r.xp, progress: { ...d.progress, people: (d.progress.people ?? 0) + people } },
       xp: p.xp + r.xp,
       seen: Array.from(new Set([...p.seen, ...r.answered.map((q) => q.id)])).slice(-2000),
       storyCorrect,
@@ -586,17 +609,57 @@ export function BibleQuest() {
   const addXp = useCallback((xp: number) => {
     const cur = playerRef.current;
     if (!cur) return;
-    const p = { ...updateStreak(cur), xp: cur.xp + xp, roundsPlayed: cur.roundsPlayed + 1 };
+    const d = dailyOf(cur);
+    const p = { ...updateStreak(cur), xp: cur.xp + xp, roundsPlayed: cur.roundsPlayed + 1, daily: { ...d, xp: d.xp + xp } };
     playerRef.current = p;
     persist(p);
     submit(p);
-     
   }, []);
+
+  // progress from the games (Arcade, daily quiz) for today's challenges
+  useEffect(() => {
+    const on = (e: Event) => {
+      const { kind, n } = (e as CustomEvent<{ kind: GameEventKind; n: number }>).detail;
+      const cur = playerRef.current;
+      if (!cur) return;
+      const d = dailyOf(cur);
+      const p = { ...cur, daily: { ...d, progress: { ...d.progress, [kind]: (d.progress[kind] ?? 0) + (n || 1) } } };
+      playerRef.current = p;
+      persist(p);
+    };
+    window.addEventListener("cm:game-event", on);
+    return () => window.removeEventListener("cm:game-event", on);
+  }, []);
+
+  /** Bonus XP (daily quiz, challenges) also counts towards today's goal. */
+  const bonus = (xp: number, change: (d: ReturnType<typeof dailyOf>) => Partial<ReturnType<typeof dailyOf>>) => {
+    const cur = playerRef.current;
+    if (!cur) return;
+    const d = dailyOf(cur);
+    const p = { ...updateStreak(cur), xp: cur.xp + xp, daily: { ...d, xp: d.xp + xp, ...change(d) } };
+    playerRef.current = p;
+    persist(p);
+    submit(p);
+  };
 
   const lv = useMemo(() => level(player?.xp ?? 0), [player?.xp]);
 
   if (!ready) return null;
   if (error && !questions) return <p className="card p-6 text-[#B91C1C]">Couldn’t load the games: {error}</p>;
+  if (!player && !pipSeen) {
+    return (
+      <PipWelcome
+        onDone={() => {
+          setPipSeen(true);
+          try {
+            localStorage.setItem("cm_pip_hi", "1");
+          } catch {
+            /* storage unavailable */
+          }
+        }}
+      />
+    );
+  }
   if (!player || editing) {
     return mascots.length ? (
       <Setup
@@ -617,6 +680,20 @@ export function BibleQuest() {
       />
     ) : (
       <p className="card p-6 text-ink/60">Loading…</p>
+    );
+  }
+
+  if (quiz) {
+    return (
+      <DailyQuiz
+        questions={quiz}
+        onExit={() => setQuiz(null)}
+        onDone={(correct) => {
+          track("daily_quiz_done", { correct });
+          bonus(DAILY_QUIZ_BONUS + correct * 2, () => ({ quizDone: true }));
+          setQuiz(null);
+        }}
+      />
     );
   }
 
@@ -673,12 +750,13 @@ export function BibleQuest() {
         {tab === "leaderboard" ? (
           <div className="card p-4 sm:p-6">
             <h2 className="font-display text-2xl font-extrabold">Leaderboard</h2>
+            <p className="mt-1 text-sm text-ink/55">Nicknames only — never a full name.</p>
             <ol className="mt-4 grid gap-2">
               {leaders.slice(0, 30).map((l, i) => (
                 <li key={l.id} className={cn("flex items-center gap-3 rounded-2xl p-2.5", l.id === player.id ? "bg-sky-soft ring-2 ring-blueBrand-400" : "bg-paper")}>
                   <span className={cn("w-7 text-center font-display text-lg font-extrabold", i < 3 ? "text-[#E5A300]" : "text-ink/45")}>{i + 1}</span>
                   <span className="grid h-10 w-10 place-items-center rounded-full text-xl" style={{ background: l.mascotColor }}>{l.mascot}</span>
-                  <span className="min-w-0 flex-1 truncate font-bold">{l.name}{l.id === player.id ? " (you)" : ""}</span>
+                  <span className="min-w-0 flex-1 truncate font-bold">{nickname(l.name)}{l.id === player.id ? " (you)" : ""}</span>
                   <span className="text-sm font-extrabold text-ink/60">{l.xp} XP</span>
                 </li>
               ))}
@@ -727,6 +805,18 @@ export function BibleQuest() {
           </div>
           <button type="button" onClick={() => setEditing(true)} className="btn btn-ghost mt-4 w-full !py-2.5 text-sm">Change mascot</button>
         </div>
+        <DailyPanel
+          daily={dailyOf(player)}
+          streak={player.streak}
+          hearts={HEARTS}
+          onQuiz={() => {
+            if (!questions) return;
+            track("daily_quiz_start", { age: player.ageGroup ?? "" });
+            setQuiz(dailyQuestions(questions, player.ageGroup));
+            window.scrollTo({ top: 0 });
+          }}
+          onClaim={(id, xp) => bonus(xp, (d) => ({ claimed: [...d.claimed, id] }))}
+        />
         <div className="rounded-[1.6rem] bg-[#DCFCE7] p-5 text-sm leading-6">
           <div className="font-display text-lg font-bold">How it works</div>
           <ul className="mt-2 grid gap-1 text-ink/70">

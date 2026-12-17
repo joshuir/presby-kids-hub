@@ -241,7 +241,7 @@ export function CollectionShowcase({
           <span>
             {String(index + 1).padStart(2, "0")} / {String(products.length).padStart(2, "0")}
           </span>
-          <button type="button" onClick={() => { pause(); shuffle(); }} className="rounded-full px-3 py-1 ring-1 ring-black/20 transition hover:bg-black hover:text-white">
+          <button type="button" onClick={() => { pause(); shuffle(); }} className="tap rounded-full px-3 py-1 ring-1 ring-black/20 transition hover:bg-black hover:text-white">
             Shuffle ⤮
           </button>
         </div>
@@ -332,7 +332,7 @@ export function CollectionShowcase({
                 type="button"
                 aria-pressed={side === s}
                 onClick={() => flip(s)}
-                className={cn("rounded-full px-4 py-1.5 uppercase transition", side === s ? "bg-black text-white" : "text-black/50")}
+                className={cn("tap rounded-full px-4 py-1.5 uppercase transition", side === s ? "bg-black text-white" : "text-black/50")}
               >
                 {s}
               </button>
@@ -341,7 +341,7 @@ export function CollectionShowcase({
           <button
             type="button"
             onClick={() => setShowAvail(true)}
-            className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/60 underline-offset-4 hover:underline"
+            className="tap text-[11px] font-bold uppercase tracking-[0.2em] text-black/60 underline-offset-4 hover:underline"
           >
             See availability ↗
           </button>

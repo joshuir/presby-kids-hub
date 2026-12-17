@@ -103,7 +103,8 @@ export function HeroGround({ theme, layout, avoid }: { theme: HeroTheme; layout:
           <span data-hero-word className="hero-word block whitespace-nowrap font-display font-extrabold leading-none">{theme.word}</span>
         </div>
       ) : null}
-      <HeroScene avoid={avoid} density={theme.density} motif={theme.motif} accent={ACCENTS[theme.accent].three} />
+      {/* short heroes without photos have no room for shapes below the words on phones/tablets */}
+      <HeroScene avoid={avoid} density={theme.density} motif={theme.motif} accent={ACCENTS[theme.accent].three} className={layout === "plain" ? "hidden lg:block" : undefined} />
     </>
   );
 }

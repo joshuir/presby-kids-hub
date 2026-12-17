@@ -55,21 +55,25 @@ export function getPublic<C extends ContentCol>(col: C): Promise<DocFor<C>[]> {
     cache.set(
       key,
       (async () => {
-        const { data, error } = await supa().rpc("kh_public_collection", { col: ns(col) });
-        if (error) throw new Error(errMsg(error));
-        const items = (data ?? []) as DocFor<C>[];
+        let res: { data: unknown; error: unknown };
+        try {
+          res = await supa().rpc("kh_public_collection", { col: ns(col) });
+        } catch (e) {
+          res = { data: null, error: e };
+        }
+        if (res.error) {
+          // Database unreachable (e.g. the Supabase project is paused): fall back to the built-in starter
+          // content for collections that describe the ministry itself. People, events and posts never
+          // fall back — placeholder names or invented dates must not appear as if they were real.
+          if (!OFFLINE_OK.has(col)) throw new Error(errMsg(res.error));
+          return starter(col);
+        }
+        const items = (res.data ?? []) as DocFor<C>[];
         if (items.length) return items;
         // Nothing saved yet → show the starter content
         const { data: has } = await supa().rpc("kh_public_has", { col: ns(col) });
         if (has) return items;
-        const seed = await seedFor(col);
-        const live = seed.filter(
-          (d) => isLive(d as never) || (["lessons", "events", "posts"].includes(col) && (d as { status?: string }).status === "archived"),
-        );
-        // families only see each class's current lesson (same rule as the database)
-        if (col === "lessons") return currentLessons(live as never) as unknown as DocFor<C>[];
-        if (col === "resources") return live.filter((d) => ((d as { visibility?: string }).visibility ?? "public") === "public");
-        return live;
+        return starter(col);
       })().catch((e) => {
         cache.delete(key);
         throw e;
@@ -77,6 +81,21 @@ export function getPublic<C extends ContentCol>(col: C): Promise<DocFor<C>[]> {
     );
   }
   return cache.get(key) as Promise<DocFor<C>[]>;
+}
+
+/** Collections safe to show from the built-in starter content when the database can't be reached. */
+const OFFLINE_OK = new Set<string>(["classes", "lessons", "units", "questions", "mascots", "products", "heroes", "pages", "blocks", "resources"]);
+
+/** The built-in starter content for a collection, with the same visibility rules as the database. */
+async function starter<C extends ContentCol>(col: C): Promise<DocFor<C>[]> {
+        const seed = await seedFor(col);
+        const live = seed.filter(
+          (d) => isLive(d as never) || (["lessons", "events", "posts"].includes(col) && (d as { status?: string }).status === "archived"),
+        );
+        // families only see each class's current lesson (same rule as the database)
+        if (col === "lessons") return currentLessons(live as never) as unknown as DocFor<C>[];
+        if (col === "resources") return live.filter((d) => ((d as { visibility?: string }).visibility ?? "public") === "public");
+        return live as DocFor<C>[];
 }
 
 export async function getLeaderboard() {
