@@ -1,5 +1,6 @@
 "use client";
 
+import { TimeWheel } from "@/components/ui/TimeWheel";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Field } from "./fields";
@@ -126,6 +127,14 @@ export function FieldEditor({
           <input className={input} type={field.type === "date" ? "date" : "text"} value={String(v ?? "")} onChange={(e) => set(field.key, e.target.value)} required={field.required} />
           {help}
         </label>
+      );
+    case "time":
+      return (
+        <div className="block">
+          {label}
+          <TimeWheel label={field.label} value={String(v ?? "")} onChange={(t) => set(field.key, t)} />
+          {help}
+        </div>
       );
     case "number":
       return (

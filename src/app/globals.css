@@ -337,3 +337,10 @@ html.lenis, html.lenis body { height: auto; }
 /* Invisible 44px tap area around a control that is visually smaller (swatches, compact toggles). */
 .tap { position: relative; }
 .tap::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+
+/* event detail panel slides in (phone: up from the bottom) */
+@keyframes ev-in-up { from { translate: 0 40px; opacity: 0; } }
+@keyframes ev-in-side { from { translate: 40px 0; opacity: 0; } }
+.ev-panel { animation: ev-in-up .35s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@media (min-width: 640px) { .ev-panel { animation-name: ev-in-side; } }
+@media (prefers-reduced-motion: reduce) { .ev-panel { animation: none; } }

@@ -9,7 +9,8 @@ to switch projects.
 - Repo `joshuir/presby-kids-hub`. Vercel project **childrens-ministry-v3** (`prj_28CI7yTWZNMDcBikOjhni3hAP8xP`, team
   `team_QrnAOCtiKnDjcZdWs9cAP6z1` / `josh-mens-projects`), git-connected: `main` → production; any other branch → preview.
   Active branch: `about-merge`.
-- **Address: https://presbykids.vercel.app** (added 17 Dec 2026; `childrens-ministry-v3.vercel.app` still works). The code's
+- **Address: https://childrens-ministry-v3.vercel.app** (Jacq, 17 Dec 2026: "use the children website with the v3 domain
+  name"). `presbykids.vercel.app` was added the same day and still points here, but is not the canonical address. The code's
   canonical address is `SITE_URL` in `src/lib/seo.ts` (override with env `NEXT_PUBLIC_SITE_URL` for a custom domain);
   it feeds metadataBase, canonical/OG URLs, JSON-LD, sitemap.xml and robots.txt.
 - **Production is behind.** `main` is still at `a36ab43` (29 Oct). Everything from the CMS redesign onwards lives only on

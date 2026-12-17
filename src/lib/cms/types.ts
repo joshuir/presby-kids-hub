@@ -450,6 +450,16 @@ export type EventDoc = BaseDoc & {
   color: string;
   category: string; // "Special days" | "Family" | …
   registerUrl: string;
+  /** last day for events over several days (YYYY-MM-DD); empty = one day */
+  endDate?: string;
+  /** hosts, one per line: "Name — role" */
+  hosts?: string[];
+  /** speakers and special guests, one per line: "Name — role" */
+  speakers?: string[];
+  /** programme, one per line: "10:00 — Opening worship" */
+  activities?: string[];
+  /** what to bring, cost, age range, how to register… */
+  registerInfo?: string;
   status: Status;
   publishAt?: string;
 };

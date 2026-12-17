@@ -2,6 +2,8 @@ import type { CollectionName } from "@/lib/cms/types";
 
 export type FieldType =
   | "text"
+  /** HH:MM, picked on an Apple-style scroll wheel (or typed) */
+  | "time"
   | "textarea"
   | "number"
   | "select"
@@ -248,16 +250,25 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
   ],
   events: [
     { key: "title", label: "Event title", type: "text", required: true, wide: true },
-    { key: "date", label: "Date", type: "date", required: true },
     { key: "category", label: "Type", type: "select", options: ["Special days", "Family", "Camp", "Outreach", "Club"] },
-    { key: "startTime", label: "Start time (HH:MM)", type: "text" },
-    { key: "endTime", label: "End time (HH:MM)", type: "text" },
-    { key: "location", label: "Location", type: "text", wide: true },
-    { key: "description", label: "Description", type: "textarea", wide: true },
-    { key: "image", label: "Photo / flyer (shown in a circle on the calendar)", type: "media" },
-    { key: "logo", label: "Event logo or badge (optional — used in the circle instead of the photo)", type: "media" },
+    { key: "when", label: "When & where", type: "heading", help: "Upcoming, happening now and finished are worked out from these dates and times automatically." },
+    { key: "date", label: "Date", type: "date", required: true },
+    { key: "endDate", label: "Last day (only for events over several days)", type: "date" },
+    { key: "startTime", label: "Start time", type: "time" },
+    { key: "endTime", label: "End time", type: "time" },
+    { key: "location", label: "Venue", type: "text", wide: true },
+    { key: "about", label: "About the event", type: "heading" },
+    { key: "description", label: "Short description", type: "textarea", wide: true },
+    { key: "image", label: "Flyer or promotional artwork (shown in a circle)", type: "media" },
+    { key: "logo", label: "Event logo or badge (optional — used in the circle instead of the flyer)", type: "media" },
     { key: "color", label: "Ring colour", type: "color" },
-    { key: "registerUrl", label: "Registration link (optional)", type: "text" },
+    { key: "people", label: "People & programme", type: "heading" },
+    { key: "hosts", label: "Hosts (one per line: Name — role)", type: "lines", wide: true },
+    { key: "speakers", label: "Speakers & special guests (one per line: Name — role)", type: "lines", wide: true },
+    { key: "activities", label: "Programme (one per line: 10:00 — Opening worship)", type: "lines", wide: true },
+    { key: "reg", label: "Registration", type: "heading" },
+    { key: "registerUrl", label: "Registration link (optional)", type: "text", wide: true },
+    { key: "registerInfo", label: "Registration & practical info (cost, ages, what to bring…)", type: "textarea", wide: true },
   ],
   gallery: [
     { key: "title", label: "Album title", type: "text", required: true, wide: true },

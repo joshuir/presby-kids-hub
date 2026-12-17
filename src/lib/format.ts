@@ -115,3 +115,20 @@ export function subscribeLinks(feedUrl: string, name = "Children's Ministry") {
     webcal,
   };
 }
+
+export type EventPhase = "upcoming" | "ongoing" | "completed";
+/** Accra is on GMT all year, so wall-clock times compare directly in UTC. */
+const at = (date: string, time: string, fallback: string) => Date.parse(`${date}T${/^\d{1,2}:\d{2}$/.test(time) ? time.padStart(5, "0") : fallback}:00Z`);
+/** Upcoming / happening now / finished, from the event's dates and times (no manual status needed). */
+export function eventPhase(e: Pick<EventDoc, "date" | "startTime" | "endTime" | "endDate">, now = Date.now()): EventPhase {
+  const start = at(e.date, e.startTime, "00:00");
+  const end = at(e.endDate && e.endDate >= e.date ? e.endDate : e.date, e.endTime, e.endTime || e.startTime ? "23:59" : "23:59");
+  if (now < start) return "upcoming";
+  if (now <= end) return "ongoing";
+  return "completed";
+}
+/** "Name — role" → { name, role } */
+export const splitPerson = (line: string) => {
+  const [name, ...rest] = line.split(/\s+[—–-]\s+/);
+  return { name: name.trim(), role: rest.join(" — ").trim() };
+};

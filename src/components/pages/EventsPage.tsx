@@ -9,11 +9,12 @@ import { Container } from "@/components/site/Container";
 import { PageHero } from "@/components/site/PageHero";
 import { MonthCalendar } from "@/components/blocks/MonthCalendar";
 import { EventCard } from "@/components/blocks/EventCard";
+import { EventAgenda } from "@/components/blocks/EventAgenda";
 import { EventBubble } from "@/components/blocks/EventBubble";
 import { CalendarSync } from "@/components/blocks/CalendarSync";
 import { Loading } from "@/components/site/LoadState";
 import { SplitWords } from "@/components/motion/SplitWords";
-import { todayISO } from "@/lib/format";
+import { eventPhase, splitPerson } from "@/lib/format";
 import { useContent } from "@/lib/useContent";
 import { useCopy } from "@/lib/site";
 import { PageLayout } from "@/components/site/PageLayout";
@@ -29,12 +30,11 @@ export function EventsPage() {
   const [day, setDay] = useState<string | null>(null);
   const cats = useMemo(() => ["All", ...Array.from(new Set((events ?? []).map((e) => e.category).filter(Boolean)))], [events]);
   const list = (events ?? []).filter((e) => cat === "All" || e.category === cat).sort((a, b) => a.date.localeCompare(b.date));
-  const t = todayISO();
   const mk = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
   const inMonth = list.filter((e) => e.date.startsWith(mk));
   const right = day ? list.filter((e) => e.date === day) : inMonth;
-  const upcomingList = list.filter((e) => e.date >= t);
-  const past = list.filter((e) => e.date < t).reverse();
+  const upcomingList = list.filter((e) => eventPhase(e) !== "completed");
+  const past = list.filter((e) => eventPhase(e) === "completed").reverse();
   const byMonth = upcomingList.reduce<Record<string, typeof list>>((acc, e) => {
     const k = e.date.slice(0, 7);
     (acc[k] ||= []).push(e);
@@ -56,14 +56,7 @@ export function EventsPage() {
           <CalendarSync events={upcomingList} />
         </div>
         {!events ? <Loading label="Loading events…" /> : null}
-        <ul data-reveal className="no-scrollbar -mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:flex-wrap sm:justify-start sm:gap-6 sm:overflow-visible sm:px-0">
-          {upcomingList.map((e) => (
-            <li key={e.id} data-stagger className="snap-start">
-              <EventBubble e={e} onClick={() => jump(e.date)} active={day === e.date} size={150} />
-            </li>
-          ))}
-          {events && !upcomingList.length ? <li className="card p-6 text-lg text-ink/60">{tx("events.upcoming.empty")}</li> : null}
-        </ul>
+        <div className="mt-6">{events ? <EventAgenda events={list} /> : null}</div>
       </Container>
     ),
     calendar: (
@@ -145,7 +138,7 @@ export function EventsPage() {
       </Container>
     ),
   };
-  const soon = list.filter((e) => e.date >= t).slice(0, 12);
+  const soon = upcomingList.slice(0, 12);
   return (
     <div>
       {soon.length ? (
@@ -156,13 +149,16 @@ export function EventsPage() {
               "@type": "Event",
               name: e.title,
               startDate: `${e.date}T${e.startTime || "09:00"}:00+00:00`,
-              ...(e.endTime ? { endDate: `${e.date}T${e.endTime}:00+00:00` } : {}),
+              ...(e.endTime || e.endDate ? { endDate: `${e.endDate || e.date}T${e.endTime || "23:59"}:00+00:00` } : {}),
+              ...(e.speakers?.length ? { performer: e.speakers.map((sp) => ({ "@type": "Person", name: splitPerson(sp).name })) } : {}),
+              ...(e.hosts?.length ? { organizer: e.hosts.map((h) => ({ "@type": "Person", name: splitPerson(h).name })) } : {}),
+              url: `${SITE_URL}/events/?event=${e.id}`,
               eventStatus: "https://schema.org/EventScheduled",
               eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
               location: { "@type": "Place", name: e.location || "Presbyterian Church, Accra", address: { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" } },
               description: e.description,
               ...(e.image ? { image: [e.image] } : {}),
-              organizer: { "@type": "Organization", name: "Presbyterian Children's Ministry", url: SITE_URL },
+              ...(e.hosts?.length ? {} : { organizer: { "@type": "Organization", name: "Presbyterian Children's Ministry", url: SITE_URL } }),
               isAccessibleForFree: true,
             })),
           }}

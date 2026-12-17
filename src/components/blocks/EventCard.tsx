@@ -9,7 +9,7 @@ import { sized } from "@/lib/img";
 import { BrandGlyph } from "@/components/site/Social";
 
 /** "Add to calendar" menu: Google, Apple (.ics), Outlook web and Outlook 365. */
-export function AddToCalendar({ e }: { e: EventDoc }) {
+export function AddToCalendar({ e, up }: { e: EventDoc; /** open the menu upwards (e.g. in a bottom bar) */ up?: boolean }) {
   const s = useSettings();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -28,11 +28,12 @@ export function AddToCalendar({ e }: { e: EventDoc }) {
   const item = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-bold hover:bg-paper";
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-white">
         <CalendarPlus className="h-4 w-4" aria-hidden /> Add to calendar <ChevronDown className="h-4 w-4" aria-hidden />
       </button>
       {open ? (
-        <div role="menu" className="absolute left-0 z-30 mt-2 w-60 rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-ink/10">
+        <div role="menu" className={`absolute z-30 w-60 ${up ? "bottom-full right-0 mb-2" : "left-0 mt-2"}`} data-x="" >
+        <div className="rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-ink/10">
           <a role="menuitem" className={item} href={googleCalUrl(e, s.address)} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
             <BrandGlyph name="google" className="h-5 w-5 text-[#4285F4]" /> Google Calendar
           </a>
@@ -48,6 +49,7 @@ export function AddToCalendar({ e }: { e: EventDoc }) {
           <button role="menuitem" type="button" className={item} onClick={() => { downloadIcs([e], e.id); setOpen(false); }}>
             <span className="grid h-5 w-5 place-items-center rounded bg-paper text-[10px] font-black">ICS</span> Other (.ics file)
           </button>
+        </div>
         </div>
       ) : null}
     </div>
