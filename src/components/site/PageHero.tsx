@@ -23,6 +23,7 @@ import { sized } from "@/lib/img";
 import { buildNav } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 import type { HeroDoc } from "@/lib/cms/types";
+import { HeroClouds, HeroDoodles, HeroKidsGroup } from "./HeroKids";
 import { ACCENTS, accentVars, heroTheme, type HeroTheme } from "@/lib/heroTheme";
 
 /** Stagger index (and optional start tilt) for the CSS hero entrance. */
@@ -149,6 +150,9 @@ export function HeroFrame({ page, layout = "side", children, className, tag = "s
       const st = { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 };
       if (art) gsap.fromTo(art, { yPercent: 0 }, { yPercent: 12, ease: "none", scrollTrigger: st });
       if (disc) gsap.fromTo(disc, { yPercent: 0 }, { yPercent: 8, ease: "none", scrollTrigger: st });
+      // the kids sink behind the hill as the hero scrolls away
+      const kids = el.querySelector<HTMLElement>("[data-hero-kids]");
+      if (kids) gsap.fromTo(kids, { y: 0 }, { y: 60, ease: "none", scrollTrigger: st });
       // the big outlined word slides sideways
       const word = el.querySelector<HTMLElement>("[data-hero-word]");
       if (word) gsap.fromTo(word, { xPercent: 0 }, { xPercent: -14, ease: "none", scrollTrigger: st });
@@ -201,6 +205,10 @@ export function HeroFrame({ page, layout = "side", children, className, tag = "s
       className={cn("relative isolate overflow-hidden bg-cream", className)}
     >
       <HeroGround theme={theme} layout={layout} avoid={layout === "side" ? "left" : "center"} />
+      {/* children's elements: paper clouds, crayon doodles, kids peeking over the hill (HeroKids.tsx) */}
+      <HeroClouds />
+      <HeroDoodles layout={layout} style={style} />
+      <HeroKidsGroup accent={theme.accent} layout={layout} />
       {children}
       <HeroWave />
     </Tag>

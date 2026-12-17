@@ -54,7 +54,8 @@ v3 rounds on this repo (commit → preview):
   robots, Search Console); CSP and security headers; upload checks; vault private by default.
 - `f2d10b2` — CSP allows the Vercel preview toolbar.
 - `5d53c81` 17 Dec — hero system v2 + Lenis (see sections below).
-- 17 Dec (this round) — short domain, hero page words, QA fixes (see log).
+- `c3a03e1` 17 Dec — short domain, hero page words, QA fixes, clean lint.
+- 17 Dec — children's elements in every hero except home (see log).
 
 Content still to come from the church (placeholders today): phone, email, address, social handles, teacher bios and
 photos, real class photos. Don't invent replacements.
@@ -95,6 +96,11 @@ One design language, page-specific accents. Files:
   - `HeroCrumbs` — breadcrumb, always top-left, 44px targets, plus BreadcrumbList JSON-LD.
   - Big outlined page word (`word` in heroTheme: Faith, Learn, Gather, Joy, Play, Hello…) tucked under the wave,
     sliding sideways on scroll; hidden on phones and on short `plain` heroes.
+  - Children's elements (`src/components/site/HeroKids.tsx`, research: Duolingo ABC, Superr, Figma): `HeroKidsGroup`
+    (flat kids from `art/Illustrations.tsx` `Kid`, shirts in the page palette, pop up from behind the hill, bob, hop on
+    hover; tablet/desktop only; sink on scroll via GSAP), `HeroDoodles` (crayon sparkles/arrow/heart that draw in; kept in
+    the picture half or the side margins, skipped on `scatter`), `HeroClouds` (ink-outlined paper clouds drifting).
+    All `aria-hidden`, CSS motion with `backwards` fill, still under reduced motion, hidden in print. Not on the homepage.
   - The wave takes the next section's colour from `--hero-next` (default cream; the collection sets `#EEEDE8`).
   - `PageHero` — CMS-driven words and photos (Website → Page heroes). Layouts kept compatible with the CMS editor:
     `poster` (arched photo right), `scatter` (centred words, floating polaroids), `strip` (centred words, photo fan),
@@ -140,3 +146,4 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 |---|---|
 | 2026-12-17 | **Hero redesign across every page.** Mobbin research (Maxima Therapy, Duolingo, Yellowbird, Headspace: big confident type on flat colour, wave dividers, line-art accents). New `heroTheme.ts` (per-page accent / motif / sticker); `PageHero` rebuilt on a shared `HeroFrame` (accent disc + dashed ring, dot grid, wave on every layout, breadcrumb always top-left, one title scale, accent eyebrow and squiggle, consistent heights `lg:min-h-[clamp(560px,74svh,700px)]`); ClassPage, LessonPage and the homepage hero moved onto the same frame. `HeroScene` gains `motif` and `accent`, skips Save-Data and missing WebGL. Lenis smooth scroll added (`SmoothScroll.tsx`, CMS switch `fxSmooth`). Verified 320/390/768/1024/1440: one h1, no sideways scroll, no page errors, 3D off under reduced motion, Lenis on for mouse, off for touch and reduced motion, pauses on scroll locks. CLAUDE.md created. |
 | 2026-12-17 | **Completion & QA round.** Short address `presbykids.vercel.app` added to the project and set as `SITE_URL`. Feature inventory from every preview consolidated above. Heroes: outlined page word per page (heroTheme `word`), wave colour follows the next section (`--hero-next`), 3D shapes kept below the words on stacked (<1024px) layouts, collection hero shows before products load (h1 always present, error/loading below). Fixes: consent switches no longer re-mount on each render (moved out of render), consent close 44px; calendar Today/prev/next 44px; footer links 44px on touch; "Full calendar", "Show everything", "Try again" 44px; mega menu hides "0 classes" when the class list can't load. Lint now clean (12 errors → 0). QA sweep: 18 routes × 390/1440, no sideways scroll, no page errors, one h1. |
+| 2026-12-17 | **Children's elements in the heroes** (Jacq: "use children elements… from premium UI patterns"). Mobbin: Duolingo ABC (kids over a hill, clouds), Superr (hand-drawn doodles), Figma Persona (chunky friendly shapes). New `HeroKids.tsx` wired into `HeroFrame` (every page except home, incl. class and lesson pages): kids peeking over the wave in the page palette, crayon doodles drawing in, paper clouds. Verified 320/390/768/1024/1440 screenshots; QA sweep 18 routes × 390/768/1440 = 54 checks, 0 issues; Lenis test unchanged. |
