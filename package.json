@@ -6,8 +6,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint \"src/**/*.{js,ts,jsx,tsx}\"",
-    "prebuild": "node scripts/snapshot.mjs"
+    "lint": "eslint \"src/**/*.{js,ts,jsx,tsx}\""
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.2.8",

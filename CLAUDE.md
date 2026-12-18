@@ -19,7 +19,7 @@ to switch projects.
 - Next.js 16 App Router with `output: "export"` (fully static), React 19, Tailwind v4, TypeScript.
 - Data and CMS: Supabase project `mqmqgjynkocnvfwwhrof`, everything in the `cm.*` schema. Seed fallbacks in
   `src/lib/cms/seed/`. CMS at `/admin` (`src/components/admin/cms/`).
-- **Build snapshot (no content swaps on load):** `npm run build` runs `prebuild` → `scripts/snapshot.mjs`, which saves the
+- **Build snapshot (no content swaps on load):** every production build (`next.config.ts`, so also Vercel's own `next build`) runs `scripts/snapshot.mjs`, which saves the
   live public content (settings, classes, teachers, products, mascots, faqs… — never lessons/events/posts, they depend on
   the date) to `src/lib/cms/snapshot.json`, plus a `starter` list of collections with nothing saved yet (built-in starter
   content). `useContent` and the settings provider start from it (`src/lib/cms/snapshot.ts`), so the static HTML already
