@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Class", description: "This week's le
 
 export default function Page() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<Loading page />}>
       <ClassPage />
     </Suspense>
   );

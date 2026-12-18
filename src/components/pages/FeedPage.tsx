@@ -50,7 +50,7 @@ export function FeedPage() {
       <Container className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div id="feed" className="min-w-0 scroll-mt-28">
           {/* sticky controls — compact on phones */}
-          <div className="sticky top-[76px] z-20 -mx-4 bg-cream/90 px-4 pb-3 pt-2 backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:px-0">
+          <div className="sticky top-[76px] z-20 -mx-4 bg-cream/90 px-4 pb-3 pt-2 glass-bar sm:mx-0 sm:rounded-2xl sm:px-0">
             <div className="grid grid-cols-2 gap-2">
               <Dropdown
                 label="Post type"

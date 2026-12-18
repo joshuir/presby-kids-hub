@@ -49,6 +49,8 @@ function errMsg(e: unknown) {
 const cache = new Map<string, Promise<unknown>>();
 
 /** Published content for the public site (drafts never leave the database). */
+export { sameContent, snapshotOf } from "./snapshot";
+
 export function getPublic<C extends ContentCol>(col: C): Promise<DocFor<C>[]> {
   const key = `pub:${col}`;
   if (!cache.has(key)) {

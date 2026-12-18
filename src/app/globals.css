@@ -362,3 +362,12 @@ html[data-motion="reduced"] .ev-panel { animation: none; }
    can lose its background in patches (the pale square on the dark app card). Giving the card its own
    layer and stacking context makes Safari clip and paint it as one piece. */
 .safe-clip { isolation: isolate; transform: translateZ(0); -webkit-mask-image: -webkit-radial-gradient(white, black); }
+
+/* 3D hero: when the boot script knows the world will run, the still sticker never shows (no picture swap) */
+html[data-3d="1"] .hw-fallback[data-world-state="loading"] { opacity: 0; transition: none; }
+@keyframes rp-in { from { opacity: 0; } }
+/* loading notes wait half a second before showing (fast loads stay calm) */
+.load-late { animation: fade-in .3s ease-out .5s backwards; }
+/* frosted sticky bars: own compositing layer + a modest blur. Big backdrop blurs over moving content (3D canvas,
+   scroll-linked transforms) flicker on iPhone Safari and Android Chrome. */
+.glass-bar { -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }

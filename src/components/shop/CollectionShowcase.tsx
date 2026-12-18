@@ -67,6 +67,9 @@ export function CollectionShowcase({
   const colorway = product?.colorways[colorIdx] ?? product?.colorways[0];
   const photo = photoFor(colorway, side);
   const photoMode = !!photoFor(colorway, "front");
+  const ready = useRef(new Set<string>());
+  // the photo already fades in with the swinging hanger after a product change; only colour/side switches fade the image itself
+  const swapped = useRef(false);
   const hasBack = !photoMode || photoFor(colorway, "back") !== photoFor(colorway, "front");
   const s = useSettings();
   const [hold, setHold] = useState(false);
@@ -125,6 +128,21 @@ export function CollectionShowcase({
       if (busy.current || products.length < 2) return;
       busy.current = true;
       const nextIndex = target ?? (index + dir + products.length) % products.length;
+      // have the next garment's photo decoded before it swings in, so it never arrives as a blank card
+      const nextPhoto = photoFor(products[nextIndex]?.colorways[0], "front");
+      if (nextPhoto && !ready.current.has(nextPhoto)) {
+        const im = new Image();
+        im.src = sized(nextPhoto, 800, 1000);
+        (im.decode ? im.decode() : Promise.resolve())
+          .catch(() => {})
+          .then(() => {
+            ready.current.add(nextPhoto);
+            busy.current = false;
+            go(dir, nextIndex);
+          });
+        return;
+      }
+      swapped.current = true;
       const el = hangerRef.current;
       if (!el) {
         setIndex(nextIndex);
@@ -132,7 +150,7 @@ export function CollectionShowcase({
         return;
       }
       gsap
-        .timeline({ onComplete: () => { busy.current = false; } })
+        .timeline({ onComplete: () => { busy.current = false; swapped.current = false; } })
         .to(el, { x: -dir * 260, rotation: -dir * 14, opacity: 0, duration: 0.35, ease: "power2.in" })
         .add(() => {
           setIndex(nextIndex);
@@ -143,6 +161,7 @@ export function CollectionShowcase({
         .set(el, { x: dir * 260, rotation: dir * 14 })
         .to(el, { x: 0, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(1.6)" });
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- products is read at call time; refs are stable
     [index, products.length],
   );
 
@@ -272,7 +291,7 @@ export function CollectionShowcase({
               {photoMode ? (
                 <div ref={garmentRef} className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.6rem] bg-white shadow-[0_30px_60px_-25px_rgba(0,0,0,.4)] ring-1 ring-black/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img key={photo} src={sized(photo, 800, 1000)} alt={`${product.name} — ${colorway?.name} ${side}`} className="absolute inset-0 h-full w-full animate-[fade-in_.45s_ease] object-cover" />
+                  <img key={photo} src={sized(photo, 800, 1000)} alt={`${product.name} — ${colorway?.name} ${side}`} className={cn("absolute inset-0 h-full w-full object-cover", !swapped.current && "animate-[fade-in_.45s_ease]")} />
                 </div>
               ) : (
                 <>

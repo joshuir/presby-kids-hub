@@ -239,7 +239,7 @@ export function OrderPage() {
   return (
     <div className="bg-paper/60 pb-20 pt-8">
       <Container>
-        <Suspense fallback={<Loading label="Loading your order…" />}>
+        <Suspense fallback={<Loading page label="Loading your order…" />}>
           <Inner />
         </Suspense>
       </Container>

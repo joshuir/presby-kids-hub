@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ResourcesPage } from "@/components/pages/ResourcesPage";
+import { Loading } from "@/components/site/LoadState";
 
 export const metadata: Metadata = {
   title: "Resource Vault",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<Loading page />}>
       <ResourcesPage />
     </Suspense>
   );

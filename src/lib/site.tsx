@@ -1,26 +1,32 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { getPublic } from "@/lib/cms/client";
+import { getPublic, sameContent } from "@/lib/cms/client";
+import { BUILD_SETTINGS } from "@/lib/cms/snapshot";
 import { seedSettings } from "@/lib/cms/seed/content";
 import type { SiteSettingsDoc } from "@/lib/cms/types";
 import { fontHref, themeCss } from "@/lib/theme";
 import { COPY } from "@/lib/copy";
 
 /** Site-wide settings (contact details, hero text, service times…) from the CMS. */
-const Ctx = createContext<SiteSettingsDoc>(seedSettings[0]);
+/** What pages render with before the database answers: the live settings as of the last build. */
+const INITIAL: SiteSettingsDoc = BUILD_SETTINGS;
+const Ctx = createContext<SiteSettingsDoc>(INITIAL);
 
 /** Message the CMS sends to a preview iframe so unsaved changes show live. */
 export const PREVIEW_MSG = "cm-preview-settings";
 
 export function SiteSettingsProvider({ children }: { children: React.ReactNode }) {
-  const [s, setS] = useState<SiteSettingsDoc>(seedSettings[0]);
+  const [s, setS] = useState<SiteSettingsDoc>(INITIAL);
   useEffect(() => {
     let previewing = false;
     getPublic("settings")
       .then((all) => {
         const site = all.find((x) => x.id === "site");
-        if (site && !previewing) setS({ ...seedSettings[0], ...site });
+        if (site && !previewing) {
+          const next = { ...seedSettings[0], ...site };
+          setS((cur) => (sameContent(cur, next) ? cur : next));
+        }
       })
       .catch(() => {});
     // live preview inside the CMS (same origin only)

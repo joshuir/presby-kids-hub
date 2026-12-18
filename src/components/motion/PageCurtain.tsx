@@ -8,8 +8,9 @@ import { useSettings } from "@/lib/site";
 import { ACCENTS, heroTheme } from "@/lib/heroTheme";
 
 /**
- * Page transitions: clicking a link inside the site grows a circle in the next page's accent colour from
- * the click point, the page changes underneath, then the circle opens again onto the new page.
+ * Page transitions: clicking a link inside the site grows a circle from the click point, the page changes
+ * underneath, then the circle opens again onto the new page. The circle is the page's own cream with the next
+ * page's accent on the heart and a thin ring — a saturated full-screen colour read as a flash on every click.
  * Full motion only, CMS → Site settings → "Fade between pages" ≠ no. Never blocks navigation: if anything
  * goes wrong the link still works and the curtain always lifts (2 s safety timer).
  */
@@ -95,8 +96,8 @@ export function PageCurtain() {
   useEffect(() => lift(), [path]);
 
   return (
-    <div ref={box} aria-hidden className="page-curtain pointer-events-none fixed inset-0 z-[200] grid place-items-center bg-[var(--curtain,#2563EB)]" style={{ visibility: "hidden" }}>
-      <svg viewBox="0 0 64 64" className="h-16 w-16 animate-bounce text-white" aria-hidden>
+    <div ref={box} aria-hidden className="page-curtain pointer-events-none fixed inset-0 z-[200] grid place-items-center bg-cream" style={{ visibility: "hidden" }}>
+      <svg viewBox="0 0 64 64" className="h-14 w-14 text-[var(--curtain,#2563EB)]" aria-hidden>
         <path d="M32 54 C 8 38 4 22 16 14 C 24 9 30 14 32 20 C 34 14 40 9 48 14 C 60 22 56 38 32 54Z" fill="currentColor" />
       </svg>
     </div>

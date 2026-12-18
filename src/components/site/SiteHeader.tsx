@@ -188,7 +188,7 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5">
-        <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 rounded-full bg-white/90 pl-3 pr-2 shadow-[0_10px_30px_-10px_rgba(11,21,48,.18)] ring-1 ring-ink/5 backdrop-blur-xl sm:pl-4">
+        <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 glass-bar rounded-full bg-white/92 pl-3 pr-2 shadow-[0_10px_30px_-10px_rgba(11,21,48,.18)] ring-1 ring-ink/5 sm:pl-4">
           <Logo name={s.siteName} sub={s.churchName} size={38} />
           <nav ref={navRef} aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
             {NAV.map((n) => (

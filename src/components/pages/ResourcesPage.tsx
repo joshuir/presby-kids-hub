@@ -91,7 +91,7 @@ export function ResourcesPage() {
     <div>
       <PageHero page="resources" eyebrow="Resource vault" title="Everything in *one place*." intro={s.resourcesTitle || "Programmes, hymnals, lesson materials, flyers and videos from the children's ministry — search, filter and download."} />
       <Container className="mt-4 pb-20">
-        <div className="sticky top-[76px] z-20 -mx-2 rounded-2xl bg-cream/90 px-2 py-3 backdrop-blur">
+        <div className="sticky top-[76px] z-20 -mx-2 rounded-2xl bg-cream/90 px-2 py-3 glass-bar">
           <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
             <label className="relative block">
               <span className="sr-only">Search resources</span>

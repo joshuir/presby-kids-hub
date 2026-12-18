@@ -78,6 +78,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
   // runs by itself on full motion; reduced motion keeps the phone still (the visitor can still tap around)
   const running = tour && full;
   const resume = useRef(0);
+  const stepAt = useRef(0);
   const [say, setSay] = useState("");
   const [finger, setFinger] = useState<{ x: number; y: number; on: boolean; tap: number }>({ x: w / 2, y: h * 0.7, on: false, tap: 0 });
 
@@ -221,10 +222,10 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
     const run = async () => {
       const list = stepsRef.current;
-      let i = 0;
       while (alive) {
-        const st = stepsRef.current[i % list.length];
-        i++;
+        // carry on from where it was (scrolling the phone away and back pauses the tour, it doesn't restart it)
+        const st = stepsRef.current[stepAt.current % list.length];
+        stepAt.current++;
         if (st.when && !st.when()) continue;
         setSay(st.say);
         await wait(420); // let the last screen change settle
@@ -258,6 +259,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     }
     resume.current = window.setTimeout(() => {
       go("home");
+      stepAt.current = 0;
       setTour(true);
     }, 8000);
   };
@@ -308,7 +310,8 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
               </div>
 
               <div data-pane className="pm-pane relative mt-2 h-[calc(100%-118px)] overflow-y-auto overflow-x-hidden px-3 pb-3">
-                <AnimatePresence mode="wait" initial={false} onExitComplete={() => screen.current?.querySelector("[data-pane]")?.scrollTo(0, 0)}>
+                {/* popLayout: the old screen slides out while the new one slides in — no empty frame between them */}
+                <AnimatePresence mode="popLayout" initial={false} onExitComplete={() => screen.current?.querySelector("[data-pane]")?.scrollTo(0, 0)}>
                   <motion.div key={screenKey} data-screen="live" {...fade} className="grid gap-2.5">
                     {/* ---------- HOME ---------- */}
                     {tab === "home" && home === "list" ? (

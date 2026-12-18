@@ -358,7 +358,7 @@ function GalleryInner() {
 
 export function GalleryPage() {
   return (
-    <Suspense fallback={<Loading label="Loading albums…" />}>
+    <Suspense fallback={<Loading page label="Loading albums…" />}>
       <GalleryInner />
     </Suspense>
   );

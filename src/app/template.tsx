@@ -16,7 +16,9 @@ export default function Template({ children }: { children: React.ReactNode }) {
   // decided once per page mount; the server always renders the first-page case, so static HTML is never pre-hidden
   const [animate] = useState(() => {
     if (typeof window === "undefined") return false;
-    const a = !nav.first && level !== "off" && fxOn(s, "fxPageFade");
+    // on full motion the PageCurtain already carries the transition; fading the page in underneath it as well
+    // doubled the change (curtain lifts onto a half-transparent page). The soft fade is for reduced motion only.
+    const a = !nav.first && level === "reduced" && fxOn(s, "fxPageFade");
     nav.first = false;
     return a;
   });

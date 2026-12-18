@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMotionLevel } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { sized } from "@/lib/img";
@@ -32,51 +32,87 @@ export function RotatingImage({
   const s = useSettings();
   const level = useMotionLevel();
   const list = images.filter(Boolean);
-  const [i, setI] = useState(offset % Math.max(1, list.length));
+  const n = list.length;
+  const [i, setI] = useState(offset % Math.max(1, n));
+  const iRef = useRef(i);
+  // the photo underneath while the new one fades in on top (never both half-transparent at once = no dip)
+  const [prev, setPrev] = useState<number | null>(null);
+  const [onScreen, setOnScreen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const ms = intervalMs ?? Math.max(2, Number(s.galleryRotateSeconds) || 4) * 1000;
+  const full = level === "full";
+  const fadeMs = full ? 1200 : 500;
+
+  // only rotate while visible (and the tab is shown): no work, and no changes, off screen
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "120px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
-    if (list.length < 2 || paused || level === "off") return;
-    let t: number;
-    const start = window.setTimeout(() => {
-      setI((x) => (x + 1) % list.length);
-      t = window.setInterval(() => setI((x) => (x + 1) % list.length), ms);
-    }, ms + (offset % 5) * 700);
-    return () => {
-      window.clearTimeout(start);
-      window.clearInterval(t);
+    if (n < 2 || paused || level === "off" || !onScreen) return;
+    let alive = true;
+    let t = 0;
+    const next = (delay: number) => {
+      t = window.setTimeout(() => {
+        if (document.visibilityState !== "visible") return next(ms);
+        const cur = iRef.current;
+        const k = (cur + 1) % n;
+        // advance only once the next photo is decoded, so it never fades in half-loaded
+        const im = new Image();
+        im.src = sized(list[k], width, height);
+        (im.decode ? im.decode() : Promise.resolve())
+          .catch(() => {})
+          .then(() => {
+            if (!alive) return;
+            iRef.current = k;
+            setPrev(cur);
+            setI(k);
+            next(ms);
+          });
+      }, delay);
     };
-  }, [list.length, paused, level, ms, offset]);
+    next(ms + (offset % 5) * 700);
+    return () => {
+      alive = false;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- list content is captured by n/width/height; restarting on every render would reset the timer
+  }, [n, paused, level, ms, offset, onScreen]);
 
-  // preload the next photo so the fade is seamless
+  // once the new photo has faded in, drop the one underneath
   useEffect(() => {
-    if (list.length < 2) return;
-    const im = new Image();
-    im.src = sized(list[(i + 1) % list.length], width, height);
-  }, [i, list, width, height]);
+    if (prev === null) return;
+    const t = window.setTimeout(() => setPrev(null), fadeMs + 80);
+    return () => window.clearTimeout(t);
+  }, [prev, i, fadeMs]);
 
-  if (!list.length) return <div className={cn("bg-paper", className)} />;
+  if (!n) return <div className={cn("bg-paper", className)} />;
+  const shown = prev !== null && prev !== i ? [prev, i] : [i];
   return (
-    <div className={cn("relative overflow-hidden", className)}>
-      {list.map((src, k) => {
-        // only the current photo and its neighbours are in the page (no empty <img> tags waiting for a src)
-        const near = k === i || k === (i + 1) % list.length || k === (i - 1 + list.length) % list.length;
-        if (!near) return null;
+    <div ref={box} className={cn("relative overflow-hidden", className)}>
+      {shown.map((k) => {
+        const top = k === i;
+        const src = list[k];
         return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={src + k}
-          src={sized(src, width, height)}
-          alt={k === i ? alt : ""}
-          aria-hidden={k !== i}
-          loading="lazy"
-          className={cn(
-            "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] ease-out",
-            k === i ? "opacity-100" : "opacity-0",
-            level === "full" ? "duration-[1200ms]" : "duration-500",
-          )}
-          style={level === "full" ? { transform: k === i ? "scale(1.06)" : "scale(1)", transitionDuration: k === i ? `1200ms, ${ms + 1500}ms` : "1200ms, 1200ms" } : undefined}
-        />
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={src + k}
+            src={sized(src, width, height)}
+            alt={top ? alt : ""}
+            aria-hidden={!top}
+            loading="lazy"
+            decoding="async"
+            className={cn("rotating-photo absolute inset-0 h-full w-full object-cover", top ? "z-[1]" : "z-0")}
+            style={{
+              animation: top && prev !== null ? `rp-in ${fadeMs}ms cubic-bezier(.23,1,.32,1) both` : undefined,
+              transform: full ? (top ? "scale(1.06)" : "scale(1.03)") : undefined,
+              transition: full ? `transform ${ms + 1500}ms linear` : undefined,
+            }}
+          />
         );
       })}
     </div>

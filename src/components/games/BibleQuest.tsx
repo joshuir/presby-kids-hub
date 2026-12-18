@@ -156,7 +156,7 @@ function PathView({ units, player, onStart }: { units: UnitDoc[]; player: Player
   return (
     <div className="grid gap-10">
       {state.length > 1 ? (
-        <div className="sticky top-[76px] z-20 -mx-2 -mb-4 rounded-2xl bg-cream/90 px-2 py-2 backdrop-blur-md">
+        <div className="sticky top-[76px] z-20 -mx-2 -mb-4 rounded-2xl bg-cream/90 px-2 py-2 glass-bar">
           <Dropdown
             label="Jump to a unit"
             hideLabel
@@ -735,7 +735,7 @@ export function BibleQuest() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
       <div className="min-w-0">
-        <div className="sticky top-[84px] z-20 -mx-1 mb-6 flex items-center justify-between gap-2 rounded-2xl bg-cream/95 px-1 py-2 backdrop-blur">
+        <div className="sticky top-[84px] z-20 -mx-1 mb-6 flex items-center justify-between gap-2 rounded-2xl bg-cream/95 px-1 py-2 glass-bar">
           <div className="flex rounded-full bg-white p-1 ring-1 ring-ink/10" role="tablist" aria-label="Game sections">
             {(
               [

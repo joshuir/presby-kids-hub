@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Lesson", description: "Memory verse,
 
 export default function Page() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<Loading page />}>
       <LessonPage />
     </Suspense>
   );

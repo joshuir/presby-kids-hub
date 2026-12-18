@@ -53,8 +53,10 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
     let disposed = false;
     let cleanup = () => {};
 
+    // fetch the 3D code straight away; only building the scene waits for an idle moment
+    const mods = Promise.all([import("three"), import("./worlds")]);
     const start = async () => {
-      const [THREE, { buildWorld }] = await Promise.all([import("three"), import("./worlds")]);
+      const [THREE, { buildWorld }] = await mods;
       if (disposed || !host.current) return;
       const small = window.matchMedia("(max-width: 767px)").matches;
       let renderer: T3.WebGLRenderer;
@@ -69,7 +71,8 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       const canvas = renderer.domElement;
       canvas.setAttribute("aria-hidden", "true");
-      canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none";
+      // starts transparent and fades in once its first frame is drawn (no pop, no blank canvas)
+      canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none;opacity:0;transition:opacity .7s cubic-bezier(.23,1,.32,1)";
       el.appendChild(canvas);
 
       const scene = new THREE.Scene();
@@ -110,7 +113,11 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
         camera.updateProjectionMatrix();
       };
       resize();
-      const ro = new ResizeObserver(resize);
+      // redraw in the same frame as the resize: setSize clears the canvas, and an empty frame reads as a flash
+      const ro = new ResizeObserver(() => {
+        resize();
+        renderer.render(scene, camera);
+      });
       ro.observe(el);
 
       let raf = 0;
@@ -267,7 +274,11 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       const vis = () => document.visibilityState === "visible" && kick();
       document.addEventListener("visibilitychange", vis);
       kick();
-      setState("ready");
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (disposed) return;
+        canvas.style.opacity = "1";
+        setState("ready");
+      }));
 
       cleanup = () => {
         clearTimeout(cueTimer);
@@ -296,7 +307,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       };
     };
     const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const id = ric ? ric(() => void start(), { timeout: 1200 }) : window.setTimeout(() => void start(), 300);
+    const id = ric ? ric(() => void start(), { timeout: 600 }) : window.setTimeout(() => void start(), 200);
     return () => {
       disposed = true;
       (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id as number);
@@ -307,8 +318,10 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
 
   return (
     <div className={cn("relative", className)}>
-      {/* the static picture shows until the 3D world is ready (and stays if 3D is off) */}
-      <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-500", state === "ready" ? "opacity-0" : "opacity-100")}>{fallback}</div>
+      {/* The still picture is only for when 3D won't run. When the boot script (layout.tsx) has already decided that
+          3D will run, it stays hidden while loading (html[data-3d="1"]), so a visitor never sees the sticker and then
+          a different 3D picture replace it — the disc waits, then the world fades in. */}
+      <div aria-hidden data-world-state={state} className={cn("hw-fallback absolute inset-0 transition-opacity duration-500", state === "ready" ? "opacity-0" : "opacity-100")}>{fallback}</div>
       <div ref={host} data-hero-world={world} className="absolute inset-0" role="img" aria-label={label || caption || "A playful 3D picture"} />
       {state === "ready" ? (
         <div

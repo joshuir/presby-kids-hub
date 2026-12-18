@@ -595,7 +595,7 @@ export function ShopGrid({ products }: { products: ProductDoc[] }) {
         </div>
 
         {/* toolbar */}
-        <div className="sticky top-[84px] z-20 -mx-4 mt-6 border-y border-ink/10 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3">
+        <div className="sticky top-[84px] z-20 -mx-4 mt-6 border-y border-ink/10 bg-white/95 px-4 py-3 glass-bar sm:mx-0 sm:rounded-2xl sm:border sm:px-3">
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative min-w-0 flex-1 basis-56">
               <span className="sr-only">Search the collection</span>

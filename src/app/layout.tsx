@@ -6,6 +6,7 @@ import { CartDrawer } from "@/components/shop/CartDrawer";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteSettingsProvider } from "@/lib/site";
+import { BUILD_SETTINGS } from "@/lib/cms/snapshot";
 import { PageGate } from "@/components/site/PageGate";
 import { PageCurtain } from "@/components/motion/PageCurtain";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -43,10 +44,26 @@ export const metadata: Metadata = {
 // cream, the page colour: the browser bar / iPhone status-bar area blends into the site (never a dark band)
 export const viewport: Viewport = { themeColor: "#FBFAF7" };
 
+const BOOT = `(function(){try{var d=document.documentElement,c=${JSON.stringify({
+  level: (BUILD_SETTINGS as { animationLevel?: string }).animationLevel || "full",
+  rmm: (BUILD_SETTINGS as { reduceMotionMode?: string }).reduceMotionMode || "full",
+  fx3d: (BUILD_SETTINGS as { fx3d?: string }).fx3d !== "no",
+})};var l=c.level==="off"?"off":c.level==="reduced"?"reduced":"full";if(l!=="off"&&c.rmm!=="full"&&matchMedia("(prefers-reduced-motion: reduce)").matches)l=c.rmm==="off"?"off":"reduced";d.setAttribute("data-motion",l);var sd=navigator.connection&&navigator.connection.saveData;d.setAttribute("data-3d",l==="full"&&c.fx3d&&!sd&&!!window.WebGLRenderingContext?"1":"0")}catch(e){}})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB">
+    <html
+      lang="en-GB"
+      suppressHydrationWarning
+      // the CMS button style and corners are on the page from the first paint (no restyle once scripts run)
+      data-buttons={(BUILD_SETTINGS as { buttonStyle?: string }).buttonStyle || "3d"}
+      data-radius={(BUILD_SETTINGS as { themeRadius?: string }).themeRadius || "rounded"}
+    >
       <head>
+        {/* Decides before the first paint (so nothing swaps afterwards): the motion level, and whether the hero's 3D world
+            will run — when it will, the still sticker stays hidden instead of showing and then being replaced. Same rules
+            as motionLevel() and HeroWorld, using the CMS settings from the build snapshot. */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <link rel="preconnect" href="https://mqmqgjynkocnvfwwhrof.supabase.co" crossOrigin="" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <script
