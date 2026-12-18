@@ -9,6 +9,7 @@ import { SiteSettingsProvider } from "@/lib/site";
 import { PageGate } from "@/components/site/PageGate";
 import { PageCurtain } from "@/components/motion/PageCurtain";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { BackToTop } from "@/components/site/BackToTop";
 import { MotionDirector } from "@/components/motion/MotionDirector";
 import { AnalyticsBoot, CookieConsent } from "@/components/site/Consent";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <MotionDirector />
           <SmoothScroll />
           <PageCurtain />
+          <BackToTop />
           <AnalyticsBoot />
           <CookieConsent />
         </SiteSettingsProvider>

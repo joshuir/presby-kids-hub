@@ -6,8 +6,7 @@ export const PAGE_SECTIONS: Record<string, { label: string; path: string; sectio
     label: "Home",
     path: "/",
     sections: [
-      { id: "hero", label: "Hero (big heading & photos)" },
-      { id: "photowall", label: "Photo wall" },
+      { id: "hero", label: "Hero (big heading & 3D picture)" },
       { id: "welcome", label: "Welcome message & stats" },
       { id: "sunday", label: "Sunday service" },
       { id: "classes", label: "Classes" },

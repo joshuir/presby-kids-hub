@@ -219,6 +219,31 @@ export function MotionDirector() {
       if (tw.scrollTrigger) triggers.push(tw.scrollTrigger);
     };
 
+    // Automatic scroll life (full motion + CMS parallax on), so no section sits completely still.
+    // Both only move things — nothing is hidden, so content can never be stranded.
+    const auto: HTMLElement[] = [];
+    // 1) photos drift inside their frames (cover images that fill a clipped frame)
+    const SKIP = "[data-hero],[role=dialog],dialog,header,footer,[data-no-drift],[data-parallax],[data-marquee],.marquee";
+    const drift = (img: HTMLElement) => {
+      if (img.closest(SKIP) || img.getAttribute("aria-hidden") === "true" || /transform/.test(img.getAttribute("style") || "")) return;
+      const frame = img.parentElement;
+      if (!frame || img.offsetHeight < 140 || img.offsetHeight < frame.offsetHeight * 0.92) return;
+      if (!/(hidden|clip)/.test(getComputedStyle(frame).overflow)) return;
+      auto.push(img);
+      const tw = gsap.fromTo(img, { yPercent: -4, scale: 1.1 }, {
+        yPercent: 4, scale: 1.1, ease: "none",
+        scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 0.6 },
+      });
+      if (tw.scrollTrigger) triggers.push(tw.scrollTrigger);
+    };
+    // 2) section headings glide up into place as they arrive
+    const glide = (h: HTMLElement) => {
+      if (h.closest("[data-hero],[role=dialog],dialog,.card,[data-split],form,footer,header")) return;
+      auto.push(h);
+      const tw = gsap.fromTo(h, { y: 34 }, { y: 0, ease: "none", scrollTrigger: { trigger: h, start: "top 98%", end: "top 62%", scrub: 0.5 } });
+      if (tw.scrollTrigger) triggers.push(tw.scrollTrigger);
+    };
+
     const SELECTOR = "[data-reveal],[data-count],[data-split],[data-parallax],[data-scrub-words],[data-magnetic],[data-tilt]";
     /** Wires any animation attributes not yet wired; returns how many new elements were set up. */
     const setup = () => {
@@ -237,7 +262,11 @@ export function MotionDirector() {
       each("[data-count]", count);
       each("[data-split]", split);
       if (full) {
-        if (fx.parallax) each("[data-parallax]", parallax);
+        if (fx.parallax) {
+          each("[data-parallax]", parallax);
+          each("main img.object-cover", drift);
+          each("main h2", glide);
+        }
         each("[data-scrub-words]", scrubWords);
         if (fine()) {
           if (fx.magnetic) each("[data-magnetic]", magnetic);
@@ -286,6 +315,7 @@ export function MotionDirector() {
       cleanups.forEach((f) => f());
       document.querySelectorAll<HTMLElement>("[data-reveal],[data-reveal] [data-stagger],[data-split] [data-w]").forEach((el) => gsap.set(el, { clearProps: "all" }));
       document.querySelectorAll<HTMLElement>("[data-parallax],[data-tilt]").forEach((el) => gsap.set(el, { clearProps: "transform" }));
+      auto.forEach((el) => gsap.set(el, { clearProps: "transform" }));
     };
   }, [pathname, level, fx.parallax, fx.magnetic, fx.tilt, fx.progress]);
 

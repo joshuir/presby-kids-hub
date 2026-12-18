@@ -82,15 +82,15 @@ export function HeroDoodles({ layout, style }: { layout: "side" | "center" | "pl
       {layout === "center" ? (
         <>
           {/* centred words: doodles stay in the side margins (desktop/tablet) */}
-          <div data-depth="-10" className="absolute left-[12%] top-[24%] hidden h-16 w-16 sm:block">{sparkle}</div>
-          <div data-depth="12" className="absolute right-[13%] top-[30%] hidden h-10 w-11 sm:block">{heart}</div>
-          <div data-depth="8" className="absolute left-[8%] top-[52%] hidden h-[72px] w-[128px] rotate-[18deg] xl:block">{arrow}</div>
+          <div data-depth="-10" data-hero-doodle className="absolute left-[12%] top-[24%] hidden h-16 w-16 sm:block">{sparkle}</div>
+          <div data-depth="12" data-hero-doodle className="absolute right-[13%] top-[30%] hidden h-10 w-11 sm:block">{heart}</div>
+          <div data-depth="8" data-hero-doodle className="absolute left-[8%] top-[52%] hidden h-[72px] w-[128px] rotate-[18deg] xl:block">{arrow}</div>
         </>
       ) : (
         <>
           {/* words on the left: doodles live in the picture half, clear of any title length */}
-          <div data-depth="-10" className="absolute left-[52%] top-[14%] hidden h-16 w-16 lg:block">{sparkle}</div>
-          <div data-depth="12" className="absolute right-[3%] top-[58%] hidden h-10 w-11 lg:block">{heart}</div>
+          <div data-depth="-10" data-hero-doodle className="absolute left-[52%] top-[14%] hidden h-16 w-16 lg:block">{sparkle}</div>
+          <div data-depth="12" data-hero-doodle className="absolute right-[3%] top-[58%] hidden h-10 w-11 lg:block">{heart}</div>
         </>
       )}
     </div>

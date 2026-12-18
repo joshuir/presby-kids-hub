@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type * as T3 from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Hand, RotateCw } from "lucide-react";
+import { Hand } from "lucide-react";
 import { fxOn, motionLevel } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -15,8 +15,10 @@ if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 /**
  * The 3D world in each page hero (see worlds.ts for the concepts).
  *  - Drag (mouse) or swipe sideways (touch) to spin it, with momentum; vertical swipes still scroll the page.
- *  - Tap an object and it bounces and spins. Keyboard / switch users get a "Spin" button (WCAG 2.5.7).
- *  - Idle: objects bob and turn gently; scrolling away turns the world and sinks it (GSAP ScrollTrigger).
+ *  - Tap an object and it bounces and spins (a single tap is the non-drag alternative, WCAG 2.5.7).
+ *  - The world leans towards the mouse anywhere over the hero; a small "drag me" cue shows once, then hides.
+ *  - Scrolling: the world turns, sinks and its pieces drift apart; fast scrolling makes it wobble.
+ *  - Idle: objects bob and turn gently.
  *  - Loaded after the page is idle; paused off screen and on hidden tabs; context disposed on unmount.
  *  - Reduced motion: no idle motion (only what the visitor drives). Motion off, no WebGL, Save-Data or
  *    CMS "3D shapes" = no: the static `fallback` (sticker art on the disc) shows instead.
@@ -26,12 +28,12 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
   fallback: React.ReactNode;
   className?: string;
   label?: string;
-  /** pill: "Drag or tap to play · Spin" under the world · compact: a round Spin button in the bottom-left corner (busy heroes) */
+  /** where the one-off "drag me" cue sits: pill = bottom centre, compact = bottom-left corner (busy heroes) */
   hint?: "pill" | "compact";
 }) {
   const s = useSettings();
   const host = useRef<HTMLDivElement>(null);
-  const spinRef = useRef<() => void>(() => {});
+  const [cue, setCue] = useState(true);
   const [state, setState] = useState<"off" | "loading" | "ready">("loading");
   const [caption, setCaption] = useState("");
   const enabled = fxOn(s, "fx3d");
@@ -125,6 +127,12 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       let velY = 0, velX = 0;
       let targetX = 0; // tilt
       let touchAxis: "" | "x" | "y" = "";
+      let interacted = false;
+      const touched = () => {
+        if (interacted) return;
+        interacted = true;
+        setCue(false);
+      };
       const bounce = (p: T3.Object3D) => {
         gsap.killTweensOf(p.scale);
         gsap.killTweensOf(p.rotation);
@@ -141,6 +149,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
         return hit ? (hit.object.userData.part as T3.Object3D) : null;
       };
       const down = (e: PointerEvent) => {
+        touched();
         dragging = true;
         touchAxis = "";
         lastX = startX = e.clientX;
@@ -150,9 +159,19 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
         canvas.style.cursor = "grabbing";
         kick();
       };
+      const hero = (el.closest("section, header") ?? el) as HTMLElement;
+      let leanY = 0, leanX = 0; // the world leans towards the mouse while it moves over the hero
       const move = (e: PointerEvent) => {
         if (!dragging) {
-          if (e.pointerType === "mouse") canvas.style.cursor = pick(e.clientX, e.clientY) ? "pointer" : "grab";
+          if (e.pointerType !== "mouse") return;
+          const hr = hero.getBoundingClientRect();
+          if (e.clientY >= hr.top && e.clientY <= hr.bottom) {
+            leanY = ((e.clientX - hr.left) / hr.width - 0.5) * 0.7;
+            leanX = ((e.clientY - hr.top) / hr.height - 0.5) * 0.35;
+            kick();
+          }
+          const r = canvas.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) canvas.style.cursor = pick(e.clientX, e.clientY) ? "pointer" : "grab";
           return;
         }
         const dx = e.clientX - lastX;
@@ -183,15 +202,21 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       window.addEventListener("pointermove", move, { passive: true });
       window.addEventListener("pointerup", up);
       window.addEventListener("pointercancel", up);
-      spinRef.current = () => {
-        velY = 0.22;
-        parts.slice(0, 3).forEach((p, i) => setTimeout(() => bounce(p), i * 120));
-      };
-
-      // ---- scroll: the world turns and sinks as the hero leaves
-      const section = el.closest("section, header") ?? el;
+      // ---- scroll: the world turns, sinks and drifts apart as the hero leaves; fast scrolling wobbles it
       let scrollP = 0;
-      const st = ScrollTrigger.create({ trigger: section, start: "top top", end: "bottom top", onUpdate: (self) => { scrollP = self.progress; kick(); } });
+      let wobble = 0;
+      const base = parts.map((p) => p.position.clone());
+      const st = ScrollTrigger.create({
+        trigger: hero,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          scrollP = self.progress;
+          wobble = Math.max(-0.35, Math.min(0.35, wobble + self.getVelocity() * 0.00012));
+          kick();
+        },
+      });
+      const cueTimer = window.setTimeout(touched, 6500);
 
       // ---- intro: the world rises and unfolds
       root.scale.setScalar(0.001);
@@ -206,9 +231,17 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
           velY *= 0.94;
           if (Math.abs(velY) < 0.0004) velY = 0;
         }
-        holder.rotation.x += (targetX + scrollP * 0.25 - holder.rotation.x) * 0.08;
-        root.rotation.y = scrollP * 0.9 + (still ? 0 : Math.sin(t * 0.25) * 0.18);
+        holder.rotation.x += (targetX + leanX + scrollP * 0.25 - holder.rotation.x) * 0.08;
+        wobble *= 0.9;
+        root.rotation.y += (scrollP * 0.9 + leanY + (still ? 0 : Math.sin(t * 0.25) * 0.18) - root.rotation.y) * 0.1;
+        root.rotation.z = Math.sin(t * 9) * wobble * 0.25;
         root.position.y = -scrollP * 1.4;
+        // the pieces drift apart a little as the hero scrolls away
+        parts.forEach((p, i) => {
+          const b = base[i];
+          if (p.userData.float) return; // floating pieces keep their own bob (handled below)
+          p.position.set(b.x * (1 + scrollP * 0.35), b.y + scrollP * 0.4 * Math.sign(b.y || 1), b.z + scrollP * 0.6);
+        });
         if (!still) {
           root.traverse((o) => {
             const f = o.userData.float;
@@ -237,6 +270,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       setState("ready");
 
       cleanup = () => {
+        clearTimeout(cueTimer);
         cancelAnimationFrame(raf);
         st.kill();
         io.disconnect();
@@ -276,25 +310,18 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       {/* the static picture shows until the 3D world is ready (and stays if 3D is off) */}
       <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-500", state === "ready" ? "opacity-0" : "opacity-100")}>{fallback}</div>
       <div ref={host} data-hero-world={world} className="absolute inset-0" role="img" aria-label={label || caption || "A playful 3D picture"} />
-      {state === "ready" && hint === "compact" ? (
-        <button
-          type="button"
-          onClick={() => spinRef.current()}
-          aria-label="Spin the picture"
-          title="Drag or tap to play"
-          className="hero-spin absolute bottom-1 left-1 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-soft ring-1 ring-ink/10 backdrop-blur hover:bg-white"
+      {state === "ready" ? (
+        <div
+          aria-hidden
+          className={cn(
+            "hero-cue pointer-events-none absolute bottom-2 flex transition-all duration-500",
+            hint === "compact" ? "left-2" : "inset-x-0 justify-center",
+            cue ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
+          )}
         >
-          <RotateCw className="h-4 w-4" aria-hidden />
-        </button>
-      ) : state === "ready" ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center">
-          <button
-            type="button"
-            onClick={() => spinRef.current()}
-            className="hero-spin pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-xs font-extrabold text-ink shadow-soft ring-1 ring-ink/10 backdrop-blur hover:bg-white"
-          >
-            <Hand className="h-3.5 w-3.5" aria-hidden /> <span className="hidden sm:inline">Drag or tap to play ·</span> <RotateCw className="h-3.5 w-3.5" aria-hidden /> Spin
-          </button>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-extrabold text-ink shadow-soft ring-1 ring-ink/10 backdrop-blur">
+            <Hand className="hero-cue-hand h-3.5 w-3.5" /> Drag or tap me
+          </span>
         </div>
       ) : null}
     </div>

@@ -261,8 +261,8 @@ export function SiteHeader() {
                                           <span className="text-xs font-semibold text-ink/55">{ages}</span>
                                         </Link>
                                       )),
-                                      <Link key="all" href="/classes/" onClick={() => setOpen(false)} className="col-span-2 rounded-2xl bg-sky-soft p-3 text-center text-sm font-extrabold text-blueBrand-700">
-                                        All classes →
+                                      <Link key="all" href="/classes/" onClick={() => setOpen(false)} className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-2xl bg-sky-soft p-3 text-center text-sm font-extrabold text-blueBrand-700">
+                                        All classes <ArrowRight className="h-4 w-4" aria-hidden />
                                       </Link>,
                                     ]
                                   : n.children!.map((c) => {

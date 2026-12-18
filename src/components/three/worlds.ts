@@ -101,6 +101,39 @@ export function buildWorld(key: string, ctx: Ctx): Built {
     s.quadraticCurveTo(-0.95, -0.2, -1.1, 0.05);
     return s;
   };
+  /** The dove with a face: eye on each side, an orange beak and an olive branch (centred like ext()). */
+  const doveBird = () => {
+    const g = new THREE.Group();
+    const depth = 0.22, bevel = 0.05;
+    g.add(mesh(ext(dove(), depth, bevel), PAL.white));
+    const half = depth / 2 + bevel + 0.005;
+    for (const sz of [-1, 1]) {
+      const eye = mesh(new THREE.SphereGeometry(0.06, 12, 10), PAL.ink);
+      eye.scale.set(1, 1, 0.4);
+      eye.position.set(0.86, -0.04, sz * half);
+      const shine = mesh(new THREE.SphereGeometry(0.018, 8, 6), PAL.white, 0.5);
+      shine.position.set(0.875, -0.02, sz * (half + 0.02));
+      g.add(eye, shine);
+    }
+    const beak = mesh(new THREE.ConeGeometry(0.07, 0.22, 12), PAL.orange);
+    beak.rotation.z = -Math.PI / 2;
+    beak.position.set(1.2, -0.08, 0);
+    // olive branch in the beak
+    const branch = new THREE.Group();
+    const stem = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.6, 6), PAL.brown);
+    stem.rotation.z = Math.PI / 2.4;
+    branch.add(stem);
+    [[-0.18, 0.06, 0.5], [0, -0.02, -0.5], [0.16, 0.08, 0.6]].forEach(([x, y, r]) => {
+      const leaf = mesh(new THREE.SphereGeometry(0.08, 10, 8), PAL.mint);
+      leaf.scale.set(1.6, 0.55, 0.5);
+      leaf.rotation.z = r;
+      leaf.position.set(x, y, 0.04);
+      branch.add(leaf);
+    });
+    branch.position.set(1.38, -0.22, 0.06);
+    g.add(beak, branch);
+    return g;
+  };
   const cloud = (scale = 1) => {
     const g = new THREE.Group();
     [[0, 0, 0.55], [0.55, -0.08, 0.42], [-0.55, -0.1, 0.4], [0.25, 0.3, 0.38]].forEach(([x, y, r]) => {
@@ -180,30 +213,80 @@ export function buildWorld(key: string, ctx: Ctx): Built {
     return g;
   };
   const lamb = () => {
-    // Pip-like lamb: fluffy body, dark face and legs
+    // Pip the lamb: a woolly body, a dark face that looks at you (eyes with pupils and shine, droopy ears
+    // with pink insides, muzzle, nostrils, smile, rosy cheeks), wool tuft, tail and hooves.
+    // userData.eyes / userData.head let the world blink and nod.
     const g = new THREE.Group();
-    [[0, 0, 0, 0.62], [0.45, 0.12, 0.1, 0.42], [-0.45, 0.1, 0.05, 0.42], [0.1, 0.4, 0, 0.4], [-0.25, 0.35, -0.2, 0.36], [0.2, 0, -0.35, 0.4]].forEach(([x, y, z, r]) => {
-      const m = mesh(new THREE.SphereGeometry(r, 16, 12), PAL.white);
+    const wool = 0xfffdf7, face = 0x4a3b33, pink = 0xf9a8c4;
+    const puff = (x: number, y: number, z: number, r: number, c = wool) => {
+      const m = mesh(new THREE.SphereGeometry(r, 18, 14), c);
       m.position.set(x, y, z);
-      g.add(m);
-    });
-    const head = mesh(new THREE.SphereGeometry(0.34, 18, 14), 0x3a2f2a);
-    head.scale.set(1, 1.1, 0.9);
-    head.position.set(0.78, 0.38, 0.2);
-    const tuft = mesh(new THREE.SphereGeometry(0.2, 12, 10), PAL.white);
-    tuft.position.set(0.78, 0.7, 0.2);
-    [[-0.12, 0.13], [0.12, 0.13]].forEach(([dx, dz]) => {
-      const e = mesh(new THREE.SphereGeometry(0.05, 8, 6), PAL.white);
-      e.position.set(0.98, 0.45, 0.2 + dx);
-      g.add(e);
-      void dz;
-    });
-    for (const [x, z] of [[0.3, 0.25], [-0.3, 0.25], [0.3, -0.25], [-0.3, -0.25]]) {
-      const l = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 8), 0x3a2f2a);
-      l.position.set(x, -0.6, z);
-      g.add(l);
+      return m;
+    };
+    // body: a soft cloud of wool
+    [[0, 0, 0, 0.6], [0.38, 0.1, 0.18, 0.42], [-0.4, 0.08, 0.12, 0.42], [0.05, 0.36, 0.05, 0.42], [-0.28, 0.3, -0.22, 0.36], [0.25, 0.05, -0.3, 0.4], [-0.1, -0.15, 0.3, 0.38], [0.3, 0.32, -0.12, 0.32]].forEach(([x, y, z, r]) => g.add(puff(x, y, z, r)));
+    g.add(puff(-0.72, 0.22, 0, 0.16)); // tail
+    // legs with rounded hooves
+    for (const [x, z] of [[0.32, 0.22], [-0.3, 0.22], [0.32, -0.22], [-0.3, -0.22]]) {
+      const l = mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.46, 10), face);
+      l.position.set(x, -0.62, z);
+      const hoof = mesh(new THREE.SphereGeometry(0.095, 10, 8), 0x2a211c);
+      hoof.scale.set(1, 0.6, 1.1);
+      hoof.position.set(x, -0.86, z + 0.02);
+      g.add(l, hoof);
     }
-    g.add(head, tuft);
+    // head (face on its local +z)
+    const head = new THREE.Group();
+    const skull = mesh(new THREE.SphereGeometry(0.34, 22, 18), face);
+    skull.scale.set(1, 1.05, 0.95);
+    const muzzle = mesh(new THREE.SphereGeometry(0.19, 18, 14), 0x6b5548);
+    muzzle.scale.set(1.15, 0.82, 0.85);
+    muzzle.position.set(0, -0.13, 0.22);
+    head.add(skull, muzzle);
+    for (const sx of [-1, 1]) {
+      const n = mesh(new THREE.SphereGeometry(0.026, 8, 6), 0x1c1512);
+      n.position.set(sx * 0.06, -0.08, 0.385);
+      head.add(n);
+    }
+    const smile = mesh(new THREE.TorusGeometry(0.065, 0.014, 8, 18, Math.PI), pink);
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, -0.18, 0.37);
+    head.add(smile);
+    const eyes = new THREE.Group();
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Group();
+      const white = mesh(new THREE.SphereGeometry(0.085, 16, 12), PAL.white);
+      const pupil = mesh(new THREE.SphereGeometry(0.048, 12, 10), 0x0b0b0b);
+      pupil.position.set(sx * -0.008, -0.005, 0.055);
+      const shine = mesh(new THREE.SphereGeometry(0.016, 8, 6), PAL.white, 0.6);
+      shine.position.set(0.02, 0.025, 0.1);
+      eye.add(white, pupil, shine);
+      eye.position.set(sx * 0.13, 0.08, 0.27);
+      eyes.add(eye);
+      const cheek = mesh(new THREE.SphereGeometry(0.045, 10, 8), pink);
+      cheek.scale.set(1, 0.6, 0.4);
+      cheek.position.set(sx * 0.22, -0.06, 0.25);
+      head.add(cheek);
+      // droopy ears with pink insides
+      const ear = new THREE.Group();
+      const outer = mesh(new THREE.SphereGeometry(0.2, 14, 10), face);
+      outer.scale.set(1, 0.42, 0.62);
+      const inner = mesh(new THREE.SphereGeometry(0.15, 12, 8), pink);
+      inner.scale.set(0.95, 0.3, 0.45);
+      inner.position.set(0.01, 0.02, 0.06);
+      ear.add(outer, inner);
+      ear.position.set(sx * 0.4, 0.1, 0);
+      ear.rotation.set(0.15, sx * 0.25, sx * -0.55);
+      head.add(ear);
+    }
+    head.add(eyes);
+    // wool tuft on top
+    [[0, 0.34, 0.02, 0.14], [-0.12, 0.3, -0.02, 0.11], [0.12, 0.3, -0.02, 0.11], [0, 0.3, 0.13, 0.1]].forEach(([x, y, z, r]) => head.add(puff(x, y, z, r)));
+    head.position.set(0.68, 0.42, 0.18);
+    head.rotation.y = -0.25; // with the lamb turned 0.5, the face looks out at the visitor
+    g.add(head);
+    g.userData.eyes = eyes;
+    g.userData.head = head;
     return g;
   };
 
@@ -264,9 +347,9 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       });
       rainbow.position.set(0, -0.6, -1.6);
       add(rainbow);
-      const d = mesh(ext(dove(), 0.22, 0.05), PAL.white);
-      d.scale.setScalar(0.6);
-      d.position.set(1.9, 2.1, 0.6);
+      const d = doveBird();
+      d.scale.setScalar(0.75);
+      d.position.set(0.9, 2.55, 0.9);
       floaty(d, 0.25, 1.4);
       add(d);
       const sunM = mesh(new THREE.SphereGeometry(0.55, 24, 18), PAL.sun, 0.35);
@@ -569,13 +652,19 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       floaty(d2, 0.25, 1.2);
       add(d2);
       const l = lamb();
-      l.scale.setScalar(0.85);
-      l.position.set(-2.0, -1.3, 0.6);
+      l.scale.setScalar(1.15);
+      l.position.set(-2.0, -1.15, 0.6);
       l.rotation.y = 0.5;
       add(l);
       root.add(sparkles(ctx.small ? 4 : 8, PAL.sun));
+      const lEyes = l.userData.eyes as T3.Object3D;
+      const lHead = l.userData.head as T3.Object3D;
       tick = (t) => {
-        l.position.y = -1.3 + Math.abs(Math.sin(t * 2.2)) * 0.25;
+        l.position.y = -1.15 + Math.abs(Math.sin(t * 2.2)) * 0.25;
+        // blink every few seconds, and a little nod in time with the hops
+        const b = t % 3.4;
+        lEyes.scale.y = b < 0.12 ? Math.max(0.1, Math.abs(b - 0.06) / 0.06) : 1;
+        lHead.rotation.z = Math.sin(t * 2.2) * 0.12;
       };
       break;
     }

@@ -38,6 +38,7 @@ export function SmoothScroll() {
         prevent: (node: HTMLElement) => !!node.closest?.("[data-lenis-prevent],[role=dialog],dialog,[aria-modal=true]"),
       });
       lenis.on("scroll", ScrollTrigger.update);
+      (window as Window & { __lenis?: unknown }).__lenis = lenis; // used by Back to top
       const tick = (t: number) => lenis.raf(t * 1000);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
@@ -50,6 +51,7 @@ export function SmoothScroll() {
         mo.disconnect();
         gsap.ticker.remove(tick);
         gsap.ticker.lagSmoothing(500, 33);
+        delete (window as Window & { __lenis?: unknown }).__lenis;
         lenis.destroy();
       };
     });

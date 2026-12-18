@@ -45,7 +45,7 @@ export function ClassPage() {
         <Container className="relative pb-14 pt-5 sm:pb-36 sm:pt-7 md:pb-28 lg:pb-28">
           <HeroCrumbs crumbs={[{ href: "/classes/", label: "Classes" }, { href: `/classes/#${c.group}`, label: groupLabel }, { href: "", label: c.name }]} />
           <div className="mt-4 grid items-center gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:min-h-[420px] lg:grid-cols-[1.3fr_1fr]">
-          <div className="min-w-0">
+          <div data-hero-copy className="min-w-0">
             <div data-ph style={{ "--i": 1 } as React.CSSProperties} className="flex items-center gap-4">
               <span className="grid h-16 w-16 place-items-center rounded-2xl font-display text-3xl font-extrabold text-white shadow-[0_4px_0_rgba(0,0,0,.15)]" style={{ background: c.color }}>{c.number}</span>
               <h1 className="hero-title-sm font-display font-extrabold text-balance">{c.name}</h1>

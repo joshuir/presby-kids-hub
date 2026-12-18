@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
+import { Minus, PartyPopper, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { cart, formatMoney, useCart } from "@/lib/cart";
 import { useContent } from "@/lib/useContent";
 import { useSettings } from "@/lib/site";
@@ -72,7 +72,7 @@ function BagPanel({ onClose }: { onClose: () => void }) {
                   <div className="border-b border-ink/10 px-5 py-3 text-sm">
                     <div className="flex items-center gap-2 font-bold">
                       <Truck className="h-4 w-4 text-blueBrand-600" aria-hidden />
-                      {toFree > 0 ? <>Add {formatMoney(toFree, currency)} for free delivery</> : <>You&apos;ve unlocked free delivery 🎉</>}
+                      {toFree > 0 ? <>Add {formatMoney(toFree, currency)} for free delivery</> : <span className="inline-flex items-center gap-1">You&apos;ve unlocked free delivery <PartyPopper className="h-4 w-4 text-coral" aria-hidden /></span>}
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper">
                       <motion.div className="h-full rounded-full bg-blueBrand-600" initial={false} animate={{ width: `${Math.min(100, (subtotal / cfg.freeOver) * 100)}%` }} />

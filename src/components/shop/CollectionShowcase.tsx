@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight, ChevronLeft, ChevronRight, Shuffle, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { ProductDoc } from "@/lib/cms/types";
@@ -223,7 +224,7 @@ export function CollectionShowcase({
   const avail = availability(product);
 
   return (
-    <div className="relative overflow-hidden bg-[#EEEDE8]" ref={stageRef}>
+    <div data-no-drift className="relative overflow-hidden bg-[#EEEDE8]" ref={stageRef}>
       <div
         className="relative mx-auto grid max-w-6xl grid-rows-[1fr_auto] px-4 pb-16 pt-2 sm:min-h-[calc(100dvh-4rem)] sm:px-10 sm:pt-6"
         onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
@@ -241,8 +242,8 @@ export function CollectionShowcase({
           <span>
             {String(index + 1).padStart(2, "0")} / {String(products.length).padStart(2, "0")}
           </span>
-          <button type="button" onClick={() => { pause(); shuffle(); }} className="tap rounded-full px-3 py-1 ring-1 ring-black/20 transition hover:bg-black hover:text-white">
-            Shuffle ⤮
+          <button type="button" onClick={() => { pause(); shuffle(); }} className="tap inline-flex items-center gap-1.5 rounded-full px-3 py-1 ring-1 ring-black/20 transition hover:bg-black hover:text-white">
+            Shuffle <Shuffle className="h-3.5 w-3.5" aria-hidden />
           </button>
         </div>
 
@@ -254,7 +255,7 @@ export function CollectionShowcase({
             aria-label="Previous item"
             className="absolute left-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/60 text-lg ring-1 ring-black/20 backdrop-blur transition hover:bg-black hover:text-white sm:left-4"
           >
-            ←
+            <ChevronLeft className="h-5 w-5" aria-hidden />
           </button>
           <button
             type="button"
@@ -262,7 +263,7 @@ export function CollectionShowcase({
             aria-label="Next item"
             className="absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/60 text-lg ring-1 ring-black/20 backdrop-blur transition hover:bg-black hover:text-white sm:right-4"
           >
-            →
+            <ChevronRight className="h-5 w-5" aria-hidden />
           </button>
 
           <div className="relative flex items-start gap-2 sm:gap-6">
@@ -341,9 +342,9 @@ export function CollectionShowcase({
           <button
             type="button"
             onClick={() => setShowAvail(true)}
-            className="tap text-[11px] font-bold uppercase tracking-[0.2em] text-black/60 underline-offset-4 hover:underline"
+            className="tap inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60 underline-offset-4 hover:underline"
           >
-            See availability ↗
+            See availability <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
           </button>
         </div>
       </div>
@@ -375,8 +376,8 @@ export function CollectionShowcase({
                 <div className="font-display text-xl font-extrabold uppercase">{product.name}</div>
                 <div className="mt-1 font-semibold">{money(product)}</div>
               </div>
-              <button type="button" onClick={() => setShowAvail(false)} className="text-[11px] font-bold uppercase tracking-widest">
-                Close ✕
+              <button type="button" onClick={() => setShowAvail(false)} className="inline-flex min-h-11 items-center gap-1 text-[11px] font-bold uppercase tracking-widest">
+                Close <X className="h-3.5 w-3.5" aria-hidden />
               </button>
             </div>
             <p className="mt-3 text-sm leading-6 text-black/70">{product.description}</p>

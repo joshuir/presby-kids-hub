@@ -97,7 +97,7 @@ export function LessonPage() {
         <Container className="relative pb-14 pt-5 sm:pb-36 sm:pt-7 md:pb-24">
           <HeroCrumbs crumbs={[{ href: "/classes/", label: "Classes" }, { href: `/classes/view/?c=${c.id}`, label: c.name }, { href: "", label: l.title }]} />
           <div className="mt-4 grid items-center gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-8">
-            <div className="min-w-0">
+            <div data-hero-copy className="min-w-0">
               <p data-ph style={{ "--i": 1 } as React.CSSProperties} className="text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--hx-ink)]">{c.name} · {fmtDate(l.lessonDate)}</p>
               <h1 className="hero-title-sm mt-3 font-display font-extrabold text-balance"><SplitWords hero text={l.title} mark="none" /></h1>
               <div data-ph style={{ "--i": 2 } as React.CSSProperties} className="mt-5 flex flex-wrap items-center gap-2.5">

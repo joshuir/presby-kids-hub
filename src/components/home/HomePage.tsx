@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, BookHeart, BookOpen, Gamepad2, HandHeart, Heart, Music, Quote, Shirt, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookHeart, BookOpen, Gamepad2, HandHeart, Heart, Music, Quote, ShieldCheck, Shirt, Sparkles, Users } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { Reveal, SectionHeading, Eyebrow } from "@/components/ui/Reveal";
 import { GroupArt } from "@/components/art/Illustrations";
 import { Buddy } from "@/components/games/Mascot";
 import { GalleryRail } from "@/components/gallery/GalleryRail";
 import { TeamRoster } from "@/components/blocks/TeamRoster";
-import { PhotoWall } from "./PhotoWall";
 import { KIDS, kid, sized } from "@/lib/img";
 import { MonthCalendar } from "@/components/blocks/MonthCalendar";
 import { EventCard } from "@/components/blocks/EventCard";
@@ -105,7 +104,6 @@ export function HomePage() {
 
   const sections: Record<string, React.ReactNode> = {
     hero: <Hero />,
-    photowall: <PhotoWall />,
     welcome: (
       <Container className="mt-4">
         <div className="grid gap-4 lg:grid-cols-[1.1fr_1.4fr]">
@@ -205,7 +203,7 @@ export function HomePage() {
             </div>
             {shown.map((e) => <EventCard key={e.id} e={e} />)}
             {!shown.length ? <p className="card p-6 text-ink/55">{t("home.events.empty")}</p> : null}
-            <Link href="/events/" className="inline-flex min-h-11 items-center text-sm font-bold text-blueBrand-700">Full calendar →</Link>
+            <Link href="/events/" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-blueBrand-700">Full calendar <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         </div>
       </Container>

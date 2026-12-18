@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Clock, MapPin, Package, Printer, Search, Truck } from "lucide-react";
+import { Check, CheckCircle2, Clock, MapPin, Package, Printer, Search, Truck } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { Loading } from "@/components/site/LoadState";
 import { getOrder, type Order } from "@/lib/cms/client";
@@ -87,9 +87,9 @@ function OrderView({ order, contact, onUpdate }: { order: Order; contact: string
           <ol className="card grid grid-cols-4 gap-1 p-4 sm:p-6" aria-label="Order progress">
             {list.map((st, i) => (
               <li key={st.key} className="relative flex flex-col items-center text-center">
-                {i > 0 ? <span className={cn("absolute right-1/2 top-4 h-1 w-full -translate-y-1/2", i <= at ? "bg-emerald-500" : "bg-ink/10")} aria-hidden /> : null}
-                <motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ delay: i * 0.08 }} className={cn("relative z-[1] grid h-8 w-8 place-items-center rounded-full text-sm font-bold", i <= at ? "bg-emerald-500 text-white" : "bg-paper text-ink/40 ring-1 ring-ink/10")}>
-                  {i <= at ? "✓" : i + 1}
+                {i > 0 ? <span className={cn("absolute right-1/2 top-4 h-1 w-full -translate-y-1/2", i <= at ? "bg-blueBrand-600" : "bg-ink/10")} aria-hidden /> : null}
+                <motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ delay: i * 0.08 }} className={cn("relative z-[1] grid h-8 w-8 place-items-center rounded-full text-sm font-bold", i <= at ? "bg-blueBrand-600 text-white" : "bg-paper text-ink/40 ring-1 ring-ink/10")}>
+                  {i <= at ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
                 </motion.span>
                 <span className={cn("mt-2 text-xs font-bold sm:text-sm", i <= at ? "text-ink" : "text-ink/45")} aria-current={i === at ? "step" : undefined}>{st.label}</span>
               </li>

@@ -141,8 +141,13 @@ Jacq, 17 Dec: "remove all existing image-based hero designs and replace them wit
   resources book stack + download arrow; games trophy, dice, bouncing lamb; contact envelope + orbiting paper plane;
   collection tee on a swinging hanger + cap; policy pages shield; anything else a heart.
 - `src/components/three/HeroWorld.tsx` — lazy-loads three after idle; drag (mouse/touch, horizontal only on touch so the page
-  still scrolls) rotates with momentum; tap a shape to make it bounce and spin; "Spin" button is the keyboard route; scroll turns
-  and sinks the world (ScrollTrigger); renders on demand, pauses off-screen / hidden tab, disposes on unmount; DPR capped.
+  still scrolls) rotates with momentum; tap a shape to make it bounce and spin (single tap = the non-drag alternative). **No Spin
+  button** (Jacq, 18 Dec): a "Drag or tap me" cue shows once and hides after the first touch or 6.5 s. The world leans towards
+  the mouse anywhere over the hero; scrolling turns and sinks it, its pieces drift apart and fast scrolling makes it wobble;
+  renders on demand, pauses off-screen / hidden tab, disposes on unmount; DPR capped.
+- Characters: the 3D lamb (`lamb()` in worlds.ts, games world) has a full face — eyes with pupils and shine, droopy ears with
+  pink insides, muzzle, nostrils, smile, cheeks, wool tuft, tail, hooves — looks at the visitor, blinks and nods
+  (`userData.eyes` / `userData.head`). The dove (`doveBird()`, home world) has eyes, an orange beak and an olive branch.
   Falls back to the page sticker when CMS 3D is off, motion is off/reduced, Save-Data is on or WebGL is missing. `role="img"`
   labelled with the world's caption. Camera z 11.6 (13.5 on narrow boxes).
 - `PageHero` uses the world on every layout (CMS hero photos are kept in the data but no longer shown — the CMS fields say so);
@@ -154,6 +159,36 @@ Jacq, 17 Dec: "remove all existing image-based hero designs and replace them wit
 - Page transitions: `src/components/motion/PageCurtain.tsx` — internal link clicks open a circle in the destination page's
   accent from the click point (white heart), then navigate; lifts on arrival (2 s safety). Full motion + CMS fxPageFade only;
   `data-no-curtain` opts a link out.
+
+## Scroll and pointer motion everywhere
+
+- Page heroes (HeroFrame GSAP layer): words (`[data-hero-copy]`, also on class and lesson pages) lift away slower than the page
+  and soften to 40% (never lower), clouds blow sideways, doodles (`[data-hero-doodle]`) turn, kids sink, the outlined word slides.
+- Homepage hero (`Hero.tsx`): words lift off, dove sticker / sun / classes and teachers chips scatter outwards on scroll; on
+  desktop the chips follow the mouse at different depths using the CSS `translate` property (so it never fights GSAP transforms).
+- `MotionDirector` automatic layer (full motion + CMS parallax): cover photos in clipped frames drift inside them
+  (`main img.object-cover`, scale 1.1, ±4%), and `main h2` headings glide up into place. Transform only — nothing is hidden.
+  Opt out with `data-no-drift` (gallery rail and shop showcase already do: they move on their own).
+
+## App preview (PhoneMockup)
+
+`src/components/blocks/PhoneMockup.tsx` — a working mini version of the family app, used on the homepage / About app promo
+(`tone="dark"`) and the blog sidebar (`compact`). Home: this Sunday's lesson (verse "audio" with animated bars), activity and
+prayer screens. Feed: love a post (heart burst, double-tap on the photo), comments sheet explaining moderation. Games: a
+3-question Bible quiz with XP bar, streak and the lamb mascot (think / cheer / sad). Events: list → event screen → "Add to
+calendar" toast. A guided tour (finger cursor with tap ripple + caption) walks through each journey while the phone is on screen;
+any tap inside the phone hands control to the visitor; chapter buttons (Home / Feed / Games / Events, 44px, outside the scaled
+phone) replay a journey; Pause/Play. Reduced motion: no autoplay, finger jumps. Demo only — nothing is saved or sent.
+
+## Back to top and icons
+
+- `src/components/site/BackToTop.tsx` (mounted in layout.tsx, not in /admin): appears after about a screen of scrolling, 48px,
+  bottom-right above the home bar, a progress ring shows how far down you are, lifts above the shop's bag button
+  (`[data-float-bag]`). `scrollToTop()` uses Lenis when it's running (`window.__lenis`, set by SmoothScroll), native smooth
+  scroll otherwise, instant under reduced motion, then focuses `#main`. The footer button uses the same function.
+- Icons: Lucide only, drawn chunkier and rounder site-wide (`svg.lucide { stroke-width: 2.25 }` in globals.css). Emoji and text
+  arrows used as UI icons were replaced (blog filters, shop arrows / shuffle / close / availability, "Open in Maps", order steps,
+  daily challenges, cart, menus). Reactions and mascot emoji are content and stay.
 
 ## Smooth scrolling (Lenis)
 
@@ -211,3 +246,4 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 | 2026-12-17 | **Reference round (v2 Netlify site).** Researched presbyterian-childrens-ministry.netlify.app (structure, games, homepage, design). Games: Pip welcome, age groups, daily quiz (+20 XP), 3 rotating daily challenges with claimable XP, daily goal 20/40/60, new Arcade games Spell it and Story order, progress events; leaderboard shows nickname first word only; story completion counts only correct answers (bug fix). Offline fallback to starter content when the database is unreachable (Supabase project was paused). Heroes: no 3D on phones for short plain heroes (and no WebGL started), clouds moved clear of breadcrumbs and off phones, 3D shapes kept out of the breadcrumb band. Shop: `.tap` invisible 44px tap areas on swatches, toggles, quick-add sizes, "See availability", product titles; filter rows 44px. Verified: game flows at 1440/390 (Pip → setup → lesson → daily quiz → Spell it → Story order, no errors); QA sweep 54 checks clean; Lenis test unchanged. |
 | 2026-12-17 | **3D worlds replace image heroes; page transitions.** New `worlds.ts` + `HeroWorld.tsx` (one interactive 3D concept per page — drag, tap, Spin button, scroll story; static sticker fallback) in every page hero and the homepage; `PageCurtain.tsx` colour-circle transitions between pages. "Join Our Service" removed everywhere (seed `ctaLabel` empty; live CMS settings `ctaLabel` cleared). Verified 320/390/768/1024/1440 screenshots; QA sweep 36 checks, only an inline "sign in" text link under 44px (exempt). |
 | 2026-12-18 | **Website-wide refinement round.** New audit (`audit.js` with live content, all routes × 320/390/768/1024/1440 + reduced motion) and CMS smoke test (`cms.js`, 33 panels × 1440/390). Heroes: words + 3D side by side from 768px; class page and lesson page moved onto `HeroCrumbs` + `HeroWorldArt` (blocks / open Bible), 44px pills and print button; homepage chips no longer collide (compact Spin button, classes chip bottom-left), class count and age span come from the classes (no more "9 classes, ages 3 to 13"), service time no longer breaks badly. 3D on full motion only. Clothing: the lime ticker stripe is now brand blue (`bg-blueBrand-600`, white text) and stops when motion isn't full. Mascots: still under reduced motion (no bob/blink/think loop), speech bubble can't push past the screen, new players start with the mascot's own CMS colour (Lumi was showing green), scores send a valid colour. Phone mock-up: scales to fit (was cut off at 320px), shows the featured/newest real lesson (was hard-wired to Primary 2), lucide icons instead of emoji, brand blue games tab, tour pauses off-screen / on hover / focus and doesn't auto-advance under reduced motion, empty states; store buttons only with a link. Bugs: blog cards and home posts overflowing on phones (grid `minmax(0,1fr)`), newsletter form overflowing on tablets, games name field at 320px, calendar header at 320px, reactions/share/save/logo/team rows/"Send a message" and admin links now 44px, admin screens have an h1, hover-only "Quick add" can't catch taps on touch screens, gallery cross-fade keeps only 3 images in the page, empty reaction/comment totals can't crash. Copy: removed facts that contradicted the CMS ("since 2006", "nine classes", "ages 3 to 13"); team age hints come from Settings → groups. Results: 0 issues on every route at 390 and 1024; 320/768/1440 only the intended hover panel and the 33px day cells of the compact home calendar at 320 (meets WCAG 2.2 AA 24px); CMS 0 page errors; games/events/shop/Lenis tests pass. |
+| 2026-12-18 | **Interactive refinement round.** Heroes: Spin buttons removed everywhere (one-off "Drag or tap me" cue instead); 3D worlds lean towards the mouse, drift apart / sink / wobble with scroll; hero words, clouds and doodles move with scroll on every page; homepage chips scatter on scroll and follow the mouse. Phone mock-up rebuilt as a working mini-app (Home lesson + verse audio + activity + prayer, Feed love + comments sheet, Games 3-question quiz with XP/streak/mascot, Events detail + add to calendar) with a guided finger tour, chapter replay buttons and visitor takeover; captions readable on dark and light backgrounds. Characters: 3D lamb rebuilt with eyes/pupils/shine, ears, muzzle, nostrils, smile, cheeks, tuft, tail and hooves, faces the visitor, blinks and nods, now larger; 3D dove gets eyes, beak and an olive branch and moved clear of the chips. Scroll life site-wide: photos drift in their frames and section headings glide in (MotionDirector, transform only). Homepage photo wall (carousel under the hero) removed (component deleted, CMS layout entry removed). Icons: Lucide everywhere with a chunkier rounded stroke; emoji/arrow glyph icons replaced; order tracker and daily "claimed" in brand blue instead of green. Back to top: new floating button on every page (progress ring, Lenis-aware, focus to #main, lifts above the bag button); footer button 44px and shares the logic. Verified: Back to top on 6 pages × desktop/tablet/phone/reduced motion (returns to 0, focus on main); full audit 27 routes × 320/390/768/1024/1440 + reduced motion (no new issues; reduced motion starts no 3D); CMS 33 panels 0 errors; games/events/shop/Lenis tests pass; phone tour runs all four journeys and hands over on tap. |

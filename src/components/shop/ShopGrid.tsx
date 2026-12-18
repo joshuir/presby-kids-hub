@@ -405,7 +405,7 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
         {/* quick add: pick a size straight from the card (mouse & keyboard) */}
         {stock > 0 ? (
           <div className="quick-add pointer-events-none absolute inset-x-2.5 bottom-2.5 hidden translate-y-3 rounded-2xl bg-white/95 p-2 opacity-0 shadow-lg backdrop-blur transition group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 sm:block">
-            <div className="mb-1.5 text-center text-[10px] font-extrabold uppercase tracking-widest text-ink/55">{justAdded ? `Added ${sizeName(justAdded)} ✓` : "Quick add"}</div>
+            <div className="mb-1.5 text-center text-[10px] font-extrabold uppercase tracking-widest text-ink/55">{justAdded ? `Added ${sizeName(justAdded)}` : "Quick add"}</div>
             <div className="flex flex-wrap justify-center gap-1">
               {p.sizes.map((z) => (
                 <button key={z} type="button" disabled={stockOf(p, z) <= 0} onClick={() => quickAdd(z)} aria-label={`Add ${p.name}, ${cw?.name}, size ${sizeName(z)} to bag`} className="tap min-w-9 rounded-full px-2 py-1 text-xs font-bold ring-1 ring-ink/15 transition hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:text-ink/25 disabled:line-through disabled:hover:bg-transparent">
@@ -688,7 +688,7 @@ export function ShopGrid({ products }: { products: ProductDoc[] }) {
         {current ? <ProductDetail key={current.id} product={current} initialColor={open?.colour ?? 0} onClose={() => setOpen(null)} /> : null}
       </AnimatePresence>
       {count ? (
-        <button type="button" onClick={openBag} className="fixed bottom-5 right-5 z-[60] inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3.5 text-sm font-extrabold uppercase tracking-widest text-white shadow-2xl sm:hidden">
+        <button type="button" data-float-bag onClick={openBag} className="fixed bottom-5 right-5 z-[60] inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3.5 text-sm font-extrabold uppercase tracking-widest text-white shadow-2xl sm:hidden">
           <ShoppingBag className="h-4 w-4" aria-hidden /> {count} · {formatMoney(subtotal, currency)}
         </button>
       ) : null}

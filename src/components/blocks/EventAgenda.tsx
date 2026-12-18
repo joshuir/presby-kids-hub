@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, Check, ChevronRight, Clock, Link2, MapPin, Mic2, Share2, Ticket, Users, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, ChevronRight, Clock, Link2, MapPin, Mic2, Share2, Ticket, Users, X } from "lucide-react";
 import type { EventDoc } from "@/lib/cms/types";
 import { eventPhase, fmtTime, splitPerson, todayISO, type EventPhase } from "@/lib/format";
 import { sized } from "@/lib/img";
@@ -248,7 +248,7 @@ export function EventDetail({ e, onClose }: { e: EventDoc; onClose: () => void }
             {e.location ? (
               <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location + ", Accra")}`} target="_blank" rel="noreferrer" className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink/5 hover:ring-blueBrand-300">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sun-soft text-[#9A6400]"><MapPin className="h-5 w-5" aria-hidden /></span>
-                <span><span className="block font-bold">{e.location}</span><span className="block text-sm text-blueBrand-700">Open in Maps ↗</span></span>
+                <span><span className="block font-bold">{e.location}</span><span className="inline-flex items-center gap-1 text-sm text-blueBrand-700">Open in Maps <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></span></span>
               </a>
             ) : null}
           </div>

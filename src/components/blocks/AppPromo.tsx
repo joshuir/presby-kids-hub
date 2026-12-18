@@ -40,7 +40,7 @@ export function AppPromo() {
               </div>
             ) : null}
           </div>
-          <div data-reveal="right" className="min-w-0"><PhoneMockup /></div>
+          <div data-reveal="right" className="min-w-0"><PhoneMockup tone="dark" /></div>
         </div>
       </div>
     </Container>

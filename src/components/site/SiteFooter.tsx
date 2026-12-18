@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollToTop } from "@/components/site/BackToTop";
 import { pageOn } from "@/lib/switches";
 import "@fontsource/poppins/800.css";
 
@@ -208,7 +209,7 @@ export function SiteFooter() {
             <li><button type="button" onClick={openCookieSettings} className="cm-ft-link cm-ft-small" data-testid="cookie-settings-link"><span className="cm-ft-label">Cookie settings</span></button></li>
             <li><Link className="cm-ft-link cm-ft-small" href="/admin/"><span className="cm-ft-label">{t("footer.staffLogin")}</span></Link></li>
             <li>
-              <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="cm-ft-top grid h-10 w-10 place-items-center rounded-full bg-white text-ink shadow-soft ring-1 ring-ink/10" aria-label="Back to top">
+              <button type="button" onClick={scrollToTop} className="cm-ft-top grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-soft ring-1 ring-ink/10" aria-label="Back to top">
                 <ArrowUp className="h-4 w-4" aria-hidden />
               </button>
             </li>

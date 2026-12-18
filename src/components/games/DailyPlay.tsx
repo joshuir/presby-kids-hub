@@ -97,7 +97,7 @@ export function DailyPanel({ daily, streak, hearts, onQuiz, onClaim }: { daily: 
                   {done && !claimed ? (
                     <button type="button" onClick={() => onClaim(c.id, c.xp)} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#58CC02] px-3 text-xs font-extrabold text-white shadow-[0_3px_0_#46A302]"><Gift className="h-3.5 w-3.5" aria-hidden /> +{c.xp}</button>
                   ) : (
-                    <span className={cn("shrink-0 text-xs font-extrabold", claimed ? "text-[#15803D]" : "text-ink/45")}>{claimed ? "✓ claimed" : `+${c.xp}`}</span>
+                    <span className={cn("shrink-0 text-xs font-extrabold", claimed ? "text-blueBrand-700" : "text-ink/45")}>{claimed ? <span className="inline-flex items-center gap-0.5"><Check className="h-3.5 w-3.5" aria-hidden /> claimed</span> : `+${c.xp}`}</span>
                   )}
                 </div>
                 <div className="mt-2 flex items-center gap-2">

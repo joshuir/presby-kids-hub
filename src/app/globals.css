@@ -311,7 +311,18 @@ html[data-motion="off"] :is(.cm-float, .cm-bob, .cm-spin-slow) { animation: none
 .hero-cloud > svg { animation: cloud-drift calc(9s + var(--c, 0) * 4s) ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .hero-kids .hero-kid, .hero-doodles path, .hero-cloud > svg { animation: none; } }
 html[data-motion="off"] :is(.hero-kids .hero-kid, .hero-doodles path, .hero-cloud > svg) { animation: none; }
-@media print { .hero-kids, .hero-doodles, .hero-cloud { display: none; } }
+@media print { .hero-kids, .hero-doodles, .hero-cloud, .hero-cue { display: none; } }
+/* one icon language: Lucide everywhere, drawn a little chunkier and rounder to suit a children's site */
+svg.lucide { stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+/* app preview (PhoneMockup): verse audio bars and the tour finger's tap ripple */
+@keyframes pm-wave { 0%, 100% { scale: 1 .45; } 50% { scale: 1 1; } }
+.pm-wave { animation: pm-wave .7s ease-in-out infinite; transform-origin: center; }
+@keyframes pm-tap { from { scale: .3; opacity: .9; } to { scale: 1.5; opacity: 0; } }
+.pm-tap { animation: pm-tap .55s ease-out forwards; }
+/* the one-off "drag or tap me" cue under a 3D world: the hand waves */
+@keyframes cue-wave { 0%, 100% { rotate: 0deg; } 20% { rotate: -18deg; } 40% { rotate: 12deg; } 60% { rotate: -8deg; } }
+.hero-cue-hand { transform-origin: 60% 90%; animation: cue-wave 1.6s ease-in-out 1.2s infinite; }
+@media (prefers-reduced-motion: reduce) { .hero-cue-hand { animation: none; } }
 /* the accent disc settles in with the words; the CSS `scale` property composes with GSAP's scroll transform */
 @keyframes hero-disc { from { scale: .86; } }
 [data-hero-disc] { animation: hero-disc 1.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }

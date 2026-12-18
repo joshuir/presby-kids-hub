@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motionLevel } from "@/components/motion/MotionDirector";
 import { ShieldCheck, Users } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { HeroArt } from "@/components/art/Illustrations";
@@ -96,12 +98,64 @@ export function Hero() {
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (motionLevel(s.animationLevel) !== "full") return;
+    gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       // entrances are CSS (globals.css); only the gentle float runs here, after the chips have popped in
       gsap.to("[data-chip]", { y: -8, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut", stagger: 0.4, delay: 1.3 });
+      // scrolling away: words lift off slower than the page, the stickers and chips scatter outwards
+      const st = { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 };
+      const move = (id: string, vars: gsap.TweenVars) => {
+        const n = el.querySelector(`[data-hero-el="${id}"]`);
+        if (n) gsap.to(n, { ...vars, ease: "none", scrollTrigger: st });
+      };
+      move("heading", { y: 60 });
+      move("subtitle", { y: 90, opacity: 0.4 });
+      move("times", { y: 110, opacity: 0.4 });
+      move("badge", { y: 40 });
+      move("logo", { x: -60, y: -30, rotation: -20 });
+      move("sticker", { x: 50, y: -40, rotation: 90 });
+      move("classes", { x: 70, y: 20 });
+      move("teachers", { x: 50, y: 60 });
     }, el);
-    return () => ctx.revert();
-  }, []);
+    // the chips and stickers follow the mouse at different depths (desktop). Uses the CSS `translate`
+    // property, so it never fights the GSAP transforms (float + scroll scatter) on the same elements.
+    let off = () => {};
+    if (window.matchMedia("(pointer: fine)").matches) {
+      const nodes = ["logo", "sticker", "classes", "teachers"].map((id) => el.querySelector<HTMLElement>(`[data-hero-el="${id}"]`)).filter(Boolean) as HTMLElement[];
+      const cur = nodes.map(() => ({ x: 0, y: 0 }));
+      let tx = 0, ty = 0, raf = 0;
+      const step = () => {
+        raf = 0;
+        let moving = false;
+        nodes.forEach((n, i) => {
+          const d = 14 + i * 7;
+          const c = cur[i];
+          c.x += (tx * d - c.x) * 0.08;
+          c.y += (ty * d * 0.7 - c.y) * 0.08;
+          if (Math.abs(tx * d - c.x) > 0.2 || Math.abs(ty * d * 0.7 - c.y) > 0.2) moving = true;
+          n.style.translate = `${c.x.toFixed(1)}px ${c.y.toFixed(1)}px`;
+        });
+        if (moving) raf = requestAnimationFrame(step);
+      };
+      const mv = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        tx = (e.clientX - r.left) / r.width - 0.5;
+        ty = (e.clientY - r.top) / r.height - 0.5;
+        if (!raf) raf = requestAnimationFrame(step);
+      };
+      el.addEventListener("pointermove", mv);
+      off = () => {
+        el.removeEventListener("pointermove", mv);
+        cancelAnimationFrame(raf);
+        nodes.forEach((n) => (n.style.translate = ""));
+      };
+    }
+    return () => {
+      off();
+      ctx.revert();
+    };
+  }, [s.animationLevel]);
 
   const t = useCopy();
   // age span from the classes themselves (e.g. "Age 0–4" … "Age 11" → "0 to 11"), never a made-up range

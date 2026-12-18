@@ -165,6 +165,12 @@ export function HeroFrame({ page, layout = "side", children, className, tag = "s
       // the kids sink behind the hill as the hero scrolls away
       const kids = el.querySelector<HTMLElement>("[data-hero-kids]");
       if (kids) gsap.fromTo(kids, { y: 0 }, { y: 60, ease: "none", scrollTrigger: st });
+      // the words lift away a little slower than the page and soften (never below 40% — still readable)
+      const copy = el.querySelector<HTMLElement>("[data-hero-copy]");
+      if (copy) gsap.fromTo(copy, { y: 0, opacity: 1 }, { y: 70, opacity: 0.4, ease: "none", scrollTrigger: st });
+      // paper clouds blow sideways, doodles turn
+      el.querySelectorAll<HTMLElement>(".hero-cloud").forEach((c, i) => gsap.fromTo(c, { xPercent: 0 }, { xPercent: i % 2 ? 60 : -60, ease: "none", scrollTrigger: st }));
+      el.querySelectorAll<HTMLElement>("[data-hero-doodle]").forEach((d, i) => gsap.fromTo(d, { rotation: 0 }, { rotation: i % 2 ? 40 : -40, ease: "none", scrollTrigger: st }));
       // the big outlined word slides sideways
       const word = el.querySelector<HTMLElement>("[data-hero-word]");
       if (word) gsap.fromTo(word, { xPercent: 0 }, { xPercent: -14, ease: "none", scrollTrigger: st });
@@ -307,7 +313,7 @@ export function PageHero({
   ) : null;
 
   const Words = (
-    <div className={cn("relative z-10 min-w-0", center ? "mx-auto max-w-3xl text-center" : "max-w-2xl")}>
+    <div data-hero-copy className={cn("relative z-10 min-w-0", center ? "mx-auto max-w-3xl text-center" : "max-w-2xl")}>
       {eb ? <div data-ph style={ix(1)}><Eyebrow tone={ACCENTS[theme.accent].tone}>{eb}</Eyebrow></div> : null}
       <h1 className={cn("hero-title mt-4 font-display font-extrabold text-ink text-balance", center && "mx-auto")}>
         <SplitWords hero text={t} mark="squiggle" />

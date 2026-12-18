@@ -85,7 +85,7 @@ export function GalleryRail({
   const second = [...albums.slice(half), ...albums.slice(0, half)];
 
   return (
-    <section className={cn("relative", className)} aria-label={`${title || "Gallery"} — albums`}>
+    <section data-no-drift className={cn("relative", className)} aria-label={`${title || "Gallery"} — albums`}>
       <div className="grid gap-5">
         <Strip albums={albums} tallFirst seconds={seconds} stopped={!moving} moving={moving} />
         {albums.length > 2 ? <Strip albums={second} reverse tallFirst={false} seconds={seconds * 1.15} stopped={!moving} moving={moving} /> : null}
@@ -97,8 +97,8 @@ export function GalleryRail({
           <ul className="grid gap-1 pb-2 text-right">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="font-display text-sm font-extrabold uppercase tracking-wide hover:text-blueBrand-600">
-                  {l.label} ↗
+                <Link href={l.href} className="inline-flex items-center gap-1 font-display text-sm font-extrabold uppercase tracking-wide hover:text-blueBrand-600">
+                  {l.label} <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </Link>
               </li>
             ))}

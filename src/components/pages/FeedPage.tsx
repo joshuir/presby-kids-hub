@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { BookOpen, Camera, Clapperboard, Megaphone, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { PageHero } from "@/components/site/PageHero";
 import { PageLayout } from "@/components/site/PageLayout";
@@ -15,11 +15,11 @@ import { initials } from "@/lib/site";
 import { Dropdown } from "@/components/ui/Dropdown";
 
 const FILTERS = [
-  ["all", "All", "✨"],
-  ["verse", "Verses", "📖"],
-  ["photo", "Photos", "📷"],
-  ["video", "Videos", "🎬"],
-  ["news", "News & events", "📣"],
+  ["all", "All", <Sparkles key="i" className="h-4 w-4 text-[#C98A00]" />],
+  ["verse", "Verses", <BookOpen key="i" className="h-4 w-4 text-blueBrand-600" />],
+  ["photo", "Photos", <Camera key="i" className="h-4 w-4 text-coral" />],
+  ["video", "Videos", <Clapperboard key="i" className="h-4 w-4 text-blueBrand-600" />],
+  ["news", "News & events", <Megaphone key="i" className="h-4 w-4 text-coral" />],
 ] as const;
 
 export function FeedPage() {
@@ -73,7 +73,7 @@ export function FeedPage() {
                 value={who ?? ""}
                 onChange={(v) => setWho(v || null)}
                 options={[
-                  { value: "", label: "All teachers", icon: "👥", count: (posts ?? []).length },
+                  { value: "", label: "All teachers", icon: <Users className="h-4 w-4 text-blueBrand-600" />, count: (posts ?? []).length },
                   ...authors.map((t) => ({
                     value: t.id,
                     label: t.name,
