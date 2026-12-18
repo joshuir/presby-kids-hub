@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BatteryFull, BookOpen, CalendarCheck, CalendarDays, Check, Flame, Gamepad2, HandHeart, Headphones, Heart, Home, MapPin, MessageCircle, Newspaper, Palette, Pause, Play, Signal, Sparkles, Wifi, X } from "lucide-react";
 import { Buddy } from "@/components/games/Mascot";
@@ -49,8 +49,10 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
   const teachers = useContent("teachers") ?? [];
   const classes = useContent("classes") ?? [];
 
-  const w = compact ? 250 : 290;
+  // one design size everywhere (same layout, same screens, same tour on every device); only the scale changes
+  const w = 290;
   const h = Math.round(w * 2.05);
+  const maxW = compact ? 250 : w;
   const outer = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -83,7 +85,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     const el = outer.current;
     if (!el) return;
     // scale the whole phone down on narrow screens instead of letting it spill sideways
-    const ro = new ResizeObserver(([e]) => setScale(Math.min(1, e.contentRect.width / w)));
+    const ro = new ResizeObserver(([e]) => setScale(Math.min(1, Math.min(maxW, e.contentRect.width) / w)));
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
     ro.observe(el);
     io.observe(el);
@@ -91,7 +93,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
       ro.disconnect();
       io.disconnect();
     };
-  }, [w]);
+  }, [w, maxW]);
 
   // the verse "audio" plays for a few seconds
   useEffect(() => {
@@ -118,12 +120,12 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
   const loves = Object.values(post?.reactions ?? {}).reduce((a, b) => a + (b as number), 0) + (liked ? 1 : 0);
 
   // ---- actions (shared by the visitor and the tour)
-  const go = useCallback((t: Tab) => {
+  const go = (t: Tab) => {
     setTab(t);
     setSheet(false);
     if (t !== "events") setEventId(null);
     if (t !== "home") setHome("list");
-  }, []);
+  };
   const answer = (i: number) => {
     if (picked !== null) return;
     setPicked(i);
@@ -163,6 +165,30 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
   };
 
   // ---- the guided tour
+  /** Move the finger onto a target: scroll it into the app's content area first, then measure it in the
+   *  phone's own (unscaled) coordinates. The screen sits inside the 10px bezel, so the scale is the screen's
+   *  drawn width over its layout width — never the phone's outer design width. */
+  const point = (tap: string) => {
+    const scr = screen.current;
+    const all = scr ? [...scr.querySelectorAll<HTMLElement>(`[data-tap="${tap}"]`)] : [];
+    const target = all[all.length - 1]; // the newest copy, if a screen is still leaving
+    if (!scr || !target) return false;
+    const pane = scr.querySelector<HTMLElement>("[data-pane]");
+    if (pane && pane.contains(target)) {
+      const pr = pane.getBoundingClientRect();
+      const tr0 = target.getBoundingClientRect();
+      const kk = pr.height / pane.offsetHeight || 1;
+      if (tr0.bottom > pr.bottom - 8 * kk) pane.scrollTop += (tr0.bottom - pr.bottom) / kk + 16;
+      else if (tr0.top < pr.top) pane.scrollTop -= (pr.top - tr0.top) / kk + 16;
+    }
+    const sr = scr.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    const k = sr.width / scr.offsetWidth || 1;
+    const x = (tr.left + tr.width / 2 - sr.left) / k;
+    const y = (tr.top + tr.height / 2 - sr.top) / k;
+    setFinger((f) => ({ ...f, on: true, x: Math.max(8, Math.min(scr.offsetWidth - 8, x)), y: Math.max(8, Math.min(scr.offsetHeight - 8, y)) }));
+    return true;
+  };
   const steps: Step[] = [
     { tab: "home", tap: "tab-home", say: "Home: this Sunday's lesson for your child's class" },
     { tab: "home", tap: "lesson", say: "Open the lesson", when: () => !!current },
@@ -203,14 +229,12 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
         setSay(st.say);
         await wait(420); // let the last screen change settle
         if (!alive) return;
-        const scr = screen.current;
-        const target = scr?.querySelector<HTMLElement>(`[data-tap="${st.tap}"]`);
-        if (!scr || !target) continue;
-        const sr = scr.getBoundingClientRect();
-        const tr = target.getBoundingClientRect();
-        const k = sr.width / w || 1;
-        setFinger((f) => ({ ...f, on: true, x: (tr.left + tr.width / 2 - sr.left) / k, y: (tr.top + tr.height / 2 - sr.top) / k }));
+        if (!point(st.tap)) continue;
         await wait(full ? 750 : 200);
+        if (!alive) return;
+        // measure again just before the tap, in case the screen was still settling
+        if (!point(st.tap)) continue;
+        await wait(120);
         if (!alive) return;
         setFinger((f) => ({ ...f, tap: f.tap + 1 }));
         await wait(160);
@@ -223,7 +247,6 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the tour restarts only when it is switched on/off or comes into view
   }, [running, inView, full]);
 
   /** a visitor tapped inside the phone: they drive now, and the tour picks up again after 8 quiet seconds */
@@ -284,9 +307,9 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-sun-soft px-2 py-0.5 text-[10px] text-[#9A6400]"><Flame className="h-3 w-3" aria-hidden /> {streak}</span>
               </div>
 
-              <div className="relative mt-2 h-[calc(100%-118px)] overflow-hidden px-3">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={screenKey} {...fade} className="grid gap-2.5">
+              <div data-pane className="pm-pane relative mt-2 h-[calc(100%-118px)] overflow-y-auto overflow-x-hidden px-3 pb-3">
+                <AnimatePresence mode="wait" initial={false} onExitComplete={() => screen.current?.querySelector("[data-pane]")?.scrollTo(0, 0)}>
+                  <motion.div key={screenKey} data-screen="live" {...fade} className="grid gap-2.5">
                     {/* ---------- HOME ---------- */}
                     {tab === "home" && home === "list" ? (
                       <>
@@ -541,10 +564,10 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                 aria-hidden
                 className="pointer-events-none absolute left-0 top-0 z-40"
                 initial={false}
-                animate={{ x: finger.x - 14, y: finger.y - 6, opacity: running && finger.on ? 1 : 0 }}
-                transition={{ type: full ? "spring" : "tween", stiffness: 140, damping: 18, duration: full ? undefined : 0 }}
+                animate={{ x: finger.x - 11, y: finger.y - 3, opacity: running && finger.on ? 1 : 0 }}
+                transition={{ type: full ? "spring" : "tween", stiffness: 260, damping: 28, duration: full ? undefined : 0 }}
               >
-                <span key={finger.tap} className={cn("absolute -left-2 -top-3 h-11 w-11 rounded-full bg-blueBrand-500/30", finger.tap ? "pm-tap" : "opacity-0")} />
+                <span key={finger.tap} className={cn("absolute -left-[11px] -top-[19px] h-11 w-11 rounded-full bg-blueBrand-500/30", finger.tap ? "pm-tap" : "opacity-0")} />
                 <svg width="30" height="34" viewBox="0 0 30 34" className="relative drop-shadow-md">
                   <path d="M11 2.5c1.7 0 3 1.3 3 3V15l1.2-.8c1.5-1 3.5-.6 4.4.9l.4.7 1-.4c1.5-.6 3.2.1 3.9 1.6l.3.6.6-.1c1.7-.3 3.2 1 3.2 2.7v4.3c0 4.7-3.8 8.5-8.5 8.5h-2.6c-2.6 0-5-1.2-6.6-3.2L5 23.6c-1-1.3-.8-3.1.5-4.1 1.2-.9 2.9-.8 3.9.3l-1.4-1.5V5.5c0-1.7 1.3-3 3-3Z" fill="#fff" stroke="#0B1530" strokeWidth="2" strokeLinejoin="round" />
                 </svg>

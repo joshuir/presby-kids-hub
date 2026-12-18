@@ -159,7 +159,7 @@ html[data-motion="off"] .marquee { animation: none; }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
   animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
+html[data-motion="reduced"] { scroll-behavior: auto !important; }
 
 /* "Download our history" on the About page prints only the history section. */
 @media print {
@@ -186,10 +186,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 
 /* reduce-motion devices: a soft fade instead of movement */
 @keyframes hero-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  [data-hw], [data-ph], [data-hero-img], [data-h], [data-chip] { animation-name: hero-fade !important; animation-duration: .6s !important; }
-  [data-hero-bg] { animation: none !important; }
-}
+/* reduced motion (only when the CMS honours the device setting): */
+  html[data-motion="reduced"] [data-hw], html[data-motion="reduced"] [data-ph], html[data-motion="reduced"] [data-hero-img], html[data-motion="reduced"] [data-h], html[data-motion="reduced"] [data-chip] { animation-name: hero-fade !important; animation-duration: .6s !important; }
+  html[data-motion="reduced"] [data-hero-bg] { animation: none !important; }
 html:is([data-motion="off"], [data-hero-intro="off"]) :is([data-hw], [data-ph], [data-hero-img], [data-hero-bg], [data-h], [data-chip]) { animation: none !important; }
 
 /* ---- Pointer effects from the original site (mouse only; see MotionDirector) ---- */
@@ -261,10 +260,9 @@ html[data-radius="sharp"] main:not([data-cms-tab]) .rounded-xl { border-radius: 
 .cm-wordmark .cm-wm-letter[data-on="1"] { color: var(--wm-c); transform: translateY(-6%) rotate(-3deg); text-shadow: 0 10px 40px color-mix(in srgb, var(--wm-c) 45%, transparent); transition: color .12s ease, transform .25s cubic-bezier(.2,.8,.2,1), text-shadow .2s ease; }
 .cm-wordmark[data-wm-effect="color"] .cm-wm-letter[data-on="1"] { transform: none; }
 .cm-wordmark[data-wm-effect="none"] .cm-wm-letter { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  .cm-footer .cm-ft-link:hover, .cm-footer .cm-ft-row:hover, .cm-footer .cm-ft-social:hover, .cm-footer .cm-ft-top:hover, .cm-footer .cm-ft-row:hover .cm-ft-ico,
-  .cm-wordmark .cm-wm-letter[data-on="1"] { transform: none !important; }
-}
+/* reduced motion (only when the CMS honours the device setting): */
+  html[data-motion="reduced"] .cm-footer .cm-ft-link:hover, html[data-motion="reduced"] .cm-footer .cm-ft-row:hover, html[data-motion="reduced"] .cm-footer .cm-ft-social:hover, html[data-motion="reduced"] .cm-footer .cm-ft-row:hover .cm-ft-ico,
+  html[data-motion="reduced"] .cm-wordmark .cm-wm-letter[data-on="1"] { transform: none !important; }
 
 /* ---- Hero decoration motion (individual transform properties, so they never fight GSAP or the entrance) ---- */
 @keyframes cm-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
@@ -273,7 +271,7 @@ html[data-radius="sharp"] main:not([data-cms-tab]) .rounded-xl { border-radius: 
 .cm-float { animation: cm-float 6.5s ease-in-out infinite; }
 .cm-bob { animation: cm-bob 3.6s ease-in-out infinite; }
 .cm-spin-slow { animation: cm-spin 40s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .cm-float, .cm-bob, .cm-spin-slow { animation: none; } }
+html[data-motion="reduced"] .cm-float, html[data-motion="reduced"] .cm-bob, html[data-motion="reduced"] .cm-spin-slow { animation: none; }
 html[data-motion="off"] :is(.cm-float, .cm-bob, .cm-spin-slow) { animation: none; }
 
 /* ---- Page heroes (PageHero / HeroFrame) -------------------------------------------------------
@@ -309,24 +307,26 @@ html[data-motion="off"] :is(.cm-float, .cm-bob, .cm-spin-slow) { animation: none
 /* paper clouds drift slowly */
 @keyframes cloud-drift { from { translate: -18px 0; } to { translate: 18px 0; } }
 .hero-cloud > svg { animation: cloud-drift calc(9s + var(--c, 0) * 4s) ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .hero-kids .hero-kid, .hero-doodles path, .hero-cloud > svg { animation: none; } }
+html[data-motion="reduced"] .hero-kids .hero-kid, html[data-motion="reduced"] .hero-doodles path, html[data-motion="reduced"] .hero-cloud > svg { animation: none; }
 html[data-motion="off"] :is(.hero-kids .hero-kid, .hero-doodles path, .hero-cloud > svg) { animation: none; }
 @media print { .hero-kids, .hero-doodles, .hero-cloud, .hero-cue { display: none; } }
 /* one icon language: Lucide everywhere, drawn a little chunkier and rounder to suit a children's site */
 svg.lucide { stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 /* app preview (PhoneMockup): verse audio bars and the tour finger's tap ripple */
 @keyframes pm-wave { 0%, 100% { scale: 1 .45; } 50% { scale: 1 1; } }
+.pm-pane { scrollbar-width: none; overscroll-behavior: contain; }
+.pm-pane::-webkit-scrollbar { display: none; }
 .pm-wave { animation: pm-wave .7s ease-in-out infinite; transform-origin: center; }
 @keyframes pm-tap { from { scale: .3; opacity: .9; } to { scale: 1.5; opacity: 0; } }
 .pm-tap { animation: pm-tap .55s ease-out forwards; }
 /* the one-off "drag or tap me" cue under a 3D world: the hand waves */
 @keyframes cue-wave { 0%, 100% { rotate: 0deg; } 20% { rotate: -18deg; } 40% { rotate: 12deg; } 60% { rotate: -8deg; } }
 .hero-cue-hand { transform-origin: 60% 90%; animation: cue-wave 1.6s ease-in-out 1.2s infinite; }
-@media (prefers-reduced-motion: reduce) { .hero-cue-hand { animation: none; } }
+html[data-motion="reduced"] .hero-cue-hand { animation: none; }
 /* the accent disc settles in with the words; the CSS `scale` property composes with GSAP's scroll transform */
 @keyframes hero-disc { from { scale: .86; } }
 [data-hero-disc] { animation: hero-disc 1.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-@media (prefers-reduced-motion: reduce) { [data-hero-disc] { animation: none; } }
+html[data-motion="reduced"] [data-hero-disc] { animation: none; }
 html:is([data-motion="off"], [data-hero-intro="off"]) [data-hero-disc] { animation: none; }
 /* the highlighted word's squiggle takes the page's accent colour */
 [data-hero] .squiggle { position: relative; background-image: none; }
@@ -356,4 +356,9 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes ev-in-side { from { translate: 40px 0; opacity: 0; } }
 .ev-panel { animation: ev-in-up .35s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @media (min-width: 640px) { .ev-panel { animation-name: ev-in-side; } }
-@media (prefers-reduced-motion: reduce) { .ev-panel { animation: none; } }
+html[data-motion="reduced"] .ev-panel { animation: none; }
+
+/* iPhone Safari: a rounded, overflow-hidden card whose children get their own layers (transforms, filters)
+   can lose its background in patches (the pale square on the dark app card). Giving the card its own
+   layer and stacking context makes Safari clip and paint it as one piece. */
+.safe-clip { isolation: isolate; transform: translateZ(0); -webkit-mask-image: -webkit-radial-gradient(white, black); }

@@ -1,5 +1,6 @@
 "use client";
 
+import { deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { useRef } from "react";
 import gsap from "gsap";
 import { cn } from "@/lib/cn";
@@ -103,7 +104,7 @@ export function DragToy({ children, className }: { children: React.ReactNode; cl
         if (!node || !start.current) return;
         start.current = null;
         try { node.releasePointerCapture(e.pointerId); } catch {}
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduce = deviceWantsLessMotion();
         gsap.to(node, { x: 0, y: 0, rotation: 0, scale: 1, duration: reduce ? 0.3 : 1.1, ease: reduce ? "power2.out" : "elastic.out(1, 0.45)" });
       }}
       onPointerCancel={() => {

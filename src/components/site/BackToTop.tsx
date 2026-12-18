@@ -1,5 +1,6 @@
 "use client";
 
+import { deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
@@ -10,7 +11,7 @@ type LenisLike = { scrollTo: (target: number, opts?: { duration?: number; immedi
 /** Scroll to the very top — through Lenis when smooth scrolling is on, natively otherwise — then put
  *  keyboard focus back at the start of the page content. Shared by the floating button and the footer. */
 export function scrollToTop() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "off";
+  const reduce = deviceWantsLessMotion() || document.documentElement.dataset.motion === "off";
   const lenis = (window as Window & { __lenis?: LenisLike }).__lenis;
   const focusTop = () => {
     const main = document.getElementById("main");

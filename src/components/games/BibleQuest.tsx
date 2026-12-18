@@ -1,5 +1,6 @@
 "use client";
 
+import { deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { allowLeaderboard } from "@/lib/switches";
 import { track } from "@/lib/analytics";
@@ -426,7 +427,7 @@ function Results({ r, player, unit, kind, fresh, onContinue, onRetry }: { r: Les
   const passed = !r.failed && pct >= PASS_MARK;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!passed || !ref.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!passed || !ref.current || deviceWantsLessMotion()) return;
     const el = ref.current;
     const bits = Array.from({ length: 36 }, (_, i) => {
       const d = document.createElement("span");

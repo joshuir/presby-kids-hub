@@ -106,7 +106,7 @@ export function FeedPage() {
             <div className="mt-2 font-display text-lg font-bold">A safe space for families.</div>
             <p className="mt-1 text-sm leading-6 text-ink/70">Posts come only from verified teachers. Comments are read by a ministry admin before they appear.</p>
           </div>
-          <div className="hidden lg:block">
+          <div className="mx-auto w-full max-w-[290px] lg:max-w-none">
             <PhoneMockup compact />
           </div>
           <div>

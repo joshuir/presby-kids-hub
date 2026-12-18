@@ -86,7 +86,7 @@ export function ProductShot({ product, colorway, side, className, zoom, src, dra
       }}
       onPointerLeave={() => setLens(null)}
     >
-      <div aria-hidden className="absolute inset-x-[18%] bottom-[7%] h-[6%] rounded-[50%] bg-black/15 blur-xl" />
+      <div aria-hidden className="absolute inset-x-[18%] bottom-[7%] h-[6%] bg-[radial-gradient(closest-side,rgb(0_0_0/0.18),transparent)]" />
       <div
         className="absolute inset-[8%] transition-transform duration-200 ease-out"
         style={{ ["--garment" as string]: colorway?.hex, transform: lens ? `scale(2.1)` : undefined, transformOrigin: lens ? `${lens.x}% ${lens.y}%` : undefined }}

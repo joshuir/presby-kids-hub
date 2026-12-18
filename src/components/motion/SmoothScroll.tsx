@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { fxOn, useMotionLevel } from "./MotionDirector";
+import { fxOn, useMotionLevel, deviceWantsLessMotion } from "./MotionDirector";
 import { useSettings } from "@/lib/site";
 
 /**
@@ -23,7 +23,7 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (!on) return;
-    if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches || deviceWantsLessMotion()) return;
     let dead = false;
     let cleanup = () => {};
     void import("lenis").then(({ default: Lenis }) => {

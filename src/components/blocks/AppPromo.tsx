@@ -18,8 +18,9 @@ export function AppPromo() {
   if (s.showApp === "no") return null;
   return (
     <Container className="mt-24">
-      <div className="relative overflow-hidden rounded-[2rem] bg-ink p-6 text-white sm:p-12">
-        <div aria-hidden className="absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-blueBrand-600/40 blur-3xl" />
+      <div data-no-drift className="safe-clip relative overflow-hidden rounded-[2rem] bg-ink p-6 text-white sm:p-12">
+        {/* soft glow drawn as a gradient, never a blur filter: iPhone Safari paints filtered blobs as solid squares inside rounded boxes */}
+        <div aria-hidden className="pointer-events-none absolute -left-24 -bottom-24 h-96 w-96 bg-[radial-gradient(closest-side,rgb(37_99_235/0.45),transparent)]" />
         <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <Eyebrow tone="white">{t("app.eyebrow")}</Eyebrow>

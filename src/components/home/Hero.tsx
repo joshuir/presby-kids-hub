@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motionLevel } from "@/components/motion/MotionDirector";
+import { motionLevel, deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { ShieldCheck, Users } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { HeroArt } from "@/components/art/Illustrations";
@@ -35,7 +35,7 @@ function TypedWord({ words: raw, mode = "type", speed = 1, hold = false, startEm
   const [n, setN] = useState(startEmpty ? 0 : words[0]?.length ?? 0);
   const first = useRef(false);
   const [del, setDel] = useState(false);
-  const reduced = useSyncExternalStore(subscribeRM, () => window.matchMedia(RM).matches, () => false);
+  const reduced = useSyncExternalStore(subscribeRM, () => deviceWantsLessMotion(), () => false);
   const [shown, setShown] = useState(true);
 
   const effective = mode === "static" || words.length < 2 ? "static" : reduced || mode === "fade" ? "fade" : "type";
@@ -97,7 +97,7 @@ export function Hero() {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || deviceWantsLessMotion()) return;
     if (motionLevel(s.animationLevel) !== "full") return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {

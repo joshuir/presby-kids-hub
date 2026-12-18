@@ -65,7 +65,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "allowLeaderboard", label: "Games leaderboard (nicknames only)", type: "select", options: ["yes", "no"] },
     { key: "_h_motion", label: "Animations & effects", type: "heading", help: "Changes apply on the next page load — no redeploy needed." },
     { key: "animationLevel", label: "Animations across the site", type: "select", options: ["full", "reduced", "off"], help: "full = every effect · reduced = gentle fades only · off = none." },
-    { key: "reduceMotionMode", label: "Visitors whose device asks for reduced motion", type: "select", options: ["gentle", "off"], help: "gentle = soft fades, no movement (recommended) · off = no animation at all." },
+    { key: "reduceMotionMode", label: "Visitors whose device asks for reduced motion", type: "select", options: ["full", "gentle", "off"], help: "full = everyone gets the same full animation, whatever their device asks (current choice) · gentle = soft fades, no movement · off = no animation at all." },
     { key: "fxHeroIntro", label: "Page heroes animate in", type: "select", options: ["yes", "no"] },
     { key: "fxCursor", label: "Custom cursor with labels (mouse only)", type: "select", options: ["yes", "no"] },
     { key: "fxSpotlight", label: "Card spotlight that follows the mouse", type: "select", options: ["yes", "no"] },

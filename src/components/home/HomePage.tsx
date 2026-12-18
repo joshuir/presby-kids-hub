@@ -210,8 +210,8 @@ export function HomePage() {
     ),
     lesson: featured ? (
         <section className="relative mt-24 overflow-hidden bg-ink py-16 text-white sm:py-24">
-          <span aria-hidden className="pointer-events-none absolute -left-24 top-0 h-[28rem] w-[28rem] rounded-full bg-blueBrand-600/30 blur-3xl" />
-          <span aria-hidden className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-sun/15 blur-3xl" />
+          <span aria-hidden className="pointer-events-none absolute -left-24 top-0 h-[28rem] w-[28rem] bg-[radial-gradient(closest-side,rgb(37_99_235/0.35),transparent)]" />
+          <span aria-hidden className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 bg-[radial-gradient(closest-side,rgb(255_197_61/0.18),transparent)]" />
           <div aria-hidden className="dot-grid absolute inset-0 opacity-[0.12]" />
           <Container className="relative">
           <Reveal>

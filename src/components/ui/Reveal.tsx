@@ -1,5 +1,6 @@
 "use client";
 
+import { deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
@@ -35,7 +36,7 @@ export function Reveal({
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || deviceWantsLessMotion()) return;
     const r = el.getBoundingClientRect();
     if (r.bottom > 0 && r.top < window.innerHeight) return; // already visible: animating it in would blink
     const ctx = gsap.context(() => {

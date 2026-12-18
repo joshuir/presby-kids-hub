@@ -16,19 +16,24 @@ export type MotionLevel = "full" | "reduced" | "off";
 
 /**
  * What visitors whose device asks for reduced motion get (CMS: Settings → Animations):
- *  "gentle" (default) – soft fades and short slides only; no parallax, tilt, scramble or scrubbing
+ *  "full"             – ignore the request: every visitor gets the same full animation (Jacq's choice, 18 Dec 2026)
+ *  "gentle"           – soft fades and short slides only; no parallax, tilt, scramble or scrubbing
  *  "off"              – no animation at all
  */
-let reduceMode: "gentle" | "off" = "gentle";
+let reduceMode: "full" | "gentle" | "off" = "full";
 export function setReduceMode(m?: string) {
-  reduceMode = m === "off" ? "off" : "gentle";
+  reduceMode = m === "off" ? "off" : m === "gentle" ? "gentle" : "full";
+}
+/** True when the device asks for less motion AND the CMS says to honour it. Use this, never matchMedia directly. */
+export function deviceWantsLessMotion() {
+  return typeof window !== "undefined" && reduceMode !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export function motionLevel(setting?: string): MotionLevel {
   if (typeof window === "undefined") return "full";
   const base: MotionLevel = setting === "off" ? "off" : setting === "reduced" ? "reduced" : "full";
   if (base === "off") return "off";
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return reduceMode === "off" ? "off" : "reduced";
+  if (deviceWantsLessMotion()) return reduceMode === "off" ? "off" : "reduced";
   return base;
 }
 

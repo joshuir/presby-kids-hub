@@ -131,8 +131,8 @@ export function SiteFooter() {
 
   return (
     <footer style={style} data-ft-effect={effect} className="cm-footer relative mt-28 overflow-hidden pb-6 pt-14 sm:pt-16">
-      <span aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-96 w-96 rounded-full bg-blueBrand-600/25 blur-3xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-80 w-80 rounded-full bg-sun/10 blur-3xl" />
+      <span aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-96 w-96 bg-[radial-gradient(closest-side,rgb(37_99_235/0.3),transparent)]" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-80 w-80 bg-[radial-gradient(closest-side,rgb(255_197_61/0.12),transparent)]" />
       <Container className="relative">
         {showVisit ? (
           <div id="visit" data-reveal="scale" className="relative scroll-mt-28 overflow-hidden rounded-[2rem] bg-blueBrand-600 px-6 py-8 text-white sm:px-10 sm:py-10">

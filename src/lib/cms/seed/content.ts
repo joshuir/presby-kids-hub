@@ -28,7 +28,7 @@ export const seedSettings: SiteSettingsDoc[] = [
     footerLinks: ["Classes|/classes/", "Events|/events/", "Gallery|/gallery/", "Bible Games|/games/", "Clothing|/collection/", "Contact|/contact/"],
     animationLevel: "full",
     galleryRotateSeconds: 4,
-    reduceMotionMode: "gentle",
+    reduceMotionMode: "full",
     fxCursor: "yes",
     fxSpotlight: "yes",
     fxScramble: "yes",
