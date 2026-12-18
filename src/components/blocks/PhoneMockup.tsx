@@ -35,9 +35,9 @@ type Step = { tab: Tab; tap: string; say: string; when?: () => boolean };
  *  - Feed: a class post you can love (heart burst), and a comments sheet that explains moderation.
  *  - Games: a three-question quiz with XP, a streak and a cheering mascot.
  *  - Events: upcoming events, an event screen and "Add to calendar".
- * A guided tour (finger cursor + caption) walks through each journey while the phone is on screen;
- * tapping anything in the phone hands control to the visitor. Reduced motion: no autoplay, the tour
- * only runs when asked and the finger jumps instead of gliding. Everything is a demo — nothing is saved.
+ * A guided tour (finger cursor + caption) runs by itself while the phone is on screen — no controls underneath
+ * (Jacq, 18 Dec). Tapping inside the phone hands control to the visitor; the tour resumes after 8 quiet seconds.
+ * Reduced motion: no autoplay (the phone stays still and tappable). Everything is a demo — nothing is saved.
  */
 export function PhoneMockup({ compact, className, tone = "light" }: { compact?: boolean; className?: string; /** the background the phone sits on (sets the caption colours) */ tone?: "light" | "dark" }) {
   const s = useSettings();
@@ -73,8 +73,9 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
 
   // tour state
   const [tour, setTour] = useState(true);
-  const [asked, setAsked] = useState(false); // reduced motion: the tour runs only after "Play tour"
-  const running = tour && (full || asked);
+  // runs by itself on full motion; reduced motion keeps the phone still (the visitor can still tap around)
+  const running = tour && full;
+  const resume = useRef(0);
   const [say, setSay] = useState("");
   const [finger, setFinger] = useState<{ x: number; y: number; on: boolean; tap: number }>({ x: w / 2, y: h * 0.7, on: false, tap: 0 });
 
@@ -187,8 +188,6 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     stepsRef.current = steps;
     actRef.current = act;
   });
-  const [chapter, setChapter] = useState<Tab>("home");
-  const startAt = useRef<Tab>("home");
 
   useEffect(() => {
     if (!running || !inView) return;
@@ -196,12 +195,11 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
     const run = async () => {
       const list = stepsRef.current;
-      let i = Math.max(0, list.findIndex((st) => st.tab === startAt.current));
+      let i = 0;
       while (alive) {
         const st = stepsRef.current[i % list.length];
         i++;
         if (st.when && !st.when()) continue;
-        setChapter(st.tab);
         setSay(st.say);
         await wait(420); // let the last screen change settle
         if (!alive) return;
@@ -228,22 +226,19 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the tour restarts only when it is switched on/off or comes into view
   }, [running, inView, full]);
 
-  /** a visitor tapped inside the phone: they drive now */
+  /** a visitor tapped inside the phone: they drive now, and the tour picks up again after 8 quiet seconds */
   const takeOver = () => {
-    if (!running) return;
-    setTour(false);
-    setFinger((f) => ({ ...f, on: false }));
+    window.clearTimeout(resume.current);
+    if (running) {
+      setTour(false);
+      setFinger((f) => ({ ...f, on: false }));
+    }
+    resume.current = window.setTimeout(() => {
+      go("home");
+      setTour(true);
+    }, 8000);
   };
-  const play = (from: Tab) => {
-    startAt.current = from;
-    go(from);
-    setHome("list");
-    setEventId(null);
-    setSay("Starting the tour…");
-    setAsked(true);
-    setTour(false);
-    setTimeout(() => setTour(true), 30);
-  };
+  useEffect(() => () => window.clearTimeout(resume.current), []);
 
   const fade = full ? { initial: { x: 36, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: -36, opacity: 0 }, transition: { duration: 0.28 } } : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } };
   const tile = (Icon: typeof Home, label: string, tone: string, tap?: string, onClick?: () => void) => (
@@ -261,11 +256,11 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
   const screenKey = `${tab}-${tab === "home" ? home : tab === "events" ? eventId ?? "list" : tab === "games" ? qi : "x"}`;
 
   return (
-    <div className={cn("relative mx-auto w-full text-ink", className)} style={{ maxWidth: w }}>
+    <div data-no-drift className={cn("relative mx-auto w-full text-ink", className)} style={{ maxWidth: w }}>
       <div ref={outer} className="relative w-full" style={{ height: (h + 20) * scale }}>
         {/* absolutely placed, so the phone's fixed design width never widens the layout; it is scaled to fit instead */}
         <div className="absolute left-0 top-0" style={{ width: w, transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "top left" }}>
-          <div className="rounded-[3rem] bg-[#0b0d12] p-[10px] shadow-[0_40px_80px_-30px_rgba(11,21,48,.7),inset_0_0_0_2px_#2a2e38]">
+          <div className={cn("rounded-[3rem] bg-[#0b0d12] p-[10px] shadow-[0_40px_80px_-30px_rgba(11,21,48,.7),inset_0_0_0_2px_#2a2e38]", tone === "dark" && "ring-1 ring-white/15")}>
             <div
               ref={screen}
               role="group"
@@ -313,6 +308,16 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                           {tile(Palette, "Activity", "bg-[#FFE8E1] text-[#C2410C]", "activity", () => setHome("activity"))}
                           {tile(HandHeart, "Prayer", "bg-blueBrand-50 text-blueBrand-700", undefined, () => setHome("prayer"))}
                         </div>
+                        {evs[0] ? (
+                          <button type="button" onClick={() => { go("events"); setEventId(evs[0].id); }} className="flex items-center gap-2.5 rounded-2xl bg-white p-2.5 text-left shadow-soft">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FFE8E1] text-[#C2410C]"><CalendarDays className="h-4 w-4" aria-hidden /></span>
+                            <span className="min-w-0 text-[11px] leading-tight">
+                              <span className="block text-[9px] font-bold uppercase tracking-wider text-ink/50">Coming up</span>
+                              <span className="block truncate font-bold">{evs[0].title}</span>
+                              <span className="text-ink/55">{fmtDate(evs[0].date, { weekday: "short", day: "numeric", month: "short" })}</span>
+                            </span>
+                          </button>
+                        ) : null}
                       </>
                     ) : null}
                     {tab === "home" && home === "lesson" && current ? (
@@ -336,6 +341,12 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                           </div>
                           <p className="mt-2 line-clamp-4 text-[11px] leading-snug text-ink/75">{current.story?.split("\n")[0]}</p>
                         </div>
+                        {current.discussion?.[0] || current.mainThrust ? (
+                          <div className="rounded-2xl bg-sky-soft p-3 text-[11px] leading-snug text-blueBrand-800">
+                            <div className="flex items-center gap-1.5 font-extrabold"><MessageCircle className="h-3.5 w-3.5" aria-hidden /> Talk about it at home</div>
+                            <p className="mt-1">{current.discussion?.[0] || current.mainThrust}</p>
+                          </div>
+                        ) : null}
                       </>
                     ) : null}
                     {tab === "home" && (home === "activity" || home === "prayer") && current ? (
@@ -355,6 +366,10 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                           ) : (
                             <p className="mt-2 text-[11px] leading-snug text-ink/75">{current.prayer}</p>
                           )}
+                        </div>
+                        <div className="rounded-2xl bg-sun-soft p-3 text-[11px] leading-snug">
+                          <div className="font-extrabold text-[#9A6400]">Memory verse · {current.memoryRef}</div>
+                          “{current.memoryVerse}”
                         </div>
                       </>
                     ) : null}
@@ -539,28 +554,10 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
         </div>
       </div>
 
-      {/* tour caption + chapters (outside the scaled phone, so they keep full-size tap targets) */}
-      <div className={cn("mt-4 text-center", tone === "dark" ? "text-white" : "text-ink")}>
-        <p className={cn("min-h-[2.5rem] text-sm font-bold leading-snug", tone === "dark" ? "text-white/85" : "text-ink/75")} aria-live="off">
-          {running && say ? say : "Tap around the phone — or watch a short tour."}
-        </p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
-          {TABS.map(({ k, label, Icon }) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => play(k)}
-              aria-label={`Watch the ${label} tour`}
-              className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold ring-1 transition", running && chapter === k ? "bg-sun text-ink ring-sun" : tone === "dark" ? "text-white ring-white/30 hover:bg-white/10" : "text-ink ring-ink/15 hover:bg-white")}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
-            </button>
-          ))}
-          <button type="button" onClick={() => (running ? takeOver() : play(chapter))} className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold ring-1", tone === "dark" ? "text-white ring-white/30 hover:bg-white/10" : "text-ink ring-ink/15 hover:bg-white")}>
-            {running ? <><Pause className="h-3.5 w-3.5" aria-hidden /> Pause tour</> : <><Play className="h-3.5 w-3.5" aria-hidden /> Play tour</>}
-          </button>
-        </div>
-      </div>
+      {/* the tour's caption: what the finger is doing right now */}
+      <p className={cn("mx-auto mt-4 min-h-[2.75rem] max-w-[17rem] text-center text-sm font-bold leading-snug", tone === "dark" ? "text-white/80" : "text-ink/70")} aria-live="off">
+        {running && say ? say : ""}
+      </p>
     </div>
   );
 }

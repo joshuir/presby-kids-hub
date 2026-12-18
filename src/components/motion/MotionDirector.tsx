@@ -69,7 +69,6 @@ const fine = () => typeof window !== "undefined" && window.matchMedia("(pointer:
 export function MotionDirector() {
   const pathname = usePathname();
   const s = useSettings();
-  const barRef = useRef<HTMLDivElement>(null);
   const rm = (s as unknown as { reduceMotionMode?: string }).reduceMotionMode;
   setReduceMode(rm); // synchronous so every component's effects see the CMS choice
   const fx = {
@@ -300,17 +299,11 @@ export function MotionDirector() {
     // late-loading images change heights; one refresh once the page has settled
     const t = window.setTimeout(() => ScrollTrigger.refresh(), 900);
 
-    // reading-progress bar
-    const bar = barRef.current;
-    const prog = bar && fx.progress
-      ? ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => gsap.set(bar, { scaleX: self.progress }) })
-      : null;
 
     return () => {
       mo.disconnect();
       window.clearTimeout(timer);
       window.clearTimeout(t);
-      prog?.kill();
       triggers.forEach((tr) => tr.kill());
       cleanups.forEach((f) => f());
       document.querySelectorAll<HTMLElement>("[data-reveal],[data-reveal] [data-stagger],[data-split] [data-w]").forEach((el) => gsap.set(el, { clearProps: "all" }));
@@ -321,7 +314,9 @@ export function MotionDirector() {
 
   return (
     <>
-      <div ref={barRef} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-blueBrand-500 via-sun to-coral" />
+      {/* The fixed top reading-progress bar was removed (18 Dec 2026): iPhone Safari tints the status-bar area from
+          elements fixed to the top edge, and this gradient bar (no solid colour) showed up as a black block behind the
+          header. The Back to top button's ring now shows reading progress. */}
       <Cursor on={level !== "off" && fx.cursor && !pathname.startsWith("/admin")} />
       <PointerFx spotlight={level !== "off" && fx.spotlight} scramble={level === "full" && fx.scramble} />
     </>

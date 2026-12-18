@@ -3,22 +3,23 @@
 import { useSettings } from "@/lib/site";
 import { allowComments, allowReactions } from "@/lib/switches";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Heart, Link2, MapPin, MessageCircle, Pin, Share2, SmilePlus } from "lucide-react";
+import { Bookmark, Heart, Link2, MapPin, MessageCircle, Pin, Plus, Share2, SmilePlus } from "lucide-react";
 import type { EventDoc, PostDoc, TeacherDoc } from "@/lib/cms/types";
 import { Avatar } from "./Teachers";
 import { AddToCalendar } from "./EventCard";
 import { CommentSheet, CommentThread } from "./Comments";
 import { VideoEmbed } from "@/components/ui/VideoEmbed";
 import { AlbumArt } from "@/components/art/Illustrations";
-import { getCommentCounts, getReactionTotals, react as sendReaction, REACTIONS, type Reaction } from "@/lib/cms/client";
+import { firstEmoji, getCommentCounts, getReactionTotals, react as sendReaction, REACTIONS, type Reaction } from "@/lib/cms/client";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { sized } from "@/lib/img";
 import { cn } from "@/lib/cn";
 
 const MINE = "cm-reacts-v2";
-const LABEL: Record<Reaction, string> = { "❤️": "Love", "🙏": "Amen", "🙌": "Praise", "😂": "Haha", "😮": "Wow", "👏": "Clap", "🔥": "Fire", "😊": "Smile" };
+const NAMES: Record<string, string> = { "❤️": "Love", "🙏": "Amen", "🙌": "Praise", "😂": "Haha", "😮": "Wow", "👏": "Clap", "🔥": "Fire", "😊": "Smile", "🥰": "Adore", "🎉": "Celebrate", "✨": "Sparkle", "🌟": "Star", "🌈": "Rainbow", "🕊️": "Peace", "💪": "Strong", "🤗": "Hug" };
+const LABEL = (e: string) => NAMES[e] ?? `${e} reaction`;
 
 function readMine(): Record<string, string[]> {
   try {
@@ -42,12 +43,13 @@ function useReactions(post: PostDoc) {
     };
   }, [post.id]);
   const counts: Record<string, number> = {};
-  REACTIONS.forEach((e) => {
+  // every emoji anyone used on this post (quick picks and their own), not just the quick-pick list
+  new Set([...Object.keys(post.reactions ?? {}), ...Object.keys(server)]).forEach((e) => {
     const n = (post.reactions?.[e] ?? 0) + (server[e] ?? 0);
     if (n > 0) counts[e] = n;
   });
-  const toggle = async (e: Reaction) => {
-    if (pending) return;
+  const toggle = async (e: Reaction): Promise<boolean> => {
+    if (pending) return true;
     const on = mine.includes(e);
     const nextMine = on ? mine.filter((x) => x !== e) : [...mine, e];
     setMine(nextMine);
@@ -61,46 +63,128 @@ function useReactions(post: PostDoc) {
     try {
       const n = await sendReaction(post.id, e, on ? -1 : 1);
       setServer((s) => ({ ...s, [e]: n }));
-    } catch {
-      // keep the optimistic count; it will reconcile on next load
+    } catch (err) {
+      if (/Invalid reaction|lots of different/i.test(String((err as Error)?.message ?? err))) {
+        // the server refused this emoji: undo it here too, so nobody sees a count that isn't saved
+        setMine(mine);
+        setServer((s) => ({ ...s, [e]: Math.max(0, (s[e] ?? 0) + (on ? 1 : -1)) }));
+        try {
+          const all = readMine();
+          all[post.id] = mine;
+          localStorage.setItem(MINE, JSON.stringify(all));
+        } catch {}
+        setPending(null);
+        return false;
+      }
+      // other errors (offline): keep the optimistic count; it reconciles on next load
     } finally {
       setPending(null);
     }
+    return true;
   };
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return { counts, mine, toggle, total };
 }
 
-function ReactionPicker({ mine, onPick, onClose }: { mine: string[]; onPick: (e: Reaction) => void; onClose: () => void }) {
+/** How to open the emoji keyboard on this device (phones and tablets: the keyboard's emoji key). */
+function emojiHint() {
+  if (typeof navigator === "undefined") return "";
+  const ua = navigator.userAgent;
+  const touch = navigator.maxTouchPoints > 1;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch)) return "Tap 😀 or 🌐 on your keyboard to pick an emoji";
+  if (/Android/.test(ua)) return "Tap the 😊 key on your keyboard to pick an emoji";
+  if (/Mac/.test(ua)) return "Press Control + Command + Space for the emoji picker";
+  if (/Windows/.test(ua)) return "Press the Windows key + . (full stop) for the emoji picker";
+  return "Type or paste any emoji";
+}
+
+/**
+ * Reaction picker: 16 quick reactions and a "+" that opens a little emoji field. Focusing the field brings up
+ * the device's own keyboard (phones/tablets: its emoji key; Mac/Windows: the hint shows the system emoji-panel
+ * shortcut). No website can force the emoji layout itself, so the hint says which key to tap. The first emoji is used.
+ */
+function ReactionPicker({ mine, onPick, onClose, startCustom = false }: { mine: string[]; onPick: (e: Reaction) => void; onClose: () => void; startCustom?: boolean }) {
+  const [custom, setCustom] = useState(startCustom);
+  const [val, setVal] = useState("");
+  const [err, setErr] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
+  useEffect(() => {
+    if (!custom) return;
+    const el = input.current;
+    // focusing the field brings up the phone/tablet keyboard; on computers the hint gives the emoji-panel shortcut
+    el?.focus({ preventScroll: true });
+  }, [custom]);
+  const take = (text: string) => {
+    setVal(text);
+    const e = firstEmoji(text);
+    if (e) {
+      onPick(e);
+      setVal("");
+      setErr("");
+    } else if (text.trim()) setErr("That isn't an emoji — pick one from the emoji keyboard.");
+  };
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8, scale: 0.9 }}
+      initial={{ opacity: 0, y: 8, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8 }}
-      className="absolute bottom-full left-0 z-20 mb-2 flex gap-0.5 rounded-full bg-white p-1.5 shadow-card ring-1 ring-ink/10"
+      className="absolute bottom-full left-0 z-20 mb-2 w-[min(19rem,calc(100vw-2.5rem))] rounded-3xl bg-white p-2 shadow-card ring-1 ring-ink/10 sm:w-[26.5rem]"
       role="group"
       aria-label="Choose a reaction"
     >
-      {REACTIONS.map((e, i) => (
-        <motion.button
-          key={e}
+      <div className="grid grid-cols-6 gap-0.5 sm:grid-cols-9">
+        {REACTIONS.map((e, i) => (
+          <motion.button
+            key={e}
+            type="button"
+            initial={{ y: 10, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: i * 0.018 }}
+            aria-label={`${LABEL(e)}${mine.includes(e) ? " (selected)" : ""}`}
+            title={LABEL(e)}
+            aria-pressed={mine.includes(e)}
+            onClick={() => onPick(e)}
+            className={cn("grid h-11 w-11 place-items-center rounded-full text-[1.55rem] transition hover:-translate-y-1 hover:scale-125", mine.includes(e) && "bg-sky-soft")}
+          >
+            {e}
+          </motion.button>
+        ))}
+        <button
           type="button"
-          initial={{ y: 12, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: i * 0.025 }}
-          aria-label={`${LABEL[e]}${mine.includes(e) ? " (selected)" : ""}`}
-          aria-pressed={mine.includes(e)}
-          onClick={() => onPick(e)}
-          className={cn("grid h-10 w-10 place-items-center rounded-full text-[1.6rem] transition hover:-translate-y-1.5 hover:scale-125 sm:h-11 sm:w-11", mine.includes(e) && "bg-sky-soft")}
+          onClick={() => setCustom((c) => !c)}
+          aria-expanded={custom}
+          aria-label="Add your own emoji"
+          title="Add your own emoji"
+          className={cn("grid h-11 w-11 place-items-center rounded-full border-2 border-dashed transition", custom ? "border-blueBrand-600 bg-sky-soft text-blueBrand-700" : "border-ink/25 text-ink/70 hover:border-blueBrand-600 hover:text-blueBrand-700")}
         >
-          {e}
-        </motion.button>
-      ))}
+          <Plus className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
+      {custom ? (
+        <div className="mt-2 border-t border-ink/10 px-1 pt-2">
+          <label htmlFor="emoji-own" className="text-xs font-bold text-ink/60">Your own emoji</label>
+          <input
+            ref={input}
+            id="emoji-own"
+            value={val}
+            onChange={(e) => take(e.target.value)}
+            inputMode="text"
+            enterKeyHint="done"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={16}
+            placeholder="😀"
+            className="mt-1 h-12 w-full rounded-2xl bg-paper px-4 text-2xl outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500"
+          />
+          <p className={cn("mt-1.5 text-xs", err ? "font-bold text-[#C2410C]" : "text-ink/55")} role={err ? "alert" : undefined}>{err || emojiHint()}</p>
+        </div>
+      ) : null}
     </motion.div>
   );
 }
@@ -126,13 +210,19 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
     getCommentCounts().then((c) => setNComments(c[post.id] ?? 0));
   }, [post.id]);
 
+  const [own, setOwn] = useState(false);
   const pick = (e: Reaction) => {
     if (!mine.includes(e)) {
       setBurst(e);
       setTimeout(() => setBurst(null), 700);
     }
-    toggle(e);
+    void toggle(e).then((ok) => {
+      if (ok) return;
+      setNote("Couldn't add that one — try a quick reaction");
+      setTimeout(() => setNote(""), 2600);
+    });
     setPicker(false);
+    setOwn(false);
   };
 
   const share = async () => {
@@ -242,7 +332,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
                 type="button"
                 onClick={() => pick(e as Reaction)}
                 aria-pressed={on}
-                aria-label={`${LABEL[e as Reaction]} — ${n}${on ? ", you reacted" : ""}`}
+                aria-label={`${LABEL(e)} — ${n}${on ? ", you reacted" : ""}`}
                 className={cn("tap relative inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold ring-1 transition", on ? "bg-sky-soft text-blueBrand-700 ring-blueBrand-300" : "bg-paper text-ink/70 ring-transparent hover:ring-ink/15")}
               >
                 <span className="text-base leading-none" aria-hidden>{e}</span>
@@ -257,6 +347,11 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
               </motion.button>
             );
           })}
+        {R ? (
+          <button type="button" onClick={() => { setOwn(true); setPicker(true); }} aria-label="Add a reaction — any emoji" title="Add any emoji" className="tap inline-flex h-8 items-center gap-1 rounded-full border-2 border-dashed border-ink/20 px-2.5 text-sm font-extrabold text-ink/60 transition hover:border-blueBrand-600 hover:text-blueBrand-700">
+            <Plus className="h-4 w-4" aria-hidden /><SmilePlus className="h-4 w-4" aria-hidden />
+          </button>
+        ) : null}
         <span className="ml-auto text-sm text-ink/50">
           {C && nComments ? <button type="button" onClick={openComments} className="tap hover:underline">{nComments} comment{nComments === 1 ? "" : "s"}</button> : null}
           {note ? <span role="status" className="ml-2 font-bold text-blueBrand-700">{note}</span> : null}
@@ -283,7 +378,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
           >
             <Heart className={cn("h-5 w-5 shrink-0", mine.includes("❤️") && "fill-current")} aria-hidden /> <span className="truncate">{mine.includes("❤️") ? "Loved" : "Love"}</span>
           </button>
-          <AnimatePresence>{picker ? <ReactionPicker mine={mine} onPick={pick} onClose={() => setPicker(false)} /> : null}</AnimatePresence>
+          <AnimatePresence>{picker ? <ReactionPicker mine={mine} onPick={pick} startCustom={own} onClose={() => { setPicker(false); setOwn(false); }} /> : null}</AnimatePresence>
         </div>
         <button type="button" onClick={() => setPicker((p) => !p)} aria-expanded={picker} className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
           <SmilePlus className="h-5 w-5 shrink-0" aria-hidden /> <span className="truncate">React</span>

@@ -75,7 +75,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "fxMagnetic", label: "Magnetic buttons", type: "select", options: ["yes", "no"] },
     { key: "fxTilt", label: "3D tilt on stat cards", type: "select", options: ["yes", "no"] },
     { key: "fx3d", label: "Floating 3D shapes behind page headers (Three.js)", type: "select", options: ["yes", "no"], help: "Soft stars and bubbles that drift behind the hero sections. Switched off automatically for visitors who prefer less motion." },
-    { key: "fxProgress", label: "Reading-progress bar at the top", type: "select", options: ["yes", "no"] },
+    { key: "fxProgress", label: "Reading-progress bar at the top (retired)", type: "select", options: ["yes", "no"], help: "Removed 18 Dec 2026: on iPhones it showed as a black block behind the header. The Back to top button's ring shows reading progress instead." },
     { key: "fxPageFade", label: "Page transitions (colour curtain + fade)", type: "select", options: ["yes", "no"] },
     { key: "galleryStripSeconds", label: "Gallery strips — seconds per full loop (lower = faster)", type: "number" },
     { key: "galleryRotateSeconds", label: "Gallery collages — seconds per photo change", type: "number" },

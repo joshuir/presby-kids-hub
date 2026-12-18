@@ -40,7 +40,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
 
-export const viewport: Viewport = { themeColor: "#2563EB" };
+// cream, the page colour: the browser bar / iPhone status-bar area blends into the site (never a dark band)
+export const viewport: Viewport = { themeColor: "#FBFAF7" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

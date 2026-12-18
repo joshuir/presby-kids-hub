@@ -1,13 +1,12 @@
 "use client";
 
-import { scrollToTop } from "@/components/site/BackToTop";
 import { pageOn } from "@/lib/switches";
 import "@fontsource/poppins/800.css";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUp, ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "./Container";
 import { Logo } from "./Logo";
 import { SocialBadge } from "./Social";
@@ -98,6 +97,16 @@ function Wordmark({ text, palette, effect, font, color }: { text: string; palett
   );
 }
 
+/** Column heading in the footer: small caps with a short accent bar. */
+function FooterHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] opacity-90">
+      <span aria-hidden className="h-[3px] w-4 rounded-full" style={{ background: "var(--ft-accent)" }} />
+      <span className="opacity-70">{children}</span>
+    </h2>
+  );
+}
+
 /** Footer: visit banner, logo + socials, link columns, contact, legal line and a playful wordmark. Everything is editable in the CMS. */
 export function SiteFooter() {
   const s = useSettings();
@@ -136,7 +145,7 @@ export function SiteFooter() {
                   {times.map(([a, b]) => (
                     <li key={a} className="inline-flex items-center gap-2 text-sm sm:text-base">
                       <Clock className="h-4 w-4 opacity-70" aria-hidden />
-                      <span className="font-bold">{a}</span> <span className="text-white/70">{b}</span>
+                      <span className="font-bold">{a}</span> <span className="whitespace-nowrap text-white/70">{b}</span>
                     </li>
                   ))}
                 </ul>
@@ -153,15 +162,21 @@ export function SiteFooter() {
           </div>
         ) : null}
 
-        <div className={cn("grid gap-8 border-b pb-10 lg:grid-cols-[1.2fr_2fr] lg:items-start", showVisit ? "mt-12" : "mt-0")} style={{ borderColor: "color-mix(in srgb, var(--ft-fg) 12%, transparent)" }}>
-          <div>
+        {/* brand · explore · help & policies · contact — one clear grid, one heading style, 44px targets */}
+        <div className={cn("grid grid-cols-2 gap-x-6 gap-y-10 border-b pb-10 sm:gap-x-8 lg:grid-cols-12", showVisit ? "mt-14" : "mt-0")} style={{ borderColor: "color-mix(in srgb, var(--ft-fg) 12%, transparent)" }}>
+          <div className="col-span-2 lg:col-span-4">
             <Logo light />
-            <p className="mt-4 max-w-xs text-sm leading-6 opacity-65">{s.footerTagline || s.footerBlurb}</p>
+            <p className="mt-4 max-w-sm text-[15px] leading-7 opacity-70">{s.footerTagline || s.footerBlurb}</p>
+            {times[0] ? (
+              <p className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl px-3.5 py-2 text-sm font-bold" style={{ background: "color-mix(in srgb, var(--ft-fg) 8%, transparent)" }}>
+                <Clock className="h-4 w-4" style={{ color: "var(--ft-accent)" }} aria-hidden /> {times[0][0]} <span className="whitespace-nowrap font-semibold opacity-70">{times[0][1]}</span>
+              </p>
+            ) : null}
             {socials.length ? (
-              <ul className="mt-5 flex flex-wrap gap-2" aria-label="Social media">
+              <ul className="mt-6 flex flex-wrap gap-2.5" aria-label="Social media">
                 {socials.map(({ network, key, handle, url, external }, i) => (
                   <li key={key + i}>
-                    <a href={url} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} title={network} data-social={key} aria-label={`${network}${handle ? ` — ${handle}` : ""}`} className="cm-ft-social block rounded-full ring-2 ring-white/15">
+                    <a href={url} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} title={`${network}${handle ? ` · ${handle}` : ""}`} data-social={key} aria-label={`${network}${handle ? ` — ${handle}` : ""}`} className="cm-ft-social block rounded-full ring-2 ring-white/15 transition hover:-translate-y-0.5">
                       <SocialBadge network={key} size={44} />
                     </a>
                   </li>
@@ -169,51 +184,50 @@ export function SiteFooter() {
               </ul>
             ) : null}
           </div>
-          <div className="grid gap-8 sm:grid-cols-2">
-            <nav aria-label="Footer">
-              <h2 className="text-xs font-extrabold uppercase tracking-[0.18em] opacity-45">{t("footer.col.explore")}</h2>
-              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[15px] font-bold">
-                {links.map(([label, href]) => (
-                  <li key={label + href}>
-                    <Link className="cm-ft-link group inline-flex items-center gap-1" href={href || "/"}>
-                      <span className="cm-ft-label">{label}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div>
-              <h2 className="text-xs font-extrabold uppercase tracking-[0.18em] opacity-45">{t("footer.col.contact")}</h2>
-              <ul className="mt-4 grid gap-1 text-[15px]">
-                {s.phone ? (
-                  <li><a className="cm-ft-row inline-flex items-center gap-2.5 rounded-xl py-1.5" href={telLink(s.phone)}><span className="cm-ft-ico grid h-8 w-8 place-items-center rounded-lg"><Phone className="h-4 w-4" aria-hidden /></span><span className="cm-ft-label">{s.phone}</span></a></li>
-                ) : null}
-                {s.email ? (
-                  <li><a className="cm-ft-row inline-flex items-center gap-2.5 break-all rounded-xl py-1.5" href={`mailto:${s.email}`}><span className="cm-ft-ico grid h-8 w-8 shrink-0 place-items-center rounded-lg"><Mail className="h-4 w-4" aria-hidden /></span><span className="cm-ft-label">{s.email}</span></a></li>
-                ) : null}
-                {s.address ? (
-                  <li><a className="cm-ft-row inline-flex items-start gap-2.5 rounded-xl py-1.5 text-sm leading-6" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.mapQuery || s.address)}`} target="_blank" rel="noopener noreferrer"><span className="cm-ft-ico grid h-8 w-8 shrink-0 place-items-center rounded-lg"><MapPin className="h-4 w-4" aria-hidden /></span><span className="cm-ft-label opacity-80">{s.address}</span></a></li>
-                ) : null}
-              </ul>
-            </div>
+
+          <nav aria-label="Footer" className="lg:col-span-2 lg:col-start-6">
+            <FooterHeading>{t("footer.col.explore")}</FooterHeading>
+            <ul className="mt-4 grid gap-0.5 text-[15px] font-bold">
+              {links.map(([label, href]) => (
+                <li key={label + href}>
+                  <Link className="cm-ft-link group inline-flex min-h-11 items-center gap-1" href={href || "/"}>
+                    <span className="cm-ft-label">{label}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Help and policies" className="lg:col-span-2">
+            <FooterHeading>Help &amp; policies</FooterHeading>
+            <ul className="mt-4 grid gap-0.5 text-[15px] font-bold">
+              {legal.map(([label, href]) => (
+                <li key={label}><Link className="cm-ft-link inline-flex min-h-11 items-center" href={href || "/"}><span className="cm-ft-label">{label}</span></Link></li>
+              ))}
+              <li><button type="button" onClick={openCookieSettings} className="cm-ft-link inline-flex min-h-11 items-center" data-testid="cookie-settings-link"><span className="cm-ft-label">Cookie settings</span></button></li>
+            </ul>
+          </nav>
+
+          <div className="col-span-2 lg:col-span-3">
+            <FooterHeading>{t("footer.col.contact")}</FooterHeading>
+            <ul className="mt-4 grid gap-1.5 text-[15px]">
+              {s.phone ? (
+                <li><a className="cm-ft-row flex min-h-11 items-center gap-3 rounded-xl" href={telLink(s.phone)}><span className="cm-ft-ico grid h-9 w-9 shrink-0 place-items-center rounded-xl"><Phone className="h-4 w-4" aria-hidden /></span><span className="cm-ft-label font-semibold">{s.phone}</span></a></li>
+              ) : null}
+              {s.email ? (
+                <li><a className="cm-ft-row flex min-h-11 items-center gap-3 rounded-xl" href={`mailto:${s.email}`}><span className="cm-ft-ico grid h-9 w-9 shrink-0 place-items-center rounded-xl"><Mail className="h-4 w-4" aria-hidden /></span><span className="cm-ft-label min-w-0 font-semibold [overflow-wrap:anywhere]">{s.email}</span></a></li>
+              ) : null}
+              {s.address ? (
+                <li><a className="cm-ft-row flex min-h-11 items-start gap-3 rounded-xl py-1 text-sm leading-6" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.mapQuery || s.address)}`} target="_blank" rel="noopener noreferrer"><span className="cm-ft-ico grid h-9 w-9 shrink-0 place-items-center rounded-xl"><MapPin className="h-4 w-4" aria-hidden /></span><span className="cm-ft-label pt-1.5 opacity-80">{s.address}</span></a></li>
+              ) : null}
+            </ul>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <span className="opacity-55">© {new Date().getFullYear()} {s.siteName} · {s.churchName}</span>
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {legal.map(([label, href]) => (
-              <li key={label}><Link className="cm-ft-link cm-ft-small" href={href || "/"}><span className="cm-ft-label">{label}</span></Link></li>
-            ))}
-            <li><button type="button" onClick={openCookieSettings} className="cm-ft-link cm-ft-small" data-testid="cookie-settings-link"><span className="cm-ft-label">Cookie settings</span></button></li>
-            <li><Link className="cm-ft-link cm-ft-small" href="/admin/"><span className="cm-ft-label">{t("footer.staffLogin")}</span></Link></li>
-            <li>
-              <button type="button" onClick={scrollToTop} className="cm-ft-top grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-soft ring-1 ring-ink/10" aria-label="Back to top">
-                <ArrowUp className="h-4 w-4" aria-hidden />
-              </button>
-            </li>
-          </ul>
+        <div className="flex flex-col gap-2 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <span className="opacity-60">© {new Date().getFullYear()} {s.siteName} · {s.churchName}</span>
+          <Link className="cm-ft-link cm-ft-small inline-flex min-h-11 items-center self-start sm:self-auto" href="/admin/"><span className="cm-ft-label">{t("footer.staffLogin")}</span></Link>
         </div>
 
         {showWord ? (

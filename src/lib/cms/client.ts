@@ -292,8 +292,15 @@ export async function deleteMedia(key: string) {
 
 // ---------------- reactions & comments ----------------
 
-export const REACTIONS = ["❤️", "🙏", "🙌", "😂", "😮", "👏", "🔥", "😊"] as const;
-export type Reaction = (typeof REACTIONS)[number];
+/** The quick-pick reactions; visitors can also add any emoji of their own with "+". */
+export const REACTIONS = ["❤️", "🙏", "🙌", "👏", "😊", "🥰", "😂", "😮", "🔥", "🎉", "✨", "🌟", "🌈", "🕊️", "💪", "🤗"] as const;
+export type Reaction = string;
+/** The first emoji in a piece of text (one grapheme: skin tones, flags and family emoji stay whole), or "" if there is none. */
+export function firstEmoji(text: string): string {
+  const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((x) => x.segment) : Array.from(text);
+  for (const g of seg) if (/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g) && !/[A-Za-z0-9<>]/.test(g)) return g;
+  return "";
+}
 export type CommentItem = { id: number; name: string; body: string; reply?: string | null; replyBy?: string | null; createdAt: string };
 
 let reactionsP: Promise<Record<string, Record<string, number>>> | null = null;

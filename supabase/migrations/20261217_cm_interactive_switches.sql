@@ -58,7 +58,7 @@ declare n integer; e text := emoji;
 begin
   if not kh_private.cm_switch('allowReactions') then raise exception 'Reactions are switched off for now.'; end if;
   if not kh_private.cm_valid_post(pid) then raise exception 'Invalid post'; end if;
-  if e not in ('❤️','🙏','🙌','😂','😮','👏','🔥','😊') then raise exception 'Invalid reaction'; end if;
+  if not kh_private.cm_valid_emoji(e) then raise exception 'Invalid reaction'; end if; -- defined in 20261218_cm_react_any_emoji.sql
   if delta not in (-1, 1) then raise exception 'Invalid change'; end if;
   if (select count(*) from kh_private.cm_reaction_log where created_at > now() - interval '1 minute') > 300 then
     raise exception 'Lots of love right now — please try again in a moment.';
