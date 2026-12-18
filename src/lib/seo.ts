@@ -1,5 +1,5 @@
 /** The public address of the site (set NEXT_PUBLIC_SITE_URL when a custom domain is added). */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://presbykids.vercel.app").replace(/\/+$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://presby-redesign.vercel.app").replace(/\/+$/, "");
 export const SITE_NAME = "Presbyterian Children's Ministry";
 export const abs = (p: string) => (/^https?:/.test(p) ? p : SITE_URL + (p.startsWith("/") ? p : `/${p}`));
 
