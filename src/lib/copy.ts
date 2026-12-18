@@ -30,7 +30,7 @@ export const COPY = {
   "home.sunday.buttonUrl": e("Home", "Sunday — button link", "/about/", "link"),
   "home.classes.eyebrow": e("Home", "Classes — small label", "Classes"),
   "home.classes.title": e("Home", "Classes — heading", "A class for every age"),
-  "home.classes.intro": e("Home", "Classes — intro", "Four groups. Nine classes. One Bible story each week."),
+  "home.classes.intro": e("Home", "Classes — intro", "Age-based classes. One Bible story each week."),
   "home.events.eyebrow": e("Home", "Events — small label", "Coming up"),
   "home.events.title": e("Home", "Events — heading", "Upcoming activities"),
   "home.events.intro": e("Home", "Events — intro", "Tap a date to see what's on."),
@@ -72,7 +72,7 @@ export const COPY = {
   "newsletter.note": e("Shared sections", "Newsletter — small print", "Monthly family updates only. We never share your details."),
 
   /* ---------- inner pages ---------- */
-  "about.chips": e("About", "Hero chips (separate with |)", "Love|Faith|Joy|Since 2006"),
+  "about.chips": e("About", "Hero chips (separate with |)", "Love|Faith|Joy"),
   "events.upcoming.title": e("Events", "Coming up heading (*word* = highlight)", "Coming *up*"),
   "events.upcoming.empty": e("Events", "No upcoming events text", "No upcoming events yet — check back soon."),
   "events.past.title": e("Events", "Past events heading", "Past events"),

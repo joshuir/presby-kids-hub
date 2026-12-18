@@ -335,6 +335,8 @@ html.lenis, html.lenis body { height: auto; }
 @media print { [data-hero-disc], [data-hero-3d], [data-hero] > svg { display: none !important; } }
 
 /* Invisible 44px tap area around a control that is visually smaller (swatches, compact toggles). */
+/* the shop's hover "Quick add" panel: mouse/trackpad only, so an invisible size button never catches a tap */
+@media (hover: none) { .quick-add { display: none !important; } }
 .tap { position: relative; }
 .tap::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 

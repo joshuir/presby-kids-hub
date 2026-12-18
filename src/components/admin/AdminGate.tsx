@@ -99,7 +99,7 @@ export function AdminGate({ children }: { children: React.ReactNode; requiredRol
           check();
         }}
       >
-        <div className="font-display text-2xl">Choose a new password</div>
+        <h1 className="font-display text-2xl">Choose a new password</h1>
         <input className={input} type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password (8+ characters)" autoComplete="new-password" />
         {msg ? <Msg {...msg} /> : null}
         <Button type="submit" disabled={busy}>Save password</Button>
@@ -110,9 +110,9 @@ export function AdminGate({ children }: { children: React.ReactNode; requiredRol
   if (state === "out") {
     return shell(
       <>
-        <div className="font-display text-2xl">
+        <h1 className="font-display text-2xl">
           {mode === "signin" ? "Staff sign in" : mode === "signup" ? "Set up the main admin account" : "Reset your password"}
-        </div>
+        </h1>
         <p className="mt-2 text-sm text-black/70">
           {mode === "signup"
             ? "Only for the very first setup of the website. Sub-admins don’t need this — the main admin creates your username and password."
@@ -239,7 +239,7 @@ export function AdminGate({ children }: { children: React.ReactNode; requiredRol
           check();
         }}
       >
-        <div className="font-display text-2xl">Choose your own password</div>
+        <h1 className="font-display text-2xl">Choose your own password</h1>
         <p className="text-sm text-black/70">
           You signed in as <b>{loginLabel(who.email ?? "")}</b> with a temporary password. Pick a new one (10+ characters) to continue.
         </p>
@@ -271,7 +271,7 @@ export function AdminGate({ children }: { children: React.ReactNode; requiredRol
             }
           }}
         >
-          <div className="font-display text-2xl">Set up the main admin</div>
+          <h1 className="font-display text-2xl">Set up the main admin</h1>
           <p className="text-sm text-black/70">
             You’re signed in as <b>{who.email}</b>. Enter the one-time setup code to make this the main admin account.
           </p>
@@ -285,7 +285,7 @@ export function AdminGate({ children }: { children: React.ReactNode; requiredRol
     }
     return shell(
       <>
-        <div className="font-display text-2xl">No admin access yet</div>
+        <h1 className="font-display text-2xl">No admin access yet</h1>
         <p className="mt-2 text-sm text-black/70">
           You’re signed in as <b>{loginLabel(who.email ?? "")}</b>, but this account doesn’t have access (or it was switched off).
           Ask the main admin to check your account in <b>CMS → Sub-admins</b>, then reload this page.
@@ -311,7 +311,7 @@ function Msg({ text, tone }: { text: string; tone: "ok" | "err" }) {
 
 function Link({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="font-semibold text-blueBrand-700 underline-offset-2 hover:underline">
+    <button type="button" onClick={onClick} className="inline-flex min-h-11 items-center font-semibold text-blueBrand-700 underline-offset-2 hover:underline">
       {children}
     </button>
   );

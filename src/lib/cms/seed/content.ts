@@ -22,7 +22,7 @@ export const seedSettings: SiteSettingsDoc[] = [
     siteName: "Children's Ministry",
     churchName: "Presbyterian Church",
     footerBlurb:
-      "The children's ministry of Presbyterian Church, Accra — Bible-centred Sunday classes for ages 3 to 13, led by trained, safeguarding-checked teachers.",
+      "The children's ministry of Presbyterian Church, Accra — Bible-centred Sunday classes, led by trained, safeguarding-checked teachers.",
     ctaLabel: "", // "Join Our Service" removed site-wide (Jacq, 17 Dec 2026)
     footerTagline: "Helping children know, love and live God's Word.",
     footerLinks: ["Classes|/classes/", "Events|/events/", "Gallery|/gallery/", "Bible Games|/games/", "Clothing|/collection/", "Contact|/contact/"],
@@ -93,7 +93,7 @@ export const seedSettings: SiteSettingsDoc[] = [
     ],
     featuredLessonId: "primary-2-the-good-samaritan",
     aboutTitle: "Small hands, big faith.",
-    aboutSubtitle: "Helping children in Accra discover the Bible since 2006.",
+    aboutSubtitle: "Helping children in Accra discover the Bible.",
     vision: "A generation of children who know God, love His Word and shine His light in their homes, schools and communities.",
     missionIntro: "We pursue that vision through four everyday commitments:",
     missionItems: [
@@ -473,8 +473,8 @@ const H = (id: string, page: string, eyebrow: string, title: string, intro: stri
 
 /** One hero per page — edit the words, photos and buttons in the CMS under Website → Page heroes. */
 export const seedHeroes: HeroDoc[] = [
-  H("about", "About us", "About us", "Small hands, *big faith*.", "Helping children in Accra discover the Bible since 2006 — with trained teachers, joyful worship and a classroom for every age.", ["groupClose", "girlSmile", "boyGrin"], null, null),
-  H("classes", "Classes", "Classes", "A classroom for *every age*.", "Nine classes from age 3 to 13 — each with its own room, teachers and weekly Bible lesson.", ["classroom", "toddler", "boysGreen"], null),
+  H("about", "About us", "About us", "Small hands, *big faith*.", "Helping children in Accra discover the Bible — with trained teachers, joyful worship and a classroom for every age.", ["groupClose", "girlSmile", "boyGrin"], null, null),
+  H("classes", "Classes", "Classes", "A classroom for *every age*.", "Age-based classes, each with its own room, teachers and weekly Bible lesson.", ["classroom", "toddler", "boysGreen"], null),
   H("events", "Events", "Events", "What's on this *season*.", "Harvests, camps, nativity and family nights. Tap any event to add it to your calendar — or subscribe once and stay in sync.", ["boysExcited", "girlLaugh", "boysOutdoor"], ["See what's coming up", "#calendar"]),
   H("blog", "Blog", "From our classrooms", "Stories, verses & *news*.", "Weekly verses, photos from class and news for families — straight from our teachers.", ["kidsSmiling", "girlYellow", "boySmile"], ["Latest posts", "#feed"]),
   H("gallery", "Gallery", "Gallery", "Moments of *joy*.", "Harvests, camps, graduations and everyday Sundays — captured with every parent's consent.", ["boyCrowd", "twins", "girlSmile"], ["Search the gallery", "#albums"]),

@@ -404,7 +404,7 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
         </div>
         {/* quick add: pick a size straight from the card (mouse & keyboard) */}
         {stock > 0 ? (
-          <div className="absolute inset-x-2.5 bottom-2.5 hidden translate-y-3 rounded-2xl bg-white/95 p-2 opacity-0 shadow-lg backdrop-blur transition group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 sm:block">
+          <div className="quick-add pointer-events-none absolute inset-x-2.5 bottom-2.5 hidden translate-y-3 rounded-2xl bg-white/95 p-2 opacity-0 shadow-lg backdrop-blur transition group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 sm:block">
             <div className="mb-1.5 text-center text-[10px] font-extrabold uppercase tracking-widest text-ink/55">{justAdded ? `Added ${sizeName(justAdded)} ✓` : "Quick add"}</div>
             <div className="flex flex-wrap justify-center gap-1">
               {p.sizes.map((z) => (

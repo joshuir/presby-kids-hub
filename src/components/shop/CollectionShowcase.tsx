@@ -89,12 +89,12 @@ export function CollectionShowcase({
       if (hangerRef.current && !photoMode) {
         gsap.to(hangerRef.current, { rotation: 1.6, duration: 2.6, yoyo: true, repeat: -1, ease: "sine.inOut", transformOrigin: "50% 0%" });
       }
-      if (tickerRef.current) {
+      if (tickerRef.current && motionLevel(s.animationLevel) === "full") {
         gsap.to(tickerRef.current, { xPercent: -50, duration: 22, ease: "none", repeat: -1 });
       }
     });
     return () => ctx.revert();
-  }, [photoMode]);
+  }, [photoMode, s.animationLevel]);
 
   // Tags swing in when product changes
   useEffect(() => {
@@ -349,8 +349,8 @@ export function CollectionShowcase({
       </div>
 
       {/* ticker */}
-      <div className="absolute inset-x-0 bottom-0 overflow-hidden bg-[#86EF55] py-2" aria-hidden>
-        <div ref={tickerRef} className="flex w-max whitespace-nowrap text-xs font-black uppercase tracking-[0.25em] text-black">
+      <div className="absolute inset-x-0 bottom-0 overflow-hidden bg-blueBrand-600 py-2" aria-hidden>
+        <div ref={tickerRef} className="flex w-max whitespace-nowrap text-xs font-black uppercase tracking-[0.25em] text-white">
           {[0, 1].map((k) => (
             <span key={k} className="pr-6">
               {Array.from({ length: 6 }, () => ticker).join(" • ")} •{" "}

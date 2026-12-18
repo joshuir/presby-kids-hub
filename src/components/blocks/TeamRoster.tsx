@@ -14,7 +14,9 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import { cn } from "@/lib/cn";
 
 const TEAMS = ["All", "Leadership", "Beginners", "Primary", "Juniors", "Seniors"];
-const TEAM_HINT: Record<string, string> = { Beginners: "Ages 3–5", Primary: "Ages 6–8", Juniors: "Ages 9–10", Seniors: "Ages 11–13", Leadership: "Ministry leaders" };
+/** "Ages 0–6" etc. come from the CMS class groups (Settings → groups), so they always match the classes. */
+const teamHint = (groups: string[] | undefined, team: string) =>
+  team === "Leadership" ? "Ministry leaders" : (groups ?? []).map((g) => g.split("|")).find((g) => g[0] === team.toLowerCase())?.[2] || undefined;
 
 function Portrait({ t, className }: { t: TeacherDoc; className?: string }) {
   return t.photo ? (
@@ -97,7 +99,7 @@ export function TeamRoster({ heading = true, limit, filter = true }: { heading?:
             value: x,
             label: x === "All" ? "Whole team" : x,
             group: x === "All" ? undefined : x === "Leadership" ? "Ministry" : "Classes",
-            hint: TEAM_HINT[x],
+            hint: teamHint(s.groups, x),
             count: (all ?? []).filter((t) => x === "All" || t.team === x.toLowerCase()).length,
           }))}
         />
@@ -116,7 +118,7 @@ export function TeamRoster({ heading = true, limit, filter = true }: { heading?:
                   onFocus={() => setSel(t.id)}
                   onClick={() => setSel(t.id)}
                   aria-pressed={on}
-                  className="group grid w-full grid-cols-[minmax(110px,180px)_1fr] items-baseline gap-4 text-left lg:grid-cols-[minmax(160px,240px)_1fr]"
+                  className="group grid min-h-11 w-full grid-cols-[minmax(110px,180px)_1fr] items-baseline gap-4 py-1 text-left lg:grid-cols-[minmax(160px,240px)_1fr]"
                 >
                   <span className={cn("text-right text-sm transition-colors", on ? "text-ink" : "text-ink/40")}>{t.role}</span>
                   <span
@@ -152,7 +154,7 @@ export function TeamRoster({ heading = true, limit, filter = true }: { heading?:
                       <Quote className="h-4 w-4 shrink-0 text-sun" aria-hidden /> {current.quote}
                     </blockquote>
                   ) : null}
-                  <Link href={`/contact/?subject=${encodeURIComponent("Message for a teacher")}&message=${encodeURIComponent(`Hello ${current.name.split(" ")[0]}, `)}#form-title`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-blueBrand-700">
+                  <Link href={`/contact/?subject=${encodeURIComponent("Message for a teacher")}&message=${encodeURIComponent(`Hello ${current.name.split(" ")[0]}, `)}#form-title`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-blueBrand-700">
                     Send {current.name.split(" ")[0]} a message <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </div>

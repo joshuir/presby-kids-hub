@@ -65,7 +65,7 @@ const nickname = (n: string) => (n || "Player").trim().split(/\s+/)[0].slice(0, 
 function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; initial: Player; onDone: (p: Player) => void; onCancel?: () => void }) {
   const [name, setName] = useState(initial.name);
   const [m, setM] = useState(mascots.find((x) => x.id === initial.mascotId) ?? mascots[0]);
-  const [color, setColor] = useState(initial.mascotColor);
+  const [color, setColor] = useState(initial.mascotColor || m?.color || "#F59E0B");
   const [acc, setAcc] = useState(initial.accessory);
   const [age, setAge] = useState<AgeGroup | undefined>(initial.ageGroup);
   const free = mascots.filter((x) => x.unlockXp <= initial.xp);
@@ -77,7 +77,7 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
         <div className="mt-6 flex justify-center">{m ? <Mascot emoji={m.emoji} color={color} accessory={acc} mood="wave" size={120} say={name ? `Hi ${name}! I'm ${m.name.split(" ")[0]}.` : `Hi there! I'm ${m.name.split(" ")[0]}.`} /> : null}</div>
         <label className="mt-6 grid gap-1.5 text-sm font-bold">
           Your name
-          <input aria-label="Your name" value={name} maxLength={20} onChange={(e) => setName(e.target.value.replace(/[<>]/g, ""))} placeholder="e.g. Kofi (or leave blank)" className="h-12 rounded-2xl bg-paper px-4 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+          <input aria-label="Your name" value={name} maxLength={20} onChange={(e) => setName(e.target.value.replace(/[<>]/g, ""))} placeholder="e.g. Kofi (or leave blank)" className="h-12 w-full min-w-0 rounded-2xl bg-paper px-4 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
         </label>
         <div className="mt-5"><AgePicker value={age} onChange={setAge} /></div>
         <div className="mt-5 text-sm font-bold">Mascot</div>
@@ -501,6 +501,10 @@ export function BibleQuest() {
   const [questions, setQuestions] = useState<GameQuestion[] | null>(null);
   const [units, setUnits] = useState<UnitDoc[]>([]);
   const [mascots, setMascots] = useState<GameMascot[]>([]);
+  const mascotsRef = useRef<GameMascot[]>([]);
+  useEffect(() => {
+    mascotsRef.current = mascots;
+  }, [mascots]);
   const [leaders, setLeaders] = useState<LeaderRow[]>([]);
   const [player, setPlayer] = useState<Player | null>(null);
   const [ready, setReady] = useState(false);
@@ -543,7 +547,8 @@ export function BibleQuest() {
         playerId: p.id,
         name: p.name,
         mascot: p.mascotEmoji,
-        mascotColor: p.mascotColor,
+        // no colour picked yet → send the mascot's own colour (the server needs a #rrggbb value)
+        mascotColor: p.mascotColor || mascotsRef.current.find((m) => m.id === p.mascotId)?.color || "#F59E0B",
         xp: p.xp,
         bestRound: p.bestRound,
         streak: p.streak,
@@ -763,7 +768,7 @@ export function BibleQuest() {
               {leaders.slice(0, 30).map((l, i) => (
                 <li key={l.id} className={cn("flex items-center gap-3 rounded-2xl p-2.5", l.id === player.id ? "bg-sky-soft ring-2 ring-blueBrand-400" : "bg-paper")}>
                   <span className={cn("w-7 text-center font-display text-lg font-extrabold", i < 3 ? "text-[#E5A300]" : "text-ink/45")}>{i + 1}</span>
-                  <span className="grid h-10 w-10 place-items-center rounded-full text-xl" style={{ background: l.mascotColor }}>{l.mascot}</span>
+                  <span className="grid h-10 w-10 place-items-center rounded-full text-xl" style={{ background: l.mascotColor || "#FFE7A8" }}>{l.mascot}</span>
                   <span className="min-w-0 flex-1 truncate font-bold">{nickname(l.name)}{l.id === player.id ? " (you)" : ""}</span>
                   <span className="text-sm font-extrabold text-ink/60">{l.xp} XP</span>
                 </li>

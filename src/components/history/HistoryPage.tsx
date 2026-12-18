@@ -36,7 +36,7 @@ export function HistoryDownload({ className }: { className?: string }) {
       </span>
       <span className="min-w-0 flex-1 text-left">
         <span className="block font-display text-lg font-extrabold sm:text-xl">Download our full history</span>
-        <span className="block text-sm text-white/65">{file ? `${ext} · the story since 2006` : "Printable PDF · the story since 2006"}</span>
+        <span className="block text-sm text-white/65">{file ? `${ext} · our story so far` : "Printable PDF · our story so far"}</span>
       </span>
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-ink transition group-hover:scale-110">
         {file ? <Download className="h-5 w-5" aria-hidden /> : <Printer className="h-5 w-5" aria-hidden />}
@@ -173,9 +173,9 @@ export function HistorySection({ part }: { part: "history" | "achievements" }) {
     <section id="history" className="print-history scroll-mt-28 overflow-x-clip">
       <Container className="mt-28">
         <div className="flex flex-col items-center text-center">
-          <p className="eyebrow bg-sun-soft text-[#9A6400]">Since 2006</p>
+          <p className="eyebrow bg-sun-soft text-[#9A6400]">Our story</p>
           <h2 className="mt-3 font-display text-4xl font-extrabold leading-[1.02] sm:text-6xl">
-            <SplitWords text={s.historyTitle || "Twenty years of growing faith"} mark="none" />
+            <SplitWords text={s.historyTitle || "Our story of growing faith"} mark="none" />
           </h2>
           {s.historyIntro ? <p data-reveal className="mt-4 max-w-2xl text-lg leading-8 text-ink/65">{s.historyIntro}</p> : null}
           <HistoryDownload className="mt-8" />

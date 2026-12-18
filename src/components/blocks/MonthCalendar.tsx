@@ -44,8 +44,8 @@ export function MonthCalendar({
   const label = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
   return (
     <div className="card p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-2xl font-extrabold sm:text-3xl" aria-live="polite">{label}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="min-w-0 font-display text-xl font-extrabold min-[360px]:text-2xl sm:text-3xl" aria-live="polite">{label}</h2>
         <div className="flex items-center gap-1">
           <button type="button" className="min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-ink/10 hover:bg-paper" onClick={() => { onMonth(new Date()); onSelect(null); }}>
             Today

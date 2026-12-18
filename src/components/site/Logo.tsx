@@ -11,7 +11,7 @@ export function Logo({ name, sub, light = false, size = 44, className }: { name?
   name = name || s.siteName || "Children's Ministry";
   sub = sub || s.churchName || "Presbyterian Church";
   return (
-    <Link href="/" aria-label={`${name} — home`} className={cn("flex min-w-0 shrink-0 items-center gap-2.5 rounded-2xl", className)}>
+    <Link href="/" aria-label={`${name} — home`} className={cn("flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-2xl", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={logo || "/brand/logo.png"} alt="" width={size} height={Math.round(size * 1.125)} className="shrink-0 drop-shadow-sm" style={{ width: size, height: "auto" }} />
       <span className="min-w-0 leading-none">

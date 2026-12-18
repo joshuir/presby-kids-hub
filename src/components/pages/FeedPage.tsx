@@ -91,7 +91,7 @@ export function FeedPage() {
             </div>
           </div>
           {!posts ? <Loading label="Loading the feed…" /> : null}
-          <div className="-mx-4 mt-3 grid gap-3 sm:mx-0 sm:gap-4">
+          <div className="-mx-4 mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:mx-0 sm:gap-4">
             {list.map((p, i) => (
               <div key={p.id} data-reveal className="[&_.card]:rounded-none sm:[&_.card]:rounded-[1.75rem]">
                 <PostCard post={p} author={teachers.find((t) => t.id === p.authorId)} event={events.find((e) => e.id === p.eventId)} index={i} />

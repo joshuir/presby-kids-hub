@@ -300,7 +300,8 @@ let reactionsP: Promise<Record<string, Record<string, number>>> | null = null;
 /** Live reaction totals for every post (one request, shared). */
 export function getReactionTotals(fresh = false) {
   if (!reactionsP || fresh) {
-    reactionsP = rpc<Record<string, Record<string, number>>>("cm_reactions").catch(() => {
+    // an empty answer (null) counts as "no reactions yet", never a crash
+    reactionsP = rpc<Record<string, Record<string, number>> | null>("cm_reactions").then((x) => x ?? {}).catch(() => {
       reactionsP = null;
       return {};
     });
@@ -315,7 +316,7 @@ export async function react(postId: string, emoji: Reaction, delta: 1 | -1) {
 let countsP: Promise<Record<string, number>> | null = null;
 export function getCommentCounts(fresh = false) {
   if (!countsP || fresh) {
-    countsP = rpc<Record<string, number>>("cm_comment_counts").catch(() => {
+    countsP = rpc<Record<string, number> | null>("cm_comment_counts").then((x) => x ?? {}).catch(() => {
       countsP = null;
       return {};
     });

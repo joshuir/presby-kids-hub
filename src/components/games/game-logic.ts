@@ -242,7 +242,8 @@ export function newPlayer(): Player {
     name: "",
     mascotId: "lamb",
     mascotEmoji: "🐑",
-    mascotColor: "#86EF99",
+    // empty = the mascot's own colour from the CMS (Lumi stays a white lamb until the child picks a colour)
+    mascotColor: "",
     accessory: "none",
     xp: 0,
     streak: 0,

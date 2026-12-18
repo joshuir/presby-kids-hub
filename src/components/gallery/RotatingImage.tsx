@@ -58,11 +58,15 @@ export function RotatingImage({
   if (!list.length) return <div className={cn("bg-paper", className)} />;
   return (
     <div className={cn("relative overflow-hidden", className)}>
-      {list.map((src, k) => (
+      {list.map((src, k) => {
+        // only the current photo and its neighbours are in the page (no empty <img> tags waiting for a src)
+        const near = k === i || k === (i + 1) % list.length || k === (i - 1 + list.length) % list.length;
+        if (!near) return null;
+        return (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={src + k}
-          src={k === i || k === (i + 1) % list.length || k === (i - 1 + list.length) % list.length ? sized(src, width, height) : undefined}
+          src={sized(src, width, height)}
           alt={k === i ? alt : ""}
           aria-hidden={k !== i}
           loading="lazy"
@@ -73,7 +77,8 @@ export function RotatingImage({
           )}
           style={level === "full" ? { transform: k === i ? "scale(1.06)" : "scale(1)", transitionDuration: k === i ? `1200ms, ${ms + 1500}ms` : "1200ms, 1200ms" } : undefined}
         />
-      ))}
+        );
+      })}
     </div>
   );
 }

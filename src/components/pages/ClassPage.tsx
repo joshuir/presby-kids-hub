@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, CalendarClock, DoorOpen, Lock, ShieldCheck, Target, User } from "lucide-react";
-import { HeroFrame } from "@/components/site/PageHero";
+import { HeroCrumbs, HeroFrame, HeroWorldArt } from "@/components/site/PageHero";
 import { Container } from "@/components/site/Container";
 import { Loading } from "@/components/site/LoadState";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
-import { GroupArt } from "@/components/art/Illustrations";
+import { useSettings } from "@/lib/site";
 import { Avatar } from "@/components/blocks/Teachers";
 import { AlbumCard } from "@/components/blocks/AlbumCard";
 import { classLessons, fmtDate } from "@/lib/format";
@@ -22,6 +22,7 @@ export function ClassPage() {
   const archive = useLessonArchive();
   const teachers = useContent("teachers") ?? [];
   const gallery = useContent("gallery") ?? [];
+  const s = useSettings();
   if (!classes) return <Loading label="Loading class…" />;
   const c = classes.find((x) => x.id === id);
   if (!c) {
@@ -35,17 +36,17 @@ export function ClassPage() {
   const { current } = classLessons(lessons, c.id);
   const previous = Array.isArray(archive) ? classLessons(archive, c.id).list.filter((l) => l.lessonDate < (current?.lessonDate ?? "9999") && l.id !== current?.id) : [];
   const team = c.teacherIds.map((tid) => teachers.find((t) => t.id === tid)).filter(Boolean) as typeof teachers;
+  const groupLabel = (s.groups ?? []).map((g) => g.split("|")).find((g) => g[0] === c.group)?.[1] || c.group.charAt(0).toUpperCase() + c.group.slice(1);
   const lessonHref = (slug: string) => `/classes/lesson/?c=${c.id}&l=${slug}`;
 
   return (
     <div>
-      <HeroFrame page="class-view" style="class">
-        <Container className="relative grid items-center gap-8 pb-20 pt-8 sm:pb-24 lg:min-h-[480px] lg:grid-cols-[1.3fr_1fr]">
-          <div>
-            <nav aria-label="Breadcrumb" data-ph style={{ "--i": 0 } as React.CSSProperties} className="text-sm font-bold text-ink/60">
-              <Link href="/classes/" className="hover:text-ink">Classes</Link> <span aria-hidden>›</span> <Link href={`/classes/#${c.group}`} className="capitalize hover:text-ink">{c.group}</Link>
-            </nav>
-            <div data-ph style={{ "--i": 1 } as React.CSSProperties} className="mt-4 flex items-center gap-4">
+      <HeroFrame page="class-view" style="class" shapes={!!current}>
+        <Container className="relative pb-14 pt-5 sm:pb-36 sm:pt-7 md:pb-28 lg:pb-28">
+          <HeroCrumbs crumbs={[{ href: "/classes/", label: "Classes" }, { href: `/classes/#${c.group}`, label: groupLabel }, { href: "", label: c.name }]} />
+          <div className="mt-4 grid items-center gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:min-h-[420px] lg:grid-cols-[1.3fr_1fr]">
+          <div className="min-w-0">
+            <div data-ph style={{ "--i": 1 } as React.CSSProperties} className="flex items-center gap-4">
               <span className="grid h-16 w-16 place-items-center rounded-2xl font-display text-3xl font-extrabold text-white shadow-[0_4px_0_rgba(0,0,0,.15)]" style={{ background: c.color }}>{c.number}</span>
               <h1 className="hero-title-sm font-display font-extrabold text-balance">{c.name}</h1>
             </div>
@@ -68,8 +69,9 @@ export function ClassPage() {
               <span className="mt-4 inline-flex items-center gap-1 font-extrabold">Open full lesson <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden /></span>
             </Link>
           ) : (
-            <GroupArt group={c.group} className="aspect-[16/9] w-full rounded-[2rem]" />
+            <HeroWorldArt page="class-view" className="mx-auto aspect-[1/0.9] w-full max-w-[380px] md:aspect-square md:max-w-[460px]" />
           )}
+          </div>
         </Container>
       </HeroFrame>
 

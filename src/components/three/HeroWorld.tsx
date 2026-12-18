@@ -21,7 +21,14 @@ if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
  *  - Reduced motion: no idle motion (only what the visitor drives). Motion off, no WebGL, Save-Data or
  *    CMS "3D shapes" = no: the static `fallback` (sticker art on the disc) shows instead.
  */
-export function HeroWorld({ world, fallback, className, label }: { world: string; fallback: React.ReactNode; className?: string; label?: string }) {
+export function HeroWorld({ world, fallback, className, label, hint = "pill" }: {
+  world: string;
+  fallback: React.ReactNode;
+  className?: string;
+  label?: string;
+  /** pill: "Drag or tap to play · Spin" under the world · compact: a round Spin button in the bottom-left corner (busy heroes) */
+  hint?: "pill" | "compact";
+}) {
   const s = useSettings();
   const host = useRef<HTMLDivElement>(null);
   const spinRef = useRef<() => void>(() => {});
@@ -34,7 +41,8 @@ export function HeroWorld({ world, fallback, className, label }: { world: string
     if (!el) return;
     const level = motionLevel(s.animationLevel);
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!enabled || level === "off" || saveData) {
+    // Three.js only on full motion (CLAUDE.md): reduced motion and "off" keep the still picture
+    if (!enabled || level !== "full" || saveData) {
       setState("off");
       return;
     }
@@ -268,7 +276,17 @@ export function HeroWorld({ world, fallback, className, label }: { world: string
       {/* the static picture shows until the 3D world is ready (and stays if 3D is off) */}
       <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-500", state === "ready" ? "opacity-0" : "opacity-100")}>{fallback}</div>
       <div ref={host} data-hero-world={world} className="absolute inset-0" role="img" aria-label={label || caption || "A playful 3D picture"} />
-      {state === "ready" ? (
+      {state === "ready" && hint === "compact" ? (
+        <button
+          type="button"
+          onClick={() => spinRef.current()}
+          aria-label="Spin the picture"
+          title="Drag or tap to play"
+          className="hero-spin absolute bottom-1 left-1 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-soft ring-1 ring-ink/10 backdrop-blur hover:bg-white"
+        >
+          <RotateCw className="h-4 w-4" aria-hidden />
+        </button>
+      ) : state === "ready" ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center">
           <button
             type="button"

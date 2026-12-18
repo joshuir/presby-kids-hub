@@ -21,7 +21,7 @@ export function ClassesPage() {
   const groups = s.groups.map(parts);
   const sections: Record<string, React.ReactNode> = {
     hero: (
-      <PageHero page="classes" eyebrow="Classes" title="Find your child's class" intro="Ages 3 to 13, grouped so every lesson fits." />
+      <PageHero page="classes" eyebrow="Classes" title="Find your child's class" intro="Grouped by age, so every lesson fits." />
     ),
     groups: (
       <>

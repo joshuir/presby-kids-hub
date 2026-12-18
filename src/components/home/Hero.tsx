@@ -104,6 +104,9 @@ export function Hero() {
   }, []);
 
   const t = useCopy();
+  // age span from the classes themselves (e.g. "Age 0–4" … "Age 11" → "0 to 11"), never a made-up range
+  const nums = classes.flatMap((c) => ((c.ageRange ?? "").match(/\d+/g) ?? []).map(Number));
+  const ages = nums.length ? `${Math.min(...nums)} to ${Math.max(...nums)}` : "";
   const [title1, ...rest] = s.heroTitle.split(" ");
   const L = resolveHeroLayout(s.heroLayout as never);
   /** Placement on the desktop canvas; phones/tablets use the stacked classes. */
@@ -120,7 +123,7 @@ export function Hero() {
   return (
     <section ref={ref} data-hero="" data-hero-style="home" data-accent="blue" style={accentVars("blue")} className="relative isolate overflow-hidden bg-cream">
       {/* same ground, disc, 3D layer and wave as every page hero (PageHero.tsx) */}
-      <HeroGround theme={{ ...heroTheme("home"), density: 0.9 }} layout="side" avoid="left" shapes={false} />
+      <HeroGround theme={{ ...heroTheme("home"), density: 0.9 }} layout="side" avoid="left" shapes={false} sideFrom="lg" />
       <Container className="relative pb-20 pt-10 sm:pb-24 sm:pt-14 lg:pb-24">
         {/* desktop: a fixed-shape canvas (positions in %, text sized to the canvas) */}
         <div data-hero-canvas className="relative lg:aspect-[1216/660] lg:w-full lg:[container-type:inline-size]">
@@ -148,7 +151,7 @@ export function Hero() {
             {show("times") ? (
               <ul {...place("times", "mt-7 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:gap-x-6")}>
                 {s.serviceTimes.map(parts).map(([a, b], i) => (
-                  <li key={a} data-h style={{ "--i": 6 + i * 0.3 } as React.CSSProperties} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-blueBrand-500" /><span className="font-semibold">{a}</span> <span className="text-ink/55">· {b}</span></li>
+                  <li key={a} data-h style={{ "--i": 6 + i * 0.3 } as React.CSSProperties} className="flex items-baseline gap-2"><span className="h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-blueBrand-500" /><span><span className="font-semibold">{a}</span> <span className="whitespace-nowrap text-ink/55">· {b}</span></span></li>
                 ))}
               </ul>
             ) : null}
@@ -158,7 +161,7 @@ export function Hero() {
             {show("image") ? (
               <div {...place("image", "relative")}>
                 {/* 17 Dec 2026: the hero picture is now an interactive 3D world (Noah's ark, rainbow, dove) */}
-                <HeroWorld world="home" className="aspect-[46/42] w-full" fallback={<HeroArt className="w-full drop-shadow-[0_24px_40px_rgba(11,21,48,.15)]" />} />
+                <HeroWorld world="home" hint="compact" className="aspect-[46/42] w-full" fallback={<HeroArt className="w-full drop-shadow-[0_24px_40px_rgba(11,21,48,.15)]" />} />
               </div>
             ) : null}
             {show("logo") ? (
@@ -170,11 +173,11 @@ export function Hero() {
                 </DragToy>
               </div>
             ) : null}
-            {show("classes") ? (
-              <div {...place("classes", "absolute -right-2 top-6 sm:-right-6")}>
+            {show("classes") && classes.length ? (
+              <div {...place("classes", "absolute -left-2 bottom-16 sm:-left-6")}>
                 <div data-chip style={{ "--i": 1 } as React.CSSProperties} className="flex items-center gap-2 rounded-2xl bg-ink px-3 py-2.5 text-white shadow-card">
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-sun text-ink"><Users className="h-5 w-5" aria-hidden /></span>
-                  <span className="leading-tight"><span className="block whitespace-nowrap font-display text-base font-bold">{classes.length || 9} classes</span><span className="text-[11px] text-white/65">ages 3 to 13</span></span>
+                  <span className="leading-tight"><span className="block whitespace-nowrap font-display text-base font-bold">{classes.length} {classes.length === 1 ? "class" : "classes"}</span>{ages ? <span className="text-[11px] text-white/65">ages {ages}</span> : null}</span>
                 </div>
               </div>
             ) : null}
@@ -184,7 +187,7 @@ export function Hero() {
               </div>
             ) : null}
             {show("teachers") ? (
-              <div {...place("teachers", "absolute -bottom-3 right-6")}>
+              <div {...place("teachers", "absolute -bottom-3 right-2 sm:right-6")}>
                 <div data-chip style={{ "--i": 3 } as React.CSSProperties} className="flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-3.5 py-2 text-sm font-bold shadow-card ring-1 ring-ink/5">
                   <ShieldCheck className="h-4 w-4 text-mint" aria-hidden /> Safe &amp; trained teachers
                 </div>

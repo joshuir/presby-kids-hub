@@ -96,7 +96,8 @@ export function Buddy({
 }) {
   const uid = useId().replace(/:/g, "");
   const level = useMotionLevel();
-  const still = level === "off";
+  // reduced motion and "off": the mascot holds its pose (moods still change its face)
+  const still = level !== "full";
   const svgRef = useRef<SVGSVGElement>(null);
   const px = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
   const py = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
@@ -326,7 +327,7 @@ export function Buddy({
           <motion.path d="M134 118 q5 9 0 12 q-5 -3 0 -12 Z" fill="#60A5FA" initial={{ y: 0, opacity: 0 }} animate={{ y: [0, 26], opacity: [0, 1, 0] }} transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 0.6 }} />
         ) : null}
         {mood === "think" ? (
-          <motion.g initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: [0, -4, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
+          <motion.g initial={{ opacity: 0, y: 6 }} animate={still ? { opacity: 1, y: 0 } : { opacity: 1, y: [0, -4, 0] }} transition={still ? { duration: 0.3 } : { duration: 1.6, repeat: Infinity }}>
             <circle cx="170" cy="40" r="16" fill="#fff" stroke={line} strokeWidth="2.5" />
             <text x="170" y="47" textAnchor="middle" fontSize="20" fontWeight="900" fill="#2563EB">?</text>
             <circle cx="150" cy="64" r="5" fill="#fff" stroke={line} strokeWidth="2" />
@@ -397,7 +398,7 @@ export function Mascot({
   return (
     <div className={cn("flex items-end gap-2", className)}>
       {img || fallbackImg ? (
-        <motion.div key={mood} animate={level === "off" ? undefined : BODY[mood]} style={{ width: size, height: size, transformOrigin: "50% 100%" }} className="shrink-0">
+        <motion.div key={mood} animate={level !== "full" ? undefined : BODY[mood]} style={{ width: size, height: size, transformOrigin: "50% 100%" }} className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img || fallbackImg} alt={doc?.name ?? "mascot"} className="h-full w-full object-contain" />
         </motion.div>
@@ -413,7 +414,7 @@ export function Mascot({
             initial={{ opacity: 0, scale: 0.8, x: -6 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
             exit={{ opacity: 0 }}
-            className={cn("relative mb-6 max-w-[280px] rounded-2xl border-2 border-ink/10 bg-white px-4 py-2.5 text-sm font-bold text-ink shadow-[0_4px_0_rgba(11,21,48,.06)]", bubbleClassName)}
+            className={cn("relative mb-6 min-w-0 max-w-[min(280px,calc(100vw-9rem))] rounded-2xl border-2 border-ink/10 bg-white px-4 py-2.5 text-sm font-bold text-ink shadow-[0_4px_0_rgba(11,21,48,.06)]", bubbleClassName)}
             role="status"
           >
             {say}

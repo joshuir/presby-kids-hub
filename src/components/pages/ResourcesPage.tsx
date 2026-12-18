@@ -155,7 +155,7 @@ export function ResourcesPage() {
             )}
             {!signedIn ? (
               <p className="mt-10 flex flex-wrap items-center gap-2 text-sm text-ink/60">
-                <Lock className="h-4 w-4" aria-hidden /> Teachers: <a href="/admin/?next=%2Fgallery%2Fresources%2F" className="font-bold text-blueBrand-700 underline decoration-2 underline-offset-2">sign in</a> to see resources shared with teachers.
+                <Lock className="h-4 w-4" aria-hidden /> Teachers: <a href="/admin/?next=%2Fgallery%2Fresources%2F" className="tap font-bold text-blueBrand-700 underline decoration-2 underline-offset-2">sign in</a> to see resources shared with teachers.
               </p>
             ) : null}
           </>

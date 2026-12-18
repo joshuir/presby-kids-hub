@@ -15,8 +15,8 @@ export function Newsletter() {
   const [err, setErr] = useState("");
   return (
     <Container className="mt-20">
-      <div className="card grid items-center gap-6 p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]">
-        <div>
+      <div className="card grid grid-cols-[minmax(0,1fr)] items-center gap-6 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="min-w-0">
           <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{s.newsletterTitle}</h2>
           <p className="mt-2 text-ink/65">{s.newsletterText}</p>
         </div>
@@ -43,11 +43,11 @@ export function Newsletter() {
             }}
           >
             <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-            <div className="grid gap-3 sm:grid-cols-[1fr_1.3fr_auto]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto]">
               <label className="sr-only" htmlFor="nl-name">Your name</label>
-              <input id="nl-name" name="name" placeholder="Your name" autoComplete="name" className="h-12 rounded-full bg-paper px-5 outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+              <input id="nl-name" name="name" placeholder="Your name" autoComplete="name" className="h-12 w-full min-w-0 rounded-full bg-paper px-5 outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
               <label className="sr-only" htmlFor="nl-email">Email address</label>
-              <input id="nl-email" name="email" type="email" required placeholder="Email address" autoComplete="email" className="h-12 rounded-full bg-paper px-5 outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+              <input id="nl-email" name="email" type="email" required placeholder="Email address" autoComplete="email" className="h-12 w-full min-w-0 rounded-full bg-paper px-5 outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
               <button className="btn btn-primary" disabled={state === "busy"}>{state === "busy" ? "Subscribing…" : t("newsletter.button")}</button>
             </div>
             {state === "error" ? <p className="text-sm text-red-700">{err}</p> : null}

@@ -282,9 +282,9 @@ export function HomePage() {
     feed: (
       <Container className="mt-24">
         <SectionHeading eyebrow={t("home.feed.eyebrow")} title={t("home.feed.title")} action={{ href: "/blog/", label: t("home.feed.action") }} />
-        <Reveal watch={feed.length} className="mt-8 grid gap-4 md:grid-cols-3">
+        <Reveal watch={feed.length} className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
           {feed.map((p, i) => (
-            <div key={p.id} data-stagger>
+            <div key={p.id} data-stagger className="min-w-0">
               <PostCard post={p} author={teachers.find((t) => t.id === p.authorId)} event={events.find((e) => e.id === p.eventId)} compact index={i} />
             </div>
           ))}

@@ -5,7 +5,7 @@ import { allowComments, allowReactions } from "@/lib/switches";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Heart, Link2, MapPin, MessageCircle, Share2, SmilePlus } from "lucide-react";
+import { Bookmark, Heart, Link2, MapPin, MessageCircle, Pin, Share2, SmilePlus } from "lucide-react";
 import type { EventDoc, PostDoc, TeacherDoc } from "@/lib/cms/types";
 import { Avatar } from "./Teachers";
 import { AddToCalendar } from "./EventCard";
@@ -170,11 +170,11 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
     <>
       <header className="flex items-center gap-3">
         {author ? <Avatar t={author} size={44} i={index} /> : null}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="truncate font-bold">{author?.name ?? "Children's Ministry"}</div>
           <div className="truncate text-xs text-ink/55">{author?.role} · {fmtDate(post.date, { day: "numeric", month: "short" })}</div>
         </div>
-        {post.pinned === "yes" && !compact ? <span className="ml-auto rounded-full bg-sun-soft px-2.5 py-1 text-xs font-bold text-[#9A6400]">📌 Pinned</span> : null}
+        {post.pinned === "yes" && !compact ? <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-sun-soft px-2.5 py-1 text-xs font-bold text-[#9A6400]"><Pin className="h-3 w-3" aria-hidden /> Pinned</span> : null}
       </header>
       <p className={cn("mt-3 whitespace-pre-line text-[16px] leading-7 text-ink/85", compact && "line-clamp-3")}>{post.body}</p>
       {post.kind === "verse" && post.verse ? (
@@ -243,7 +243,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
                 onClick={() => pick(e as Reaction)}
                 aria-pressed={on}
                 aria-label={`${LABEL[e as Reaction]} — ${n}${on ? ", you reacted" : ""}`}
-                className={cn("relative inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold ring-1 transition", on ? "bg-sky-soft text-blueBrand-700 ring-blueBrand-300" : "bg-paper text-ink/70 ring-transparent hover:ring-ink/15")}
+                className={cn("tap relative inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold ring-1 transition", on ? "bg-sky-soft text-blueBrand-700 ring-blueBrand-300" : "bg-paper text-ink/70 ring-transparent hover:ring-ink/15")}
               >
                 <span className="text-base leading-none" aria-hidden>{e}</span>
                 <span className="tabular-nums">{n}</span>
@@ -258,12 +258,12 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
             );
           })}
         <span className="ml-auto text-sm text-ink/50">
-          {C && nComments ? <button type="button" onClick={openComments} className="hover:underline">{nComments} comment{nComments === 1 ? "" : "s"}</button> : null}
+          {C && nComments ? <button type="button" onClick={openComments} className="tap hover:underline">{nComments} comment{nComments === 1 ? "" : "s"}</button> : null}
           {note ? <span role="status" className="ml-2 font-bold text-blueBrand-700">{note}</span> : null}
         </span>
       </div>
 
-      <div className={cn("relative mt-3 grid gap-1 border-t border-ink/5 pt-2", ["grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"][(R ? 2 : 0) + (C ? 1 : 0)])}>
+      <div className={cn("relative mt-3 grid gap-1 border-t border-ink/5 pt-2", ["grid-cols-[minmax(0,1fr)]", "grid-cols-[repeat(2,minmax(0,1fr))]", "grid-cols-[repeat(3,minmax(0,1fr))]", "grid-cols-[repeat(4,minmax(0,1fr))]"][(R ? 2 : 0) + (C ? 1 : 0)])}>
         {R ? <><div className="relative" onPointerEnter={(e) => e.pointerType === "mouse" && setPicker(true)} onPointerLeave={() => setPicker(false)}>
           <button
             type="button"
@@ -279,23 +279,23 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
                 setPicker(true);
               }
             }}
-            className={cn("flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold hover:bg-paper sm:text-base", mine.includes("❤️") ? "text-[#E11D48]" : "text-ink/70")}
+            className={cn("flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold hover:bg-paper sm:text-base", mine.includes("❤️") ? "text-[#E11D48]" : "text-ink/70")}
           >
-            <Heart className={cn("h-5 w-5", mine.includes("❤️") && "fill-current")} aria-hidden /> <span>{mine.includes("❤️") ? "Loved" : "Love"}</span>
+            <Heart className={cn("h-5 w-5 shrink-0", mine.includes("❤️") && "fill-current")} aria-hidden /> <span className="truncate">{mine.includes("❤️") ? "Loved" : "Love"}</span>
           </button>
           <AnimatePresence>{picker ? <ReactionPicker mine={mine} onPick={pick} onClose={() => setPicker(false)} /> : null}</AnimatePresence>
         </div>
-        <button type="button" onClick={() => setPicker((p) => !p)} aria-expanded={picker} className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
-          <SmilePlus className="h-5 w-5" aria-hidden /> <span>React</span>
+        <button type="button" onClick={() => setPicker((p) => !p)} aria-expanded={picker} className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
+          <SmilePlus className="h-5 w-5 shrink-0" aria-hidden /> <span className="truncate">React</span>
         </button></> : null}
-        {C ? <button type="button" onClick={openComments} aria-expanded={showComments} className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
-          <MessageCircle className="h-5 w-5" aria-hidden /> <span>Comment</span>
+        {C ? <button type="button" onClick={openComments} aria-expanded={showComments} className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold text-ink/70 hover:bg-paper sm:text-base">
+          <MessageCircle className="h-5 w-5 shrink-0" aria-hidden /> <span className="truncate">Comment</span>
         </button> : null}
         <div className="flex">
-          <button type="button" onClick={share} aria-label="Share" className="flex flex-1 items-center justify-center rounded-xl py-2.5 text-ink/70 hover:bg-paper">
+          <button type="button" onClick={share} aria-label="Share" className="flex min-h-11 flex-1 items-center justify-center rounded-xl py-2.5 text-ink/70 hover:bg-paper">
             {typeof navigator !== "undefined" && "share" in navigator ? <Share2 className="h-5 w-5" aria-hidden /> : <Link2 className="h-5 w-5" aria-hidden />}
           </button>
-          <button type="button" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Saved" : "Save"} className={cn("flex flex-1 items-center justify-center rounded-xl py-2.5 hover:bg-paper", saved ? "text-blueBrand-700" : "text-ink/70")}>
+          <button type="button" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Saved" : "Save"} className={cn("flex min-h-11 flex-1 items-center justify-center rounded-xl py-2.5 hover:bg-paper", saved ? "text-blueBrand-700" : "text-ink/70")}>
             <Bookmark className={cn("h-5 w-5", saved && "fill-current")} aria-hidden />
           </button>
         </div>

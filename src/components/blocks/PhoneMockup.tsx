@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BatteryFull, CalendarDays, Gamepad2, Home, Newspaper, Signal, Wifi } from "lucide-react";
+import { BatteryFull, BookOpen, CalendarDays, Gamepad2, HandHeart, Headphones, Home, Newspaper, Palette, Signal, Wifi } from "lucide-react";
 import { Buddy } from "@/components/games/Mascot";
 import { useMotionLevel } from "@/components/motion/MotionDirector";
 import { useContent } from "@/lib/useContent";
@@ -29,20 +29,54 @@ export function PhoneMockup({ compact, className }: { compact?: boolean; classNa
   const teachers = useContent("teachers") ?? [];
   const [tab, setTab] = useState<K>("home");
   const [auto, setAuto] = useState(true);
+  // the tour only runs while the phone is on screen and nobody is pointing at or focused inside it
+  const [inView, setInView] = useState(false);
+  const [held, setHeld] = useState(false);
+  const outer = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const w = compact ? 250 : 290;
   useEffect(() => {
-    if (!auto || level === "off") return;
+    const el = outer.current;
+    if (!el) return;
+    // scale the whole phone down on narrow screens instead of letting it spill sideways
+    const ro = new ResizeObserver(([e]) => setScale(Math.min(1, e.contentRect.width / w)));
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.3 });
+    ro.observe(el);
+    io.observe(el);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+    };
+  }, [w]);
+  useEffect(() => {
+    if (!auto || held || !inView || level !== "full") return;
     const t = setInterval(() => setTab((x) => TABS[(TABS.findIndex((y) => y.k === x) + 1) % TABS.length].k), 3800);
     return () => clearInterval(t);
-  }, [auto, level]);
+  }, [auto, held, inView, level]);
 
-  const { current } = classLessons(lessons, "primary-2");
+  const classes = useContent("classes") ?? [];
+  // this Sunday's lesson: the featured one from the CMS, else the newest published lesson of any class
+  const current =
+    lessons.find((l) => l.id === s.featuredLessonId) ??
+    classes.map((c) => classLessons(lessons, c.id).current).filter(Boolean).sort((a, b) => (b!.lessonDate || "").localeCompare(a!.lessonDate || ""))[0];
+  const currentClass = classes.find((c) => c.id === current?.classId)?.name;
   const post = [...posts].filter((p) => p.images?.length).sort((a, b) => b.date.localeCompare(a.date))[0] ?? posts[0];
   const author = teachers.find((t) => t.id === post?.authorId);
   const evs = upcoming(events).slice(0, 3);
-  const w = compact ? 250 : 290;
+  const slide = level === "full";
 
   return (
-    <div className={cn("relative mx-auto text-ink", className)} style={{ width: w }}>
+    <div
+      ref={outer}
+      className={cn("relative mx-auto w-full text-ink", className)}
+      style={{ maxWidth: w, height: (w * 2.05 + 20) * scale }}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      {/* absolutely placed, so the phone's fixed design width never widens the layout; it is scaled to fit instead */}
+      <div className="absolute left-0 top-0" style={{ width: w, transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "top left" }}>
       <div className="rounded-[3rem] bg-[#0b0d12] p-[10px] shadow-[0_40px_80px_-30px_rgba(11,21,48,.7),inset_0_0_0_2px_#2a2e38]">
         <div className="relative overflow-hidden rounded-[2.4rem] bg-cream" style={{ height: w * 2.05 }}>
           {/* status bar + dynamic island */}
@@ -58,12 +92,12 @@ export function PhoneMockup({ compact, className }: { compact?: boolean; classNa
 
           <div className="relative mt-2 h-[calc(100%-118px)] overflow-hidden px-3">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={tab} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: 0.3 }} className="grid gap-2.5">
+              <motion.div key={tab} initial={slide ? { x: 40, opacity: 0 } : { opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={slide ? { x: -40, opacity: 0 } : { opacity: 0 }} transition={{ duration: slide ? 0.3 : 0.2 }} className="grid gap-2.5">
                 {tab === "home" ? (
                   <>
                     {current ? (
                       <div className="rounded-2xl bg-blueBrand-600 p-3.5 text-white">
-                        <div className="text-[9px] font-bold uppercase tracking-wider text-white/70">This Sunday · Primary 2</div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-white/70">This Sunday{currentClass ? ` · ${currentClass}` : ""}</div>
                         <div className="mt-1 font-display text-[17px] font-bold leading-tight">{current.title}</div>
                         <div className="mt-2.5 rounded-xl bg-white/15 p-2 text-[11px] leading-snug">
                           <div className="font-bold text-white/70">Memory verse</div>“{current.memoryVerse}”
@@ -71,13 +105,16 @@ export function PhoneMockup({ compact, className }: { compact?: boolean; classNa
                       </div>
                     ) : null}
                     <div className="grid grid-cols-2 gap-2 text-center text-[11px] font-bold">
-                      <div className="rounded-xl bg-sun-soft p-3">🎧 Verse audio</div>
-                      <div className="rounded-xl bg-sky-soft p-3">📖 Story</div>
-                      <div className="rounded-xl bg-[#DCFCE7] p-3">🖍️ Activity</div>
-                      <div className="rounded-xl bg-[#FFE8E1] p-3">🙏 Prayer</div>
+                      {([[Headphones, "Verse audio", "bg-sun-soft text-[#9A6400]"], [BookOpen, "Story", "bg-sky-soft text-blueBrand-700"], [Palette, "Activity", "bg-[#FFE8E1] text-[#C2410C]"], [HandHeart, "Prayer", "bg-blueBrand-50 text-blueBrand-700"]] as const).map(([Icon, label, tone]) => (
+                        <div key={label} className={cn("grid justify-items-center gap-1 rounded-xl p-3", tone)}>
+                          <Icon className="h-4 w-4" aria-hidden />
+                          <span className="text-ink">{label}</span>
+                        </div>
+                      ))}
                     </div>
                   </>
                 ) : null}
+                {tab === "feed" && !post ? <div className="rounded-2xl bg-white p-4 text-center text-[11px] font-bold text-ink/55 shadow-soft">Posts from the classes show here.</div> : null}
                 {tab === "feed" && post ? (
                   <div className="rounded-2xl bg-white p-3 shadow-soft">
                     <div className="flex items-center gap-2">
@@ -99,7 +136,8 @@ export function PhoneMockup({ compact, className }: { compact?: boolean; classNa
                     </div>
                   </div>
                 ) : null}
-                {tab === "events" ? (
+                {tab === "events" && !evs.length ? <div className="rounded-2xl bg-white p-4 text-center text-[11px] font-bold text-ink/55 shadow-soft">No events coming up — check back soon.</div> : null}
+                {tab === "events" && evs.length ? (
                   <div className="grid gap-2">
                     {evs.map((e) => (
                       <div key={e.id} className="flex items-center gap-2.5 rounded-2xl bg-white p-2.5 shadow-soft">
@@ -118,10 +156,10 @@ export function PhoneMockup({ compact, className }: { compact?: boolean; classNa
                   </div>
                 ) : null}
                 {tab === "games" ? (
-                  <div className="grid justify-items-center gap-2 rounded-2xl bg-[#58CC02] p-4 text-white">
+                  <div className="grid justify-items-center gap-2 rounded-2xl bg-blueBrand-600 p-4 text-white">
                     <Buddy kind="lion" color="#F59E0B" mood="wave" size={110} look={false} />
                     <div className="font-display text-[15px] font-extrabold">Keep your streak going!</div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/30"><div className="h-full w-2/3 rounded-full bg-white" /></div>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/25"><div className="h-full w-2/3 rounded-full bg-sun" /></div>
                     <div className="text-[11px] font-bold text-white/85">120 / 180 XP to level 3</div>
                   </div>
                 ) : null}
@@ -151,6 +189,7 @@ export function PhoneMockup({ compact, className }: { compact?: boolean; classNa
             <span className="absolute bottom-1 left-1/2 h-1 w-24 -translate-x-1/2 rounded-full bg-ink/80" aria-hidden />
           </nav>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ import { seedSettings } from "@/lib/cms/seed/content";
 import { cleanSocials } from "@/lib/socials";
 
 const DESC =
-  "The children's ministry of Presbyterian Church, Accra — Bible-centred Sunday classes for ages 3 to 13, Bible games and our clothing collection.";
+  "The children's ministry of Presbyterian Church, Accra — Bible-centred Sunday classes, Bible games and our clothing collection.";
 
 const S = seedSettings[0];
 const sameAs = cleanSocials(S.socials).filter((x) => x.external && !/wa\.me|whatsapp/.test(x.url)).map((x) => x.url);

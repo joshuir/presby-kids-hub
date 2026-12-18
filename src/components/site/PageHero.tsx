@@ -70,8 +70,28 @@ function Sticker({ kind, className }: { kind: "sun" | "star" | "heart" | "spark"
 
 
 
+/** A page's interactive 3D world with its still sticker picture as the fallback (reduced motion, no WebGL, 3D off). */
+export function HeroWorldArt({ page, className, hint }: { page: string; className?: string; hint?: "pill" | "compact" }) {
+  const theme = heroTheme(page);
+  return (
+    <div data-hero-art className={cn("relative", className)}>
+      <HeroWorld
+        world={page}
+        hint={hint}
+        className="h-full w-full"
+        fallback={
+          <div className="relative h-full w-full">
+            <Sticker kind={theme.sticker} className="cm-bob left-[22%] top-[18%] h-[56%] w-[56%]" />
+            <Sticker kind="sun" className="cm-spin-slow right-[8%] top-[4%] h-[18%] w-[18%]" />
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
 /** The shared ground every hero sits on: dot grid, a flat accent disc with a line ring, and the 3D shapes. */
-export function HeroGround({ theme, layout, avoid, shapes = true }: { theme: HeroTheme; layout: "side" | "center" | "plain"; avoid: "left" | "center"; /** ambient floating shapes (off when a 3D world is in the hero) */ shapes?: boolean }) {
+export function HeroGround({ theme, layout, avoid, shapes = true, sideFrom = "md" }: { theme: HeroTheme; layout: "side" | "center" | "plain"; avoid: "left" | "center"; /** ambient floating shapes (off when a 3D world is in the hero) */ shapes?: boolean; /** width where words and art sit side by side (the homepage canvas starts at lg) */ sideFrom?: "md" | "lg" }) {
   return (
     <>
       <div aria-hidden className="dot-grid absolute inset-0 [mask-image:linear-gradient(180deg,#000_20%,transparent_85%)]" />
@@ -79,7 +99,7 @@ export function HeroGround({ theme, layout, avoid, shapes = true }: { theme: Her
       <div aria-hidden data-hero-drift className="pointer-events-none absolute inset-0">
       <div data-hero-disc className={cn("absolute aspect-square rounded-full bg-[var(--hx-soft)]",
         layout === "side"
-          ? "-right-[38%] bottom-[-8%] w-[115vw] sm:-right-[20%] sm:w-[85vw] lg:-right-[6%] lg:bottom-auto lg:top-[6%] lg:w-[min(52vw,760px)]"
+          ? cn("-right-[38%] bottom-[-8%] w-[115vw] sm:-right-[20%] sm:w-[85vw] lg:-right-[6%] lg:bottom-auto lg:top-[6%] lg:w-[min(52vw,760px)]", sideFrom === "md" && "md:-right-[16%] md:bottom-auto md:top-[10%] md:w-[64vw]")
           : layout === "plain"
             ? "-right-[34%] -top-[18%] w-[72vw] sm:-right-[16%] sm:w-[52vw] lg:-right-[6%] lg:top-[6%] lg:w-[min(52vw,760px)]"
             : "left-1/2 top-[46%] w-[150vw] -translate-x-1/2 sm:w-[110vw] lg:top-[40%] lg:w-[min(86vw,1180px)]")}>
@@ -297,28 +317,15 @@ export function PageHero({
     </div>
   );
 
-  const Art = (
-    <div data-hero-art className="relative mx-auto mt-8 aspect-[1/0.92] w-full max-w-[380px] sm:max-w-[460px] lg:mt-0 lg:aspect-square lg:max-w-[600px]">
-      <HeroWorld
-        world={page}
-        className="h-full w-full"
-        fallback={
-          <div className="relative h-full w-full">
-            <Sticker kind={theme.sticker} className="cm-bob left-[22%] top-[18%] h-[56%] w-[56%]" />
-            <Sticker kind="sun" className="cm-spin-slow right-[8%] top-[4%] h-[18%] w-[18%]" />
-          </div>
-        }
-      />
-    </div>
-  );
+  const Art = <HeroWorldArt page={page} className="mx-auto mt-6 aspect-[1/0.92] w-full max-w-[360px] sm:max-w-[420px] md:mt-0 md:aspect-square md:max-w-none lg:max-w-[600px]" />;
 
   return (
     <HeroFrame page={page} layout="side" style={shape} className={className} shapes={false}>
-      <Container className="relative flex flex-col pb-16 pt-5 sm:pb-24 sm:pt-7 lg:min-h-[clamp(560px,74svh,700px)]">
+      <Container className="relative flex flex-col pb-14 pt-5 sm:pb-28 sm:pt-7 md:min-h-[clamp(440px,48svh,560px)] lg:min-h-[clamp(560px,74svh,700px)] lg:pb-24">
         {crumbLd}
         {crumbs.length && !noCrumbs ? <HeroCrumbs crumbs={crumbs} /> : null}
         <div className={cn("relative flex flex-1 flex-col justify-center pt-4 sm:pt-6",
-          !center && "lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-12",
+          !center && "md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center md:gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12",
           )}>
           {Words}
           {Art}

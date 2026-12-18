@@ -308,12 +308,12 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
   ],
   heroes: [
     { key: "page", label: "Page", type: "text", required: true, help: "Which page this hero belongs to (the item id is the page key, e.g. about, events, gallery)." },
-    { key: "style", label: "Layout", type: "select", options: ["poster", "scatter", "strip", "plain"], help: "poster = big lettering with the main photo in an arched window · scatter = centred words with polaroids floating around · strip = words above a fan of tilted photos · plain = words only. Words never sit on a photo." },
+    { key: "style", label: "Layout (not used at the moment)", type: "select", options: ["poster", "scatter", "strip", "plain"], help: "Since December 2026 every page hero shows its own interactive 3D picture instead of photos, so this setting has no effect. It's kept so older content stays valid." },
     { key: "eyebrow", label: "Small label above the title", type: "text" },
     { key: "title", label: "Title (wrap a word in *stars* to highlight it)", type: "text", required: true, wide: true },
     { key: "intro", label: "Intro", type: "textarea", wide: true },
-    { key: "image", label: "Main photo", type: "media" },
-    { key: "images", label: "More photos (poster uses 2, scatter 3, strip up to 4)", type: "imageList", wide: true },
+    { key: "image", label: "Main photo (not shown at the moment)", type: "media", help: "Heroes now show each page's 3D picture. Photos saved here are kept but don't appear on the page." },
+    { key: "images", label: "More photos (not shown at the moment)", type: "imageList", wide: true },
   ],
   units: [
     { key: "title", label: "Unit title", type: "text", required: true },
