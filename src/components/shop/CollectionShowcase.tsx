@@ -6,7 +6,7 @@ import gsap from "gsap";
 import type { ProductDoc } from "@/lib/cms/types";
 import { cn } from "@/lib/cn";
 import { Garment } from "./Garment";
-import { photoFor, sizeName } from "./ShopGrid";
+import { frameZoom, photoFor, sizeName } from "./ShopGrid";
 import { motionLevel } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { sized } from "@/lib/img";
@@ -291,7 +291,7 @@ export function CollectionShowcase({
               {photoMode ? (
                 <div ref={garmentRef} className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.6rem] bg-white shadow-[0_30px_60px_-25px_rgba(0,0,0,.4)] ring-1 ring-black/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img key={photo} src={sized(photo, 800, 1000)} alt={`${product.name} — ${colorway?.name} ${side}`} className={cn("absolute inset-0 h-full w-full object-cover", !swapped.current && "animate-[fade-in_.45s_ease]")} />
+                  <img key={photo} src={sized(photo, 800, 1000)} alt={`${product.name} — ${colorway?.name} ${side}`} className={cn("absolute inset-0 h-full w-full object-cover", !swapped.current && "animate-[fade-in_.45s_ease]")} style={{ objectPosition: `50% ${product.photoAlign === "top" ? "20%" : product.photoAlign === "bottom" ? "80%" : "50%"}`, transform: `scale(${frameZoom(product)})`, transformOrigin: `50% ${product.photoAlign === "top" ? "20%" : product.photoAlign === "bottom" ? "80%" : "50%"}` }} />
                 </div>
               ) : (
                 <>

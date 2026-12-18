@@ -375,7 +375,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
   ],
   products: [
     { key: "name", label: "Product name", type: "text", required: true, wide: true },
-    { key: "category", label: "Category (shop filter)", type: "select", options: ["tee", "hoodie", "longsleeve", "cap", "accessory", "souvenir", "other"], help: "tee = T-shirts · hoodie = Hoodies · longsleeve = Long sleeves & sweats · cap = Caps & headwear · accessory = Accessories (bags, bands…) · souvenir = Souvenirs (mugs, bookmarks…) · other = Other merchandise" },
+    { key: "category", label: "Category (shop filter)", type: "select", options: ["tee", "hoodie", "longsleeve", "cap", "accessory", "souvenir", "other"], help: "tee = T-shirts · hoodie = Hoodies · longsleeve = Long sleeves · cap = Caps · accessory = Accessories (bags, totes, bands…) · souvenir = Souvenirs (mugs, bookmarks…) · other = Other items" },
     { key: "price", label: "Price", type: "number" },
     { key: "compareAtPrice", label: "Was price (optional — shows the item as on sale)", type: "number" },
     { key: "currency", label: "Currency", type: "select", options: ["GHS", "GBP", "USD"] },
@@ -384,6 +384,8 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "frontPrint", label: "Front print text (new line = new line)", type: "textarea" },
     { key: "backPrint", label: "Back print text", type: "textarea" },
     { key: "colorways", label: "Colour variants (tags)", type: "colorways", wide: true },
+    { key: "photoZoom", label: "Photo framing — size (%)", type: "number", help: "100 = as photographed. Raise it (e.g. 110–125) to make a small garment fill its card like the others; every card, the product view and the showcase use it." },
+    { key: "photoAlign", label: "Photo framing — position", type: "select", options: ["center", "top", "bottom"], help: "Which part of the photo to keep in view when it is cropped or enlarged." },
     { key: "sizes", label: "Sizes (one per line)", type: "lines", help: "S, M, L, XL show as Small, Medium, Large, Extra Large; 7-8 shows as Age 7–8; anything else is shown as typed." },
     { key: "stock", label: "Stock per size", type: "stock", help: "Goes down automatically when someone orders, and back up if an order is cancelled or a payment isn't finished within 45 minutes." },
     { key: "badge", label: "Badge", type: "select", options: ["", "New", "Bestseller", "Limited", "Sale"] },

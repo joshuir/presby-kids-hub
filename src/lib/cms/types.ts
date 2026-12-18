@@ -151,6 +151,9 @@ export type Colorway = {
 
 export type ProductDoc = BaseDoc & {
   name: string;
+  /** photo framing (CMS): enlarge small garments so every card shows its item at the same size; 100 = as shot */
+  photoZoom?: number;
+  photoAlign?: "center" | "top" | "bottom";
   /** tee · hoodie · longsleeve · cap (caps & headwear) · accessory · souvenir · other (other merchandise) */
   category: "tee" | "hoodie" | "longsleeve" | "cap" | "accessory" | "souvenir" | "other";
   price: number;

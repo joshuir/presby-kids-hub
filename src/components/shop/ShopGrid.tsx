@@ -42,6 +42,10 @@ export const altPhoto = (p: ProductDoc, c: Colorway | undefined) => {
   return back && back !== front ? back : p.photos?.[0] || "";
 };
 
+const ALIGN = { top: "20%", center: "50%", bottom: "80%" } as const;
+/** CMS photo framing as a scale factor (80–150%, default 100%) */
+export const frameZoom = (p: ProductDoc) => Math.min(1.5, Math.max(0.8, (Number(p.photoZoom) || 100) / 100));
+
 export function ProductShot({ product, colorway, side, className, zoom, src, drawn }: { product: ProductDoc; colorway?: Colorway; side: "front" | "back"; className?: string; zoom?: boolean; src?: string; /** force the drawn garment (e.g. to show the back print when there's no back photo) */ drawn?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [lens, setLens] = useState<{ x: number; y: number } | null>(null);
@@ -65,7 +69,11 @@ export function ProductShot({ product, colorway, side, className, zoom, src, dra
           alt={`${product.name} — ${colorway?.name ?? ""} ${side}`.trim()}
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-200 ease-out"
-          style={{ transform: lens ? "scale(2.1)" : undefined, transformOrigin: lens ? `${lens.x}% ${lens.y}%` : undefined }}
+          style={{
+            objectPosition: `50% ${ALIGN[product.photoAlign ?? "center"]}`,
+            transform: `scale(${(lens ? 2.1 : 1) * frameZoom(product)})`,
+            transformOrigin: lens ? `${lens.x}% ${lens.y}%` : `50% ${ALIGN[product.photoAlign ?? "center"]}`,
+          }}
         />
         {zoom && !lens ? (
           <span className="pointer-events-none absolute bottom-3 right-3 hidden items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-bold text-ink/70 backdrop-blur sm:inline-flex">
@@ -390,7 +398,7 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
     setTimeout(() => setJustAdded(null), 1400);
   };
   return (
-    <motion.article layout data-card className="group flex flex-col" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+    <motion.article layout data-card className="group flex h-full flex-col" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
       <div className="relative overflow-hidden rounded-[1.4rem] bg-[#EEEDE8]" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
         <button type="button" data-cursor="View" onClick={() => onOpen(ci)} onFocus={() => setHover(true)} onBlur={() => setHover(false)} className="relative block w-full text-left" aria-label={`${p.name} — ${cw?.name}. Open details`}>
           <ProductShot product={p} colorway={cw} side="front" className={cn("aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.03]", hover && "opacity-0")} />
@@ -416,17 +424,19 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
           </div>
         ) : null}
       </div>
-      <div className="mt-3 flex items-start justify-between gap-2">
-        <h3 className="text-[13px] font-extrabold uppercase leading-snug sm:text-sm">
-          <button type="button" onClick={() => onOpen(ci)} className="tap text-left hover:underline">{p.name}</button>
+      {/* One layout for every card: name (always two lines tall) → price → details → colours, so each row of
+          cards lines up whatever the name or price length (names no longer share a line with the price). */}
+      <div className="mt-3 flex flex-1 flex-col">
+        <h3 className="line-clamp-2 min-h-[2.5em] font-display text-[13px] font-extrabold uppercase leading-[1.25] tracking-[0.01em] sm:text-[15px]">
+          <button type="button" onClick={() => onOpen(ci)} className="tap text-left uppercase hover:underline">{p.name}</button>
         </h3>
-        <Price p={p} className="shrink-0 text-[13px] font-bold sm:text-sm" />
-      </div>
-      <div className="mt-1 text-xs text-ink/50">{CATEGORY_LABEL[p.category] ?? p.category} · {p.colorways.length} colour{p.colorways.length === 1 ? "" : "s"}</div>
-      <div className="mt-2 flex gap-1.5" role="radiogroup" aria-label={`${p.name} colours`}>
+        <Price p={p} className="mt-1.5 text-sm font-bold tabular-nums" />
+        <div className="mt-1 truncate text-xs text-ink/55">{CATEGORY_LABEL[p.category] ?? p.category} · {p.colorways.length} colour{p.colorways.length === 1 ? "" : "s"}</div>
+      <div className="mt-auto flex gap-2 pt-3" role="radiogroup" aria-label={`${p.name} colours`}>
         {p.colorways.map((c, i) => (
           <button key={c.name + i} type="button" role="radio" aria-checked={i === ci} aria-label={c.name} title={c.name} onMouseEnter={() => setCi(i)} onClick={() => setCi(i)} className={cn("tap h-5 w-5 rounded-full ring-1 ring-offset-2 transition", i === ci ? "ring-ink" : "ring-ink/15")} style={{ background: c.hex }} />
         ))}
+      </div>
       </div>
     </motion.article>
   );
