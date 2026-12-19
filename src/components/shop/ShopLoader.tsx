@@ -45,7 +45,7 @@ export function ShopLoader() {
       <PageLayout
         page="collection"
         sections={{
-          hero: <PageHero page="collection" eyebrow="Kids Zone · Clothing" title="Wear your *faith*" intro="Choose your colour and size, then request yours." />,
+          hero: <PageHero page="collection" compactArt eyebrow="Kids Zone · Clothing" title="Wear your *faith*" intro="Choose your colour and size, then request yours." />,
           shop: body,
         }}
       />

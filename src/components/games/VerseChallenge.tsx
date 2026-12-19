@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Eye, RotateCcw } from "lucide-react";
-import { Mascot, type Mood } from "./Mascot";
+import { Mascot, type Mood, type Outfit } from "./Mascot";
 import { cn } from "@/lib/cn";
 
 const PLAYER_KEY = "cm_player_v1";
@@ -10,7 +10,7 @@ const PLAYER_KEY = "cm_player_v1";
 function playerMascot() {
   try {
     const p = JSON.parse(localStorage.getItem(PLAYER_KEY) ?? "null");
-    if (p?.mascotEmoji) return { emoji: p.mascotEmoji as string, color: p.mascotColor as string, accessory: p.accessory as string, name: p.name as string };
+    if (p?.mascotEmoji) return { emoji: p.mascotEmoji as string, color: p.mascotColor as string, accent: (p.mascotAccent as string) || undefined, outfit: p.outfit as Outfit | undefined, accessory: p.accessory as string, name: p.name as string };
   } catch {}
   return null;
 }
@@ -42,7 +42,7 @@ export function VerseChallenge({ verse, reference }: { verse: string; reference:
   return (
     <section className="no-print mt-8 overflow-hidden rounded-[2rem] bg-sun-soft p-5 sm:p-8" aria-labelledby="verse-game">
       <div className="flex flex-wrap items-end gap-4">
-        <Mascot emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accessory={me?.accessory} mood={mood} size={96} say={say} bubbleClassName="max-w-[220px] sm:max-w-[300px]" />
+        <Mascot emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accent={me?.accent} outfit={me?.outfit} accessory={me?.accessory} mood={mood} size={96} say={say} bubbleClassName="max-w-[220px] sm:max-w-[300px]" />
       </div>
       <h2 id="verse-game" className="mt-4 font-display text-2xl font-extrabold">Memory verse challenge</h2>
       <p className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5 font-display text-2xl font-extrabold leading-snug sm:text-3xl" aria-live="polite">

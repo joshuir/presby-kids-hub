@@ -245,7 +245,7 @@ export function CollectionShowcase({
   return (
     <div data-no-drift className="relative overflow-hidden bg-[#EEEDE8]" ref={stageRef}>
       <div
-        className="relative mx-auto grid max-w-6xl grid-rows-[1fr_auto] px-4 pb-16 pt-2 sm:min-h-[calc(100dvh-4rem)] sm:px-10 sm:pt-6"
+        className="relative mx-auto grid max-w-6xl grid-rows-[1fr_auto] px-4 pb-12 pt-2 sm:min-h-[calc(100dvh-4rem)] sm:px-10 sm:pb-16 sm:pt-6"
         onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setHold(false)}
         onFocus={pause}
@@ -267,12 +267,12 @@ export function CollectionShowcase({
         </div>
 
         {/* stage */}
-        <div className="relative grid place-items-center">
+        <div className="relative grid place-items-center pb-16 sm:pb-0">
           <button
             type="button"
             onClick={() => { pause(); go(-1); }}
             aria-label="Previous item"
-            className="absolute left-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/60 text-lg ring-1 ring-black/20 backdrop-blur transition hover:bg-black hover:text-white sm:left-4"
+            className="absolute bottom-0 left-[calc(50%-3.25rem)] z-10 grid h-11 w-11 place-items-center sm:bottom-auto sm:left-0 sm:top-1/2 sm:-translate-y-1/2 rounded-full bg-white/60 text-lg ring-1 ring-black/20 backdrop-blur transition hover:bg-black hover:text-white sm:left-4"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden />
           </button>
@@ -280,7 +280,7 @@ export function CollectionShowcase({
             type="button"
             onClick={() => { pause(); go(1); }}
             aria-label="Next item"
-            className="absolute right-0 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/60 text-lg ring-1 ring-black/20 backdrop-blur transition hover:bg-black hover:text-white sm:right-4"
+            className="absolute bottom-0 right-[calc(50%-3.25rem)] z-10 grid h-11 w-11 place-items-center sm:bottom-auto sm:right-0 sm:top-1/2 sm:-translate-y-1/2 rounded-full bg-white/60 text-lg ring-1 ring-black/20 backdrop-blur transition hover:bg-black hover:text-white sm:right-4"
           >
             <ChevronRight className="h-5 w-5" aria-hidden />
           </button>

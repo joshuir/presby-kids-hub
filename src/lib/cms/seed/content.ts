@@ -458,6 +458,16 @@ export const seedUnits: UnitDoc[] = [
   U("meeting-jesus", 4, "Meeting Jesus", "✨", "#3B82F6", "NT", ["Jesus and Nicodemus", "The Rich Young Man", "The Woman Caught in Sin"], "People whose lives changed when they met Jesus."),
   U("easter", 5, "The Road to Easter", "✝️", "#EF4444", "NT", ["The Triumphal Entry", "The Last Supper and Gethsemane", "The Burial and Resurrection", "The Road to Emmaus"], "From Palm Sunday to the empty tomb."),
   U("early-church", 6, "The Early Church", "⛓️", "#0EA5E9", "NT", ["Paul and Silas in Philippi"], "Brave believers who sang even in prison."),
+  // 19 Dec 2026: 500 more questions across both Testaments (25 stories, 5 per difficulty each)
+  U("creation-flood", 7, "Creation & the Flood", "🌈", "#22C55E", "OT", ["Creation", "Noah's Ark"], "God makes a very good world and keeps His promise to Noah."),
+  U("joseph-moses", 8, "Joseph & Moses", "🧺", "#F59E0B", "OT", ["Joseph and His Brothers", "Baby Moses", "Crossing the Red Sea"], "From a coat of many colours to a path through the sea."),
+  U("promised-land", 9, "Into the Promised Land", "🎺", "#EF4444", "OT", ["Joshua and the Walls of Jericho", "Ruth and Naomi", "Samuel Hears God"], "Walls fall, a faithful friend, and a boy who listens to God."),
+  U("heroes", 10, "Heroes of Faith", "🛡️", "#3B82F6", "OT", ["David and Goliath", "Elijah on Mount Carmel", "Daniel in the Lions' Den"], "Brave people who trusted God when it was hard."),
+  U("courage", 11, "Courage & Rebuilding", "👑", "#8B5CF6", "OT", ["Queen Esther", "Nehemiah Rebuilds the Wall"], "A brave queen and a builder who prayed."),
+  U("jesus-comes", 12, "Jesus Comes", "⭐", "#FFC53D", "NT", ["The Birth of Jesus", "Jesus Is Baptised", "Jesus Calls the Fishermen"], "Jesus is born, baptised and calls His first friends."),
+  U("miracles", 13, "Miracles of Jesus", "🐟", "#0EA5E9", "NT", ["Feeding the Five Thousand", "Jesus Calms the Storm", "Jairus's Daughter"], "Bread for thousands, a calm sea and a girl brought back to life."),
+  U("stories-jesus-told", 14, "Stories Jesus Told", "🐑", "#FF7A59", "NT", ["The Good Samaritan", "The Lost Son", "Zacchaeus Meets Jesus"], "Loving neighbours, a father's welcome and a changed heart."),
+  U("church-begins", 15, "The Church Begins", "🔥", "#EF4444", "NT", ["Pentecost", "Saul on the Damascus Road", "Peter's Escape from Prison"], "The Holy Spirit comes and the good news spreads."),
 ];
 
 const HERO_STYLE: Record<string, string> = { resources: "scatter", about: "poster", classes: "scatter", events: "strip", blog: "poster", gallery: "strip", contact: "poster", games: "scatter", collection: "scatter", safeguarding: "poster", accessibility: "poster" };

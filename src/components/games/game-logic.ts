@@ -38,7 +38,11 @@ export type Player = {
   mascotId: string;
   mascotEmoji: string;
   mascotColor: string;
+  /** belly / detail colour from the colour picker (empty = the mascot's own) */
+  mascotAccent?: string;
   accessory: string;
+  /** emoji picked with the device's own keyboard, worn or held by the mascot */
+  outfit?: { hat?: string; face?: string; neck?: string; hand?: string };
   xp: number;
   streak: number;
   lastPlayDay: string | null;

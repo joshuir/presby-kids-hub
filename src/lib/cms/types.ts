@@ -117,7 +117,7 @@ export type UnitDoc = BaseDoc & {
   status: Status;
 };
 
-export type MascotKind = "lamb" | "lion" | "owl" | "bear" | "dove" | "fox";
+export type MascotKind = "lamb" | "lion" | "owl" | "bear" | "dove" | "fox" | "bird" | "whale" | "fish" | "bee" | "turtle" | "bunny";
 
 export type MascotDoc = BaseDoc & {
   name: string;
@@ -465,10 +465,18 @@ export type EventDoc = BaseDoc & {
   registerUrl: string;
   /** last day for events over several days (YYYY-MM-DD); empty = one day */
   endDate?: string;
-  /** hosts, one per line: "Name — role" */
-  hosts?: string[];
-  /** speakers and special guests, one per line: "Name — role" */
-  speakers?: string[];
+  /** hosts: { name, role, photo } (older events: "Name — role" lines) */
+  hosts?: (string | { name: string; role?: string; photo?: string })[];
+  /** speakers and special guests, same shape as hosts */
+  speakers?: (string | { name: string; role?: string; photo?: string })[];
+  /** the full story of the event (the short description stays for cards and the calendar) */
+  details?: string;
+  /** flyers and promotional artwork (images) */
+  flyers?: string[];
+  /** promotional videos: uploaded files or YouTube / Vimeo links */
+  videos?: string[];
+  /** downloads: programme, consent form, information pack… */
+  documents?: { label: string; url: string; kind: string }[];
   /** programme, one per line: "10:00 — Opening worship" */
   activities?: string[];
   /** what to bring, cost, age range, how to register… */

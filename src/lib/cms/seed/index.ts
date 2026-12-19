@@ -27,6 +27,12 @@ export const seedMascots: MascotDoc[] = [
   MZ("owl", "Ollie the Owl", "owl", "🦉", "#A16207", "#FDE68A", 150, "Unlocked at 150 XP — wise as Solomon.", "Hoo-ray, that's wise!"),
   MZ("bear", "Bo the Bear", "bear", "🐻", "#92400E", "#FCD34D", 300, "Unlocked at 300 XP — strong and cuddly.", "Bear-y well done!"),
   MZ("fox", "Finn the Fox", "fox", "🦊", "#EA580C", "#FFEDD5", 600, "Unlocked at 600 XP — quick and clever.", "Fox-tastic!"),
+  MZ("bird", "Kiki the Bird", "bird", "🐦", "#38BDF8", "#FEF3C7", 0, "Sings praise from morning till night.", "Tweet-tastic!"),
+  MZ("fish", "Gil the Fish", "fish", "🐠", "#FB923C", "#FEF3C7", 0, "Like the fish Jesus fed the five thousand with.", "Fin-tastic!"),
+  MZ("bee", "Bea the Bee", "bee", "🐝", "#FACC15", "#FEF9C3", 75, "Unlocked at 75 XP — busy doing good.", "Bee-autiful!"),
+  MZ("bunny", "Benny the Bunny", "bunny", "🐰", "#E5E7EB", "#FBCFE8", 200, "Unlocked at 200 XP — hops for joy.", "Hop-hop hooray!"),
+  MZ("turtle", "Tobi the Turtle", "turtle", "🐢", "#4ADE80", "#FDE68A", 450, "Unlocked at 450 XP — slow and steady, faithful to the end.", "Shell-ebrate!"),
+  MZ("whale", "Wendy the Whale", "whale", "🐳", "#3B82F6", "#E0F2FE", 800, "Unlocked at 800 XP — remembers Jonah's big adventure.", "Whale done!"),
 ];
 
 export const seedProducts: ProductDoc[] = [

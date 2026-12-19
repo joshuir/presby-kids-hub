@@ -21,6 +21,10 @@ export type FieldType =
   | "ref"
   | "refs"
   | "imageList"
+  /** people with an optional photo: [{ name, role, photo }] (also reads older "Name — role" lines) */
+  | "people"
+  /** video URLs: paste a YouTube / Vimeo link or upload a file */
+  | "videoList"
   /** an ordered list of references (add, reorder, remove) */
   | "orderedRefs"
   /** a file in the private Resource Vault (stores the path plus fileName / fileType / fileSize) */
@@ -267,17 +271,22 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "endTime", label: "End time", type: "time" },
     { key: "location", label: "Venue", type: "text", wide: true },
     { key: "about", label: "About the event", type: "heading" },
-    { key: "description", label: "Short description", type: "textarea", wide: true },
-    { key: "image", label: "Flyer or promotional artwork (shown in a circle)", type: "media" },
+    { key: "description", label: "Short description (cards and calendar)", type: "textarea", wide: true },
+    { key: "details", label: "Full details (shown on the event page — the story, what children will do, who it's for)", type: "textarea", wide: true },
+    { key: "image", label: "Main flyer or artwork (shown in a circle)", type: "media" },
     { key: "logo", label: "Event logo or badge (optional — used in the circle instead of the flyer)", type: "media" },
     { key: "color", label: "Ring colour", type: "color" },
     { key: "people", label: "People & programme", type: "heading" },
-    { key: "hosts", label: "Hosts (one per line: Name — role)", type: "lines", wide: true },
-    { key: "speakers", label: "Speakers & special guests (one per line: Name — role)", type: "lines", wide: true },
+    { key: "hosts", label: "Hosts (name, role and an optional photo)", type: "people", wide: true },
+    { key: "speakers", label: "Speakers & special guests (name, role and an optional photo)", type: "people", wide: true },
     { key: "activities", label: "Programme (one per line: 10:00 — Opening worship)", type: "lines", wide: true },
     { key: "reg", label: "Registration", type: "heading" },
     { key: "registerUrl", label: "Registration link (optional)", type: "text", wide: true },
     { key: "registerInfo", label: "Registration & practical info (cost, ages, what to bring…)", type: "textarea", wide: true },
+    { key: "mediaH", label: "Media", type: "heading", help: "Shown in the event's Flyers, Videos and Downloads sections. Uploads up to 50 MB each; for long videos paste a YouTube link instead." },
+    { key: "flyers", label: "Flyers & promotional pictures", type: "imageList", wide: true },
+    { key: "videos", label: "Promotional videos (upload, or paste YouTube / Vimeo links)", type: "videoList", wide: true },
+    { key: "documents", label: "Downloads (PDF programme, consent form, information pack…)", type: "resources", wide: true },
   ],
   gallery: [
     { key: "title", label: "Album title", type: "text", required: true, wide: true },
@@ -335,7 +344,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
   ],
   mascots: [
     { key: "name", label: "Mascot name", type: "text", required: true },
-    { key: "kind", label: "Character", type: "select", options: ["lamb", "lion", "owl", "bear", "dove", "fox"] },
+    { key: "kind", label: "Character", type: "select", options: ["lamb", "lion", "owl", "bear", "dove", "fox", "bird", "fish", "bee", "bunny", "turtle", "whale"] },
     { key: "emoji", label: "Emoji (used on the leaderboard)", type: "text", help: "Paste an emoji, e.g. 🦁" },
     { key: "color", label: "Body colour", type: "color" },
     { key: "accent", label: "Belly & details colour", type: "color" },

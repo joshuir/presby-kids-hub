@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, CalendarDays, Check, ChevronRight, Clock, Link2, MapPin, Mic2, Share2, Ticket, Users, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, Check, ChevronRight, Clock, FileDown, FileText, Film, Image as ImageIcon, Link2, MapPin, Mic2, Share2, Ticket, Users, X } from "lucide-react";
 import type { EventDoc } from "@/lib/cms/types";
-import { eventPhase, fmtTime, splitPerson, todayISO, type EventPhase } from "@/lib/format";
+import { eventPhase, fmtTime, splitPerson, todayISO, type EventPhase, type PersonEntry } from "@/lib/format";
+import { VideoEmbed } from "@/components/ui/VideoEmbed";
 import { sized } from "@/lib/img";
 import { cn } from "@/lib/cn";
 import { AddToCalendar } from "./EventCard";
@@ -61,18 +62,28 @@ const when = (e: EventDoc) =>
     ? `${new Date(e.date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(e.endDate + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
     : `${fmtTime(e.startTime)}${e.endTime ? ` – ${fmtTime(e.endTime)}` : ""}`;
 
-function Avatars({ people }: { people: string[] }) {
+/** round face: the uploaded photo, or initials */
+function Face({ p, size = "h-10 w-10 text-sm", ring = "" }: { p: PersonEntry; size?: string; ring?: string }) {
+  const { name, photo } = splitPerson(p);
+  return (
+    <span aria-hidden className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full bg-blueBrand-600 font-extrabold text-white", size, ring)}>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={sized(photo, 160, 160)} alt="" loading="lazy" className="h-full w-full object-cover" />
+      ) : (
+        name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")
+      )}
+    </span>
+  );
+}
+
+function Avatars({ people }: { people: PersonEntry[] }) {
   if (!people.length) return null;
   return (
     <span className="flex items-center">
-      {people.slice(0, 4).map((p, i) => {
-        const { name } = splitPerson(p);
-        return (
-          <span key={i} aria-hidden className="-ml-1.5 grid h-7 w-7 place-items-center rounded-full border-2 border-white bg-blueBrand-100 text-[11px] font-extrabold text-blueBrand-700 first:ml-0">
-            {name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}
-          </span>
-        );
-      })}
+      {people.slice(0, 4).map((p, i) => (
+        <Face key={i} p={p} size="h-7 w-7 text-[11px]" ring="-ml-1.5 border-2 border-white first:ml-0 bg-blueBrand-100 !text-blueBrand-700" />
+      ))}
       <span className="ml-2 text-xs font-bold text-ink/55">{people.length === 1 ? splitPerson(people[0]).name : `${splitPerson(people[0]).name} +${people.length - 1}`}</span>
     </span>
   );
@@ -172,7 +183,11 @@ export function EventAgenda({ events }: { events: EventDoc[] }) {
 export function EventDetail({ e, onClose }: { e: EventDoc; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
+  const [zoom, setZoom] = useState<string | null>(null);
   const phase = eventPhase(e);
+  const flyers = (e.flyers ?? []).filter(Boolean);
+  const videos = (e.videos ?? []).map((v) => v.trim()).filter(Boolean);
+  const docs = (e.documents ?? []).filter((d) => d?.url);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -200,7 +215,7 @@ export function EventDetail({ e, onClose }: { e: EventDoc; onClose: () => void }
       /* dismissed */
     }
   };
-  const people = (title: string, list: string[] | undefined, Icon: typeof Users) =>
+  const people = (title: string, list: PersonEntry[] | undefined, Icon: typeof Users) =>
     list?.length ? (
       <section>
         <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-ink/50"><Icon className="h-4 w-4" aria-hidden /> {title}</h3>
@@ -209,7 +224,7 @@ export function EventDetail({ e, onClose }: { e: EventDoc; onClose: () => void }
             const { name, role } = splitPerson(l);
             return (
               <li key={i} className="flex items-center gap-3 rounded-2xl bg-paper p-3">
-                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blueBrand-600 text-sm font-extrabold text-white">{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span>
+                <Face p={l} size="h-12 w-12 text-sm" />
                 <span className="min-w-0"><span className="block font-bold leading-tight">{name}</span>{role ? <span className="block text-sm text-ink/55">{role}</span> : null}</span>
               </li>
             );
@@ -254,6 +269,12 @@ export function EventDetail({ e, onClose }: { e: EventDoc; onClose: () => void }
           </div>
           {e.description ? <p className="mt-6 text-lg leading-8 text-ink/80">{e.description}</p> : null}
           <div className="mt-8 grid gap-8">
+            {e.details ? (
+              <section>
+                <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-ink/50"><BookOpen className="h-4 w-4" aria-hidden /> About this event</h3>
+                <div className="mt-3 whitespace-pre-line text-base leading-7 text-ink/80">{e.details}</div>
+              </section>
+            ) : null}
             {people("Hosted by", e.hosts, Users)}
             {people("Speakers & guests", e.speakers, Mic2)}
             {e.activities?.length ? (
@@ -275,6 +296,45 @@ export function EventDetail({ e, onClose }: { e: EventDoc; onClose: () => void }
                 </ol>
               </section>
             ) : null}
+            {flyers.length ? (
+              <section>
+                <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-ink/50"><ImageIcon className="h-4 w-4" aria-hidden /> Flyers</h3>
+                <ul className={cn("mt-3 grid gap-3", flyers.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
+                  {flyers.map((f, i) => (
+                    <li key={f + i}>
+                      <button type="button" onClick={() => setZoom(f)} className="group block w-full overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10" aria-label={`Open flyer ${i + 1} full size`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={sized(f, 800, 1000)} alt={`${e.title} flyer ${i + 1}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {videos.length ? (
+              <section>
+                <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-ink/50"><Film className="h-4 w-4" aria-hidden /> Videos</h3>
+                <div className="mt-3 grid gap-3">
+                  {videos.map((v, i) => <VideoEmbed key={v + i} url={v} title={`${e.title} video ${i + 1}`} />)}
+                </div>
+              </section>
+            ) : null}
+            {docs.length ? (
+              <section>
+                <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-ink/50"><FileDown className="h-4 w-4" aria-hidden /> Downloads</h3>
+                <ul className="mt-3 grid gap-2">
+                  {docs.map((d, i) => (
+                    <li key={d.url + i}>
+                      <a href={d.url} target="_blank" rel="noreferrer" download className="flex min-h-14 items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-ink/10 hover:ring-blueBrand-300">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FFE8E1] text-[#B43C1F]"><FileText className="h-5 w-5" aria-hidden /></span>
+                        <span className="min-w-0 flex-1"><span className="block truncate font-bold">{d.label || "Download"}</span><span className="block text-xs uppercase tracking-wide text-ink/50">{(d.url.split("?")[0].split(".").pop() || "file").slice(0, 5)}</span></span>
+                        <FileDown className="h-5 w-5 text-blueBrand-700" aria-hidden />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {e.registerInfo || e.registerUrl ? (
               <section className="rounded-2xl bg-white p-5 ring-1 ring-ink/5">
                 <h3 className="flex items-center gap-2 font-display text-xl font-extrabold"><Ticket className="h-5 w-5 text-coral" aria-hidden /> Registration</h3>
@@ -283,6 +343,16 @@ export function EventDetail({ e, onClose }: { e: EventDoc; onClose: () => void }
             ) : null}
           </div>
         </div>
+        {zoom ? (
+          <div className="absolute inset-0 z-20 grid place-items-center bg-ink/85 p-4" role="dialog" aria-label="Flyer" onClick={() => setZoom(null)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={zoom} alt={`${e.title} flyer`} className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl" />
+            <span className="absolute right-3 top-3 flex gap-2">
+              <a href={zoom} download target="_blank" rel="noreferrer" onClick={(ev) => ev.stopPropagation()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink"><FileDown className="h-4 w-4" aria-hidden /> Save</a>
+              <button type="button" onClick={() => setZoom(null)} aria-label="Close flyer" className="grid h-11 w-11 place-items-center rounded-full bg-white text-ink"><X className="h-5 w-5" aria-hidden /></button>
+            </span>
+          </div>
+        ) : null}
         {/* sticky action bar (Meetup) */}
         <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 bg-white/95 px-5 py-3 backdrop-blur">
           <span className="text-sm font-bold text-ink/60">{phase === "completed" ? "This event has finished" : when(e)}</span>

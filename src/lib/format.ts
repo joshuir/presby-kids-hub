@@ -127,8 +127,10 @@ export function eventPhase(e: Pick<EventDoc, "date" | "startTime" | "endTime" | 
   if (now <= end) return "ongoing";
   return "completed";
 }
-/** "Name — role" → { name, role } */
-export const splitPerson = (line: string) => {
-  const [name, ...rest] = line.split(/\s+[—–-]\s+/);
-  return { name: name.trim(), role: rest.join(" — ").trim() };
+export type PersonEntry = string | { name: string; role?: string; photo?: string };
+/** "Name — role" (older events) or { name, role, photo } (events with photos) → { name, role, photo } */
+export const splitPerson = (entry: PersonEntry) => {
+  if (entry && typeof entry === "object") return { name: (entry.name || "").trim(), role: (entry.role || "").trim(), photo: entry.photo || "" };
+  const [name, ...rest] = String(entry ?? "").split(/\s+[—–-]\s+/);
+  return { name: name.trim(), role: rest.join(" — ").trim(), photo: "" };
 };

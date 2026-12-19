@@ -250,6 +250,66 @@ export function FieldEditor({
         </fieldset>
       );
     }
+    case "people": {
+      // older events kept "Name — role" lines: read them as people, save them back as { name, role, photo }
+      const list = (Array.isArray(v) ? v : []).map((x) => {
+        if (x && typeof x === "object") return x as { name: string; role?: string; photo?: string };
+        const [name, ...rest] = String(x).split(/\s+[—–-]\s+/);
+        return { name: name.trim(), role: rest.join(" — ").trim(), photo: "" };
+      });
+      const update = (next: typeof list) => set(field.key, next);
+      return (
+        <div>
+          {label}
+          <ul className="grid gap-2">
+            {list.map((pp, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 ring-1 ring-black/10">
+                <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-blueBrand-100 text-sm font-extrabold text-blueBrand-700">
+                  {pp.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={pp.photo} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    (pp.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("")
+                  )}
+                </span>
+                <input className={cn(input, "min-w-[8rem] flex-1")} value={pp.name} placeholder="Name" aria-label={`Person ${i + 1} name`} onChange={(e) => update(list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                <input className={cn(input, "min-w-[8rem] flex-1")} value={pp.role ?? ""} placeholder="Role (e.g. Guest speaker)" aria-label={`Person ${i + 1} role`} onChange={(e) => update(list.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))} />
+                <UploadButton accept="image/*" label={pp.photo ? "Photo ✓" : "Photo"} onUploaded={(u) => update(list.map((x, j) => (j === i ? { ...x, photo: u } : x)))} />
+                {pp.photo ? <button type="button" onClick={() => update(list.map((x, j) => (j === i ? { ...x, photo: "" } : x)))} className="min-h-11 rounded-full px-3 text-xs font-bold text-ink/60 hover:bg-ink/5">Remove photo</button> : null}
+                <span className="flex gap-1">
+                  <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => { const n = [...list]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; update(n); }} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5 disabled:opacity-30">↑</button>
+                  <button type="button" aria-label="Remove person" onClick={() => update(list.filter((_, j) => j !== i))} className="grid h-11 w-11 place-items-center rounded-full text-red-600 hover:bg-red-50">✕</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => update([...list, { name: "", role: "", photo: "" }])} className="mt-2 min-h-11 rounded-full bg-ink/5 px-4 text-sm font-bold hover:bg-ink/10">+ Add person</button>
+          {help}
+        </div>
+      );
+    }
+    case "videoList": {
+      const list = Array.isArray(v) ? (v as string[]) : [];
+      const update = (next: string[]) => set(field.key, next);
+      return (
+        <div>
+          {label}
+          <ul className="grid gap-2">
+            {list.map((u, i) => (
+              <li key={i} className="flex items-center gap-2">
+                <input className={input} value={u} placeholder="https://youtu.be/… or uploaded file" aria-label={`Video ${i + 1} link`} onChange={(e) => update(list.map((x, j) => (j === i ? e.target.value : x)))} />
+                <button type="button" aria-label="Remove video" onClick={() => update(list.filter((_, j) => j !== i))} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-red-600 hover:bg-red-50">✕</button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => update([...list, ""])} className="min-h-11 rounded-full bg-ink/5 px-4 text-sm font-bold hover:bg-ink/10">+ Paste a link</button>
+            <UploadButton accept="video/*" label="+ Upload video" onUploaded={(u) => update([...list, u])} />
+          </div>
+          {help}
+        </div>
+      );
+    }
     case "imageList": {
       const list = Array.isArray(v) ? (v as string[]) : [];
       return (

@@ -274,8 +274,11 @@ export function PageHero({
   noCrumbs,
   className,
   image,
+  compactArt,
 }: {
   page: string;
+  /** smaller 3D picture on phones, so the page's own content starts sooner (the clothing collection) */
+  compactArt?: boolean;
   /** fallback image when the page has no hero in the CMS (custom pages) */
   image?: string;
   eyebrow?: string;
@@ -323,7 +326,7 @@ export function PageHero({
     </div>
   );
 
-  const Art = <HeroWorldArt page={page} className="mx-auto mt-6 aspect-[1/0.92] w-full max-w-[360px] sm:max-w-[420px] md:mt-0 md:aspect-square md:max-w-none lg:max-w-[600px]" />;
+  const Art = <HeroWorldArt page={page} className={cn("mx-auto aspect-[1/0.92] w-full md:mt-0 md:aspect-square md:max-w-none lg:max-w-[600px]", compactArt ? "mt-2 max-w-[230px] sm:max-w-[300px]" : "mt-6 max-w-[360px] sm:max-w-[420px]")} />;
 
   return (
     <HeroFrame page={page} layout="side" style={shape} className={className} shapes={false}>
