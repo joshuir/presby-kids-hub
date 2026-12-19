@@ -424,14 +424,14 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
           </div>
         ) : null}
       </div>
-      {/* One layout for every card: name (always two lines tall) → price → details → colours, so each row of
-          cards lines up whatever the name or price length (names no longer share a line with the price). */}
+      {/* One layout for every card: category eyebrow → name (always two lines tall) → price → colours pinned to the
+          bottom, so each row of cards lines up whatever the name or price length. */}
       <div className="mt-3 flex flex-1 flex-col">
-        <h3 className="line-clamp-2 min-h-[2.5em] font-display text-[13px] font-extrabold uppercase leading-[1.25] tracking-[0.01em] sm:text-[15px]">
+        <div className="truncate text-[10px] font-bold uppercase tracking-[0.06em] text-ink/50 sm:text-[11px] sm:tracking-[0.14em]">{CATEGORY_LABEL[p.category] ?? p.category} · {p.colorways.length} colour{p.colorways.length === 1 ? "" : "s"}</div>
+        <h3 className="mt-1 line-clamp-2 min-h-[2.4em] text-pretty font-display text-[14px] font-extrabold uppercase leading-[1.2] sm:text-[15px]">
           <button type="button" onClick={() => onOpen(ci)} className="tap text-left uppercase hover:underline">{p.name}</button>
         </h3>
-        <Price p={p} className="mt-1.5 text-sm font-bold tabular-nums" />
-        <div className="mt-1 truncate text-xs text-ink/55">{CATEGORY_LABEL[p.category] ?? p.category} · {p.colorways.length} colour{p.colorways.length === 1 ? "" : "s"}</div>
+        <Price p={p} className="mt-1 text-[15px] font-bold tabular-nums" />
       <div className="mt-auto flex gap-2 pt-3" role="radiogroup" aria-label={`${p.name} colours`}>
         {p.colorways.map((c, i) => (
           <button key={c.name + i} type="button" role="radio" aria-checked={i === ci} aria-label={c.name} title={c.name} onMouseEnter={() => setCi(i)} onClick={() => setCi(i)} className={cn("tap h-5 w-5 rounded-full ring-1 ring-offset-2 transition", i === ci ? "ring-ink" : "ring-ink/15")} style={{ background: c.hex }} />
@@ -607,12 +607,12 @@ export function ShopGrid({ products }: { products: ProductDoc[] }) {
         {/* toolbar */}
         <div className="sticky top-[84px] z-20 -mx-4 mt-6 border-y border-ink/10 bg-white/95 px-4 py-3 glass-bar sm:mx-0 sm:rounded-2xl sm:border sm:px-3">
           <div className="flex flex-wrap items-center gap-2">
-            <label className="relative min-w-0 flex-1 basis-56">
+            <label className="relative min-w-0 flex-1 basis-full sm:basis-56">
               <span className="sr-only">Search the collection</span>
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden />
-              <input type="search" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Search tees, hoodies, colours…" className="h-11 w-full rounded-full bg-paper pl-10 pr-4 text-sm outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+              <input type="search" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Search the collection" className="h-11 w-full rounded-full bg-paper pl-10 pr-4 text-base outline-none sm:text-sm ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
             </label>
-            <button type="button" onClick={() => setSheet(true)} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-extrabold ring-1 ring-ink/20 transition hover:bg-paper lg:hidden" aria-haspopup="dialog">
+            <button type="button" onClick={() => setSheet(true)} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-extrabold ring-1 ring-ink/20 transition hover:bg-paper sm:flex-none lg:hidden" aria-haspopup="dialog">
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> Filters{nFilters ? ` (${nFilters})` : ""}
             </button>
             <Dropdown
@@ -620,7 +620,7 @@ export function ShopGrid({ products }: { products: ProductDoc[] }) {
               hideLabel
               testId="shop-sort"
               align="right"
-              className="w-44 shrink-0 sm:w-52"
+              className="min-w-0 flex-[1.4] sm:w-52 sm:flex-none"
               buttonClassName="!min-h-11 !rounded-full !py-2 text-sm"
               value={sort}
               onChange={setSort}

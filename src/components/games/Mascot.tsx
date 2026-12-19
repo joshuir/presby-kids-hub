@@ -12,13 +12,14 @@ export type Mood = "idle" | "happy" | "sad" | "cheer" | "think" | "wave";
 const EMOJI_KIND: Record<string, MascotKind> = {
   "🐑": "lamb", "🦁": "lion", "🦉": "owl", "🐻": "bear", "🕊️": "dove", "🕊": "dove", "🦊": "fox",
   "🐦": "bird", "🐳": "whale", "🐋": "whale", "🐟": "fish", "🐠": "fish", "🐝": "bee", "🐢": "turtle", "🐰": "bunny", "🐇": "bunny",
+  "🦒": "giraffe", "🦘": "kangaroo", "🐒": "monkey", "🐵": "monkey", "🦓": "zebra", "🐊": "crocodile", "🐦‍⬛": "crow",
 };
 
 /** Emoji the child picks with their own keyboard: worn on the head, face and neck, or held in the hand. */
 export type Outfit = { hat?: string; face?: string; neck?: string; hand?: string };
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const SWIM: MascotKind[] = ["whale", "fish"];
-const BEAKED: MascotKind[] = ["owl", "dove", "bird"];
+const BEAKED: MascotKind[] = ["owl", "dove", "bird", "crow"];
 
 // ---------- colour helpers ----------
 function hexToRgb(h: string) {
@@ -243,6 +244,70 @@ export function Buddy({
             ))}
           </g>
         );
+      case "giraffe":
+        // ossicones (little horns with round tips) and sideways ears
+        return (
+          <g>
+            <path d="M82 50 L78 18" stroke={darken(base, 0.35)} strokeWidth="7" strokeLinecap="round" />
+            <path d="M118 50 L122 18" stroke={darken(base, 0.35)} strokeWidth="7" strokeLinecap="round" />
+            <circle cx="78" cy="15" r="8" fill={darken(base, 0.45)} stroke={line} strokeWidth="2.5" />
+            <circle cx="122" cy="15" r="8" fill={darken(base, 0.45)} stroke={line} strokeWidth="2.5" />
+            <motion.g animate={anim({ rotate: [0, -10, 0] })} transition={{ duration: 3.2, repeat: Infinity }} style={origin("100%", "50%")}>
+              <ellipse cx="38" cy="72" rx="20" ry="9" transform="rotate(-20 38 72)" fill={base} stroke={line} strokeWidth="3" />
+              <ellipse cx="38" cy="72" rx="11" ry="4.5" transform="rotate(-20 38 72)" fill={acc} />
+            </motion.g>
+            <motion.g animate={anim({ rotate: [0, 10, 0] })} transition={{ duration: 3.2, repeat: Infinity, delay: 0.3 }} style={origin("0%", "50%")}>
+              <ellipse cx="162" cy="72" rx="20" ry="9" transform="rotate(20 162 72)" fill={base} stroke={line} strokeWidth="3" />
+              <ellipse cx="162" cy="72" rx="11" ry="4.5" transform="rotate(20 162 72)" fill={acc} />
+            </motion.g>
+          </g>
+        );
+      case "kangaroo":
+        // tall pointed ears and a big tail behind
+        return (
+          <g>
+            <motion.path d="M150 174 C184 174 202 186 206 200 C190 198 172 194 150 192 Z" fill={darken(base, 0.08)} stroke={line} strokeWidth="3" strokeLinejoin="round" animate={anim({ rotate: [0, 4, 0] })} transition={{ duration: 2, repeat: Infinity }} style={origin("0%", "50%")} />
+            <path d="M64 70 C52 40 56 12 66 6 C78 18 84 46 86 62 Z" fill={base} stroke={line} strokeWidth="3" strokeLinejoin="round" />
+            <path d="M136 70 C148 40 144 12 134 6 C122 18 116 46 114 62 Z" fill={base} stroke={line} strokeWidth="3" strokeLinejoin="round" />
+            <path d="M68 60 C62 40 64 22 68 16 C74 28 78 44 78 56 Z" fill={acc} />
+            <path d="M132 60 C138 40 136 22 132 16 C126 28 122 44 122 56 Z" fill={acc} />
+          </g>
+        );
+      case "monkey":
+        // big round ears and a curly tail
+        return (
+          <g>
+            <motion.path d="M160 176 C196 184 204 150 186 140 C172 132 162 148 176 154" fill="none" stroke={darken(base, 0.1)} strokeWidth="9" strokeLinecap="round" animate={anim({ rotate: [0, 8, 0] })} transition={{ duration: 2.4, repeat: Infinity }} style={origin("0%", "100%")} />
+            <circle cx="36" cy="110" r="20" fill={base} stroke={line} strokeWidth="3" />
+            <circle cx="164" cy="110" r="20" fill={base} stroke={line} strokeWidth="3" />
+            <circle cx="38" cy="110" r="11" fill={acc} />
+            <circle cx="162" cy="110" r="11" fill={acc} />
+          </g>
+        );
+      case "zebra":
+        // pointed ears
+        return (
+          <g>
+            <path d="M58 72 L56 30 L88 56 Z" fill={base} stroke={line} strokeWidth="3" strokeLinejoin="round" />
+            <path d="M142 72 L144 30 L112 56 Z" fill={base} stroke={line} strokeWidth="3" strokeLinejoin="round" />
+            <path d="M63 62 L62 42 L78 56 Z" fill={darken(base, 0.75)} opacity=".7" />
+            <path d="M137 62 L138 42 L122 56 Z" fill={darken(base, 0.75)} opacity=".7" />
+          </g>
+        );
+      case "crocodile":
+        // a long tail swishing behind
+        return (
+          <motion.path d="M150 168 C178 166 198 176 206 194 C190 190 172 190 154 188 Z" fill={darken(base, 0.1)} stroke={line} strokeWidth="3" strokeLinejoin="round" animate={anim({ rotate: [0, 6, 0, -4, 0] })} transition={{ duration: 3, repeat: Infinity }} style={origin("0%", "50%")} />
+        );
+      case "crow":
+        // feather tuft and a fanned tail
+        return (
+          <g>
+            <path d="M156 162 L198 156 L194 172 L200 184 L184 188 L158 178 Z" fill={darken(base, 0.25)} stroke={line} strokeWidth="3" strokeLinejoin="round" />
+            <path d="M94 48 C92 30 100 20 108 18 C104 30 106 40 108 48 Z" fill={darken(base, 0.15)} stroke={line} strokeWidth="2.5" strokeLinejoin="round" />
+            <path d="M102 48 C108 34 118 30 124 32 C116 38 112 44 110 50 Z" fill={darken(base, 0.1)} stroke={line} strokeWidth="2.5" strokeLinejoin="round" />
+          </g>
+        );
       case "bunny":
         return (
           <g>
@@ -274,6 +339,47 @@ export function Buddy({
             {[[58, 150], [74, 166], [128, 150], [142, 166], [100, 182]].map(([x, y], i) => <path key={i} d={`M${x - 8} ${y} q8 9 16 0`} />)}
           </g>
         );
+      case "giraffe":
+        return (
+          <g clipPath={`url(#c-${uid})`} fill={darken(base, 0.32)} opacity=".75">
+            {[[58, 84, 11], [146, 92, 12], [46, 150, 13], [154, 156, 11], [70, 182, 9], [132, 186, 10], [100, 62, 8]].map(([x, y, r], i) => (
+              <path key={i} d={`M${x - r} ${y} q${r * 0.4} ${-r} ${r} ${-r * 0.9} q${r * 1.1} ${r * 0.2} ${r} ${r * 1.1} q${-r * 0.3} ${r} ${-r * 1.1} ${r * 0.8} q${-r * 0.9} ${-r * 0.2} ${-r * 0.9} ${-r} Z`} />
+            ))}
+          </g>
+        );
+      case "zebra":
+        return (
+          <g clipPath={`url(#c-${uid})`} fill="none" stroke={darken(base, 0.82)} strokeWidth="7" strokeLinecap="round" opacity=".85">
+            {[60, 78].map((y) => <path key={y} d={`M80 ${y} q20 -8 40 0`} />)}
+            {[96, 120, 146, 172].map((y, i) => (
+              <g key={y}>
+                <path d={`M26 ${y} q14 ${6 + i} 24 ${14 + i}`} />
+                <path d={`M174 ${y} q-14 ${6 + i} -24 ${14 + i}`} />
+              </g>
+            ))}
+          </g>
+        );
+      case "crocodile":
+        return (
+          <g fill={darken(base, 0.18)} opacity=".7" clipPath={`url(#c-${uid})`}>
+            {[[52, 96], [148, 96], [42, 130], [158, 130], [52, 168], [148, 168]].map(([x, y], i) => <rect key={i} x={x - 7} y={y - 5} width="14" height="10" rx="4" />)}
+          </g>
+        );
+      case "kangaroo":
+        // a pouch with a little joey peeking out
+        return (
+          <g>
+            <path d="M74 166 q26 20 52 0" fill="none" stroke={darken(acc, 0.3)} strokeWidth="3" strokeLinecap="round" />
+            <motion.g animate={anim({ y: [2, -3, 2] })} transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}>
+              <path d="M92 160 l-3 -12 l7 8 Z M108 160 l3 -12 l-7 8 Z" fill={base} stroke={line} strokeWidth="1.5" strokeLinejoin="round" />
+              <circle cx="100" cy="164" r="10" fill={base} stroke={line} strokeWidth="2" />
+              <circle cx="96.5" cy="163" r="1.8" fill="#0B1530" />
+              <circle cx="103.5" cy="163" r="1.8" fill="#0B1530" />
+              <ellipse cx="100" cy="167.5" rx="2" ry="1.4" fill="#3B2316" />
+            </motion.g>
+            <path d="M74 166 q26 20 52 0 v8 q-26 16 -52 0 Z" fill={acc} />
+          </g>
+        );
       case "whale":
         return (
           <g fill="none" stroke={darken(acc, 0.25)} strokeWidth="2.5" strokeLinecap="round">
@@ -296,6 +402,22 @@ export function Buddy({
           <circle cx="140" cy="17" r="6" fill={darken(base, 0.75)} />
         </g>
       );
+    if (kind === "zebra")
+      return (
+        <motion.g animate={anim({ rotate: [0, -3, 0, 3, 0] })} transition={{ duration: 2.8, repeat: Infinity }} style={origin("50%", "100%")}>
+          {[76, 86, 96, 106, 116, 126].map((x, i) => (
+            <path key={x} d={`M${x - 6} ${48 - (i === 2 || i === 3 ? 2 : 0)} L${x} ${30 - (i === 2 || i === 3 ? 6 : 0)} L${x + 6} ${48 - (i === 2 || i === 3 ? 2 : 0)} Z`} fill={i % 2 ? darken(base, 0.82) : lighten(base, 0.3)} stroke={darken(base, 0.82)} strokeWidth="2" strokeLinejoin="round" />
+          ))}
+        </motion.g>
+      );
+    if (kind === "crocodile")
+      return (
+        <g fill={darken(base, 0.2)} stroke={line} strokeWidth="2.5" strokeLinejoin="round">
+          {[72, 88, 104, 120].map((x) => <path key={x} d={`M${x - 7} 50 L${x + 1} 38 L${x + 9} 50 Z`} transform={`translate(${x === 72 ? 2 : x === 120 ? -2 : 0} ${x === 72 || x === 120 ? 4 : 0})`} />)}
+        </g>
+      );
+    if (kind === "monkey")
+      return <path d="M88 46 C92 36 100 34 104 40 C100 38 96 42 98 48" fill="none" stroke={darken(base, 0.3)} strokeWidth="4" strokeLinecap="round" />;
     if (kind === "whale")
       return (
         <motion.g animate={anim({ y: [6, -4, 6], opacity: [0.4, 1, 0.4] })} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
@@ -325,7 +447,7 @@ export function Buddy({
   ) : null;
 
   const armShape = (side: "l" | "r") => {
-    const wing = kind === "owl" || kind === "dove" || kind === "bird";
+    const wing = kind === "owl" || kind === "dove" || kind === "bird" || kind === "crow";
     if (SWIM.includes(kind) || kind === "turtle")
       return <path d={side === "l" ? "M44 132 C22 136 14 156 22 168 C34 170 46 156 52 140 Z" : "M156 132 C178 136 186 156 178 168 C166 170 154 156 148 140 Z"} fill={kind === "turtle" ? base : darken(base, 0.1)} stroke={line} strokeWidth="3" strokeLinejoin="round" />;
     return wing ? (
@@ -382,8 +504,8 @@ export function Buddy({
       <motion.g key={mood} animate={anim(BODY[mood])} style={origin("50%", "100%")}>
         {ears}
         {/* feet */}
-        {SWIM.includes(kind) ? null : kind === "bird" ? (
-          <g stroke="#F59E0B" strokeWidth="4" strokeLinecap="round" fill="none">
+        {SWIM.includes(kind) ? null : kind === "bird" || kind === "crow" ? (
+          <g stroke={kind === "crow" ? "#475569" : "#F59E0B"} strokeWidth="4" strokeLinecap="round" fill="none">
             <path d="M84 190 v14 M78 206 l6 -2 l6 2" /><path d="M116 190 v14 M110 206 l6 -2 l6 2" />
           </g>
         ) : (
@@ -409,7 +531,21 @@ export function Buddy({
         )}
         {markings}
         {/* muzzle */}
-        {kind === "bear" || kind === "fox" || kind === "lion" ? <ellipse cx="100" cy="138" rx="24" ry="17" fill={kind === "fox" ? "#fff" : acc} /> : null}
+        {kind === "bear" || kind === "fox" || kind === "lion" || kind === "kangaroo" ? <ellipse cx="100" cy="138" rx="24" ry="17" fill={kind === "fox" ? "#fff" : acc} /> : null}
+        {kind === "monkey" ? (
+          // heart-shaped face around the eyes and muzzle
+          <path d="M100 96 C88 80 52 82 54 112 C55 130 70 150 100 154 C130 150 145 130 146 112 C148 82 112 80 100 96 Z" fill={acc} />
+        ) : null}
+        {kind === "giraffe" || kind === "zebra" ? <ellipse cx="100" cy="140" rx="30" ry="20" fill={kind === "zebra" ? darken(base, 0.55) : lighten(acc, 0.1)} opacity={kind === "zebra" ? 0.9 : 1} /> : null}
+        {kind === "crocodile" ? (
+          <g>
+            <ellipse cx="100" cy="140" rx="40" ry="20" fill={lighten(base, 0.18)} stroke={line} strokeWidth="2.5" />
+            <circle cx="90" cy="128" r="2.6" fill={darken(base, 0.6)} />
+            <circle cx="110" cy="128" r="2.6" fill={darken(base, 0.6)} />
+            {/* friendly little teeth along the grin */}
+            {[80, 90, 110, 120].map((x) => <path key={x} d={`M${x - 3} ${x < 100 ? 147 : 147} l3 5 l3 -5 Z`} fill="#fff" stroke={line} strokeWidth="1" />)}
+          </g>
+        ) : null}
         {/* arms */}
         <motion.g animate={anim(ARM_L[mood])} style={origin("70%", "8%")}>{armShape("l")}</motion.g>
         <motion.g animate={anim(ARM_R[mood])} style={origin("30%", "8%")}>
@@ -442,8 +578,13 @@ export function Buddy({
         </g>
         {/* nose / beak */}
         {BEAKED.includes(kind) ? (
-          <path d="M92 124 L108 124 L100 138 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="2.5" strokeLinejoin="round" />
-        ) : (
+          <path d="M92 124 L108 124 L100 138 Z" fill={kind === "crow" ? "#64748B" : "#F59E0B"} stroke={kind === "crow" ? "#334155" : "#B45309"} strokeWidth="2.5" strokeLinejoin="round" />
+        ) : kind === "giraffe" || kind === "zebra" ? (
+          <g fill={kind === "zebra" ? "#0B1530" : "#3B2316"}>
+            <ellipse cx="91" cy="132" rx="3.2" ry="4" />
+            <ellipse cx="109" cy="132" rx="3.2" ry="4" />
+          </g>
+        ) : kind === "crocodile" ? null : (
           <ellipse cx="100" cy="128" rx={kind === "lamb" ? 6 : 8} ry={kind === "lamb" ? 4 : 6} fill="#3B2316" />
         )}
         {/* cheeks */}

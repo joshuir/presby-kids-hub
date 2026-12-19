@@ -199,8 +199,9 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     { tab: "home", tap: "back", say: "Back to Home", when: () => !!current?.activitySteps?.length },
     { tab: "feed", tap: "tab-feed", say: "Feed: photos and news from the classes" },
     { tab: "feed", tap: "like", say: "Love a post", when: () => !!post },
-    { tab: "feed", tap: "comments", say: "Comments are checked by an admin before they appear", when: () => !!post },
-    { tab: "feed", tap: "close-sheet", say: "Close the comments", when: () => !!post },
+    // not on the blog (compact): the page has real comments, and a comments panel opening by itself next to them looked like a bug
+    { tab: "feed", tap: "comments", say: "Comments are checked by an admin before they appear", when: () => !!post && !compact },
+    { tab: "feed", tap: "close-sheet", say: "Close the comments", when: () => !!post && !compact },
     { tab: "games", tap: "tab-games", say: "Games: quick Bible quizzes" },
     { tab: "games", tap: "right", say: "Pick an answer to earn XP and keep the streak" },
     { tab: "games", tap: "next", say: "On to the next question" },

@@ -142,7 +142,8 @@ export type UnitDoc = BaseDoc & {
   status: Status;
 };
 
-export type MascotKind = "lamb" | "lion" | "owl" | "bear" | "dove" | "fox" | "bird" | "whale" | "fish" | "bee" | "turtle" | "bunny";
+export type MascotKind = "lamb" | "lion" | "owl" | "bear" | "dove" | "fox" | "bird" | "whale" | "fish" | "bee" | "turtle" | "bunny"
+  | "giraffe" | "kangaroo" | "monkey" | "zebra" | "crocodile" | "crow";
 
 export type MascotDoc = BaseDoc & {
   name: string;

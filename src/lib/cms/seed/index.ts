@@ -33,6 +33,13 @@ export const seedMascots: MascotDoc[] = [
   MZ("bunny", "Benny the Bunny", "bunny", "🐰", "#E5E7EB", "#FBCFE8", 200, "Unlocked at 200 XP — hops for joy.", "Hop-hop hooray!"),
   MZ("turtle", "Tobi the Turtle", "turtle", "🐢", "#4ADE80", "#FDE68A", 450, "Unlocked at 450 XP — slow and steady, faithful to the end.", "Shell-ebrate!"),
   MZ("whale", "Wendy the Whale", "whale", "🐳", "#3B82F6", "#E0F2FE", 800, "Unlocked at 800 XP — remembers Jonah's big adventure.", "Whale done!"),
+  // 19 Dec 2026 (second round)
+  MZ("giraffe", "Gigi the Giraffe", "giraffe", "🦒", "#F6C453", "#FEF3C7", 0, "Tall enough to see God's whole wide world.", "Head over heels!"),
+  MZ("monkey", "Momo the Monkey", "monkey", "🐒", "#8B5A3C", "#E8C9A8", 0, "Swings into every story with a big grin.", "Ooh-ooh hooray!"),
+  MZ("zebra", "Ziggy the Zebra", "zebra", "🦓", "#F8FAFC", "#E2E8F0", 100, "Unlocked at 100 XP — every stripe made by God.", "Stripe-tastic!"),
+  MZ("kangaroo", "Kara the Kangaroo", "kangaroo", "🦘", "#C98A55", "#F5DEC4", 250, "Unlocked at 250 XP — carries her little joey everywhere.", "Hop to it!"),
+  MZ("crow", "Corbin the Crow", "crow", "🐦‍⬛", "#334155", "#94A3B8", 350, "Unlocked at 350 XP — like the ravens God sent to feed Elijah.", "Caw-some!"),
+  MZ("crocodile", "Coco the Crocodile", "crocodile", "🐊", "#4ADE80", "#DCFCE7", 500, "Unlocked at 500 XP — a gentle smile, very snappy answers.", "Snap-tastic!"),
 ];
 
 export const seedProducts: ProductDoc[] = [

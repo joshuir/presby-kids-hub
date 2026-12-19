@@ -361,7 +361,7 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
   ],
   mascots: [
     { key: "name", label: "Mascot name", type: "text", required: true },
-    { key: "kind", label: "Character", type: "select", options: ["lamb", "lion", "owl", "bear", "dove", "fox", "bird", "fish", "bee", "bunny", "turtle", "whale"] },
+    { key: "kind", label: "Character", type: "select", options: ["lamb", "lion", "owl", "bear", "dove", "fox", "bird", "fish", "bee", "bunny", "turtle", "whale", "giraffe", "monkey", "zebra", "kangaroo", "crow", "crocodile"] },
     { key: "emoji", label: "Emoji (used on the leaderboard)", type: "text", help: "Paste an emoji, e.g. 🦁" },
     { key: "color", label: "Body colour", type: "color" },
     { key: "accent", label: "Belly & details colour", type: "color" },

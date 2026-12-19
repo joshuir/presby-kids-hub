@@ -2,6 +2,7 @@
 
 import { allowComments } from "@/lib/switches";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Clock, MessageCircle, Pencil, Send, ShieldCheck, Trash2, X } from "lucide-react";
 import { addComment, deleteComment, editComment, getComments, myComments, type CommentItem } from "@/lib/cms/client";
@@ -142,7 +143,7 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
           <form onSubmit={submit} className="mt-4 grid gap-2">
             {s.commentsNote ? <p className="text-xs leading-5 text-ink/55">{s.commentsNote}</p> : null}
             <label className="sr-only" htmlFor={`cn-${postId}`}>Your name</label>
-            <input id={`cn-${postId}`} required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name (e.g. Ama's mum)" className="h-11 rounded-xl bg-paper px-3.5 text-[15px] outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+            <input id={`cn-${postId}`} required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name (e.g. Ama's mum)" className="h-11 rounded-xl bg-paper px-3.5 text-base outline-none sm:text-[15px] ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
             <div className="relative">
               <label className="sr-only" htmlFor={`ct-${postId}`}>Comment</label>
               <textarea
@@ -155,7 +156,7 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Write a kind comment…"
-                className="w-full resize-none rounded-xl bg-paper px-3.5 py-3 pr-14 text-[15px] outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500"
+                className="w-full resize-none rounded-xl bg-paper px-3.5 py-3 pr-14 text-base outline-none sm:text-[15px] ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500"
               />
               <button type="submit" disabled={state === "sending" || text.trim().length < 2 || !name.trim()} aria-label="Send comment" className="absolute bottom-3 right-2 grid h-10 w-10 place-items-center rounded-full bg-blueBrand-600 text-white transition disabled:opacity-40">
                 <Send className="h-4 w-4" aria-hidden />
@@ -195,7 +196,7 @@ function OwnTools({ id, body, editing, draft, setEditing, setDraft, onDone }: { 
     return (
       <div className="mt-2">
         <label className="sr-only" htmlFor={`ce-${id}`}>Edit your comment</label>
-        <textarea id={`ce-${id}`} value={draft} maxLength={600} rows={2} onChange={(e) => setDraft(e.target.value)} className="w-full rounded-xl bg-paper px-3 py-2 text-[15px] outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+        <textarea id={`ce-${id}`} value={draft} maxLength={600} rows={2} onChange={(e) => setDraft(e.target.value)} className="w-full rounded-xl bg-paper px-3 py-2 text-base sm:text-[15px] outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
         <div className="mt-1 flex flex-wrap items-center gap-1">
           <button type="button" disabled={busy || draft.trim().length < 2} onClick={() => go(() => editComment(id, draft.trim()))} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-blueBrand-600 px-3 text-sm font-bold text-white disabled:opacity-50"><Check className="h-4 w-4" aria-hidden /> Save</button>
           <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-paper px-3 text-sm font-bold"><X className="h-4 w-4" aria-hidden /> Cancel</button>
@@ -223,20 +224,36 @@ function OwnTools({ id, body, editing, draft, setEditing, setDraft, onDone }: { 
 
 /** Phones: comments open in a bottom sheet so the feed keeps its place. */
 export function CommentSheet({ postId, open, onClose, onCount, title }: { postId: string; open: boolean; onClose: () => void; onCount?: (n: number) => void; title?: string }) {
+  // the latest close handler, so a parent re-render (e.g. the comment count arriving) never re-runs the open/close effect
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the portal target (document.body) only exists after hydration
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // remember what opened the sheet so focus goes back there when it closes
+    const opener = document.activeElement as HTMLElement | null;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     window.addEventListener("keydown", k);
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", k);
-      document.body.style.overflow = "";
+      document.body.style.overflow = prev;
+      opener?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
-  return (
+  }, [open]);
+  // Drawn at the top of the page (portal), not inside the post card: a card's press effect on touch screens
+  // (transform: scale) made a fixed panel inside it jump under the finger, so taps on "Close" missed and the
+  // sheet seemed impossible to dismiss.
+  if (!mounted) return null;
+  return createPortal(
     <AnimatePresence>
       {open ? (
-        <motion.div className="fixed inset-0 z-[85] flex items-end bg-ink/50 sm:items-center sm:justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="fixed inset-0 z-[85] flex items-end bg-ink/50 sm:items-center sm:justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => closeRef.current()}>
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -251,7 +268,7 @@ export function CommentSheet({ postId, open, onClose, onCount, title }: { postId
             <div className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-ink/15 sm:hidden" aria-hidden />
             <div className="flex items-center justify-between gap-3 border-b border-ink/5 px-5 py-3">
               <h2 className="flex items-center gap-2 font-display text-lg font-extrabold"><MessageCircle className="h-5 w-5" aria-hidden /> {title ?? "Comments"}</h2>
-              <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-paper" aria-label="Close comments"><X className="h-5 w-5" aria-hidden /></button>
+              <button type="button" onClick={() => closeRef.current()} className="grid h-11 w-11 place-items-center rounded-full bg-paper" aria-label="Close comments"><X className="h-5 w-5" aria-hidden /></button>
             </div>
             <div className={cn("overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4")}>
               <CommentThread postId={postId} onCount={onCount} autoFocus />
@@ -259,6 +276,7 @@ export function CommentSheet({ postId, open, onClose, onCount, title }: { postId
           </motion.div>
         </motion.div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

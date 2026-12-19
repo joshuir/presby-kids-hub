@@ -285,9 +285,11 @@ export function CollectionShowcase({
             <ChevronRight className="h-5 w-5" aria-hidden />
           </button>
 
-          <div className="relative flex items-start gap-2 sm:gap-6">
+          {/* phones: the colour tags sit in a centred row under the garment, so the garment, name, price and arrows
+              share one centre line; from sm the tags hang beside the garment on strings */}
+          <div className="relative flex flex-col items-center sm:flex-row sm:items-start sm:gap-6">
             {/* hanger + garment */}
-            <div ref={hangerRef} className="relative w-[min(56vw,380px)]" style={{ transformOrigin: "50% 0%" }}>
+            <div ref={hangerRef} className="relative w-[min(58vw,380px)]" style={{ transformOrigin: "50% 0%" }}>
               {photoMode ? (
                 <div ref={garmentRef} className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.6rem] bg-white shadow-[0_30px_60px_-25px_rgba(0,0,0,.4)] ring-1 ring-black/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -307,10 +309,10 @@ export function CollectionShowcase({
             </div>
 
             {/* colour tags */}
-            <div ref={tagsRef} className="mt-8 flex gap-2 sm:mt-12 sm:gap-3" role="radiogroup" aria-label="Colour">
+            <div ref={tagsRef} className="mt-4 flex flex-wrap justify-center gap-2 sm:mt-12 sm:flex-nowrap sm:gap-3" role="radiogroup" aria-label="Colour">
               {product.colorways.map((c, i) => (
                 <div key={c.name + i} className="flex flex-col items-center" style={{ transformOrigin: "50% 0%" }}>
-                  <span className="h-6 w-px bg-black/50 sm:h-10" aria-hidden />
+                  <span className="hidden w-px bg-black/50 sm:block sm:h-10" aria-hidden />
                   <button
                     type="button"
                     role="radio"
@@ -319,15 +321,15 @@ export function CollectionShowcase({
                     title={c.name}
                     onClick={() => pickColor(i)}
                     className={cn(
-                      "relative grid h-16 w-8 place-items-center rounded-[6px] shadow-md ring-1 ring-black/15 transition sm:h-24 sm:w-11",
+                      "relative grid h-11 min-w-11 place-items-center rounded-full px-3.5 shadow-md ring-1 ring-black/15 transition sm:h-24 sm:w-11 sm:min-w-0 sm:rounded-[6px] sm:px-0",
                       i === colorIdx ? "-translate-y-1 ring-2 ring-black" : "hover:-translate-y-0.5",
                     )}
                     style={{ background: c.tagHex || c.hex }}
                   >
-                    <span className="absolute top-1.5 h-2 w-2 rounded-full bg-[#EEEDE8] ring-1 ring-black/20" />
+                    <span className="absolute top-1.5 hidden h-2 w-2 rounded-full bg-[#EEEDE8] ring-1 ring-black/20 sm:block" />
                     <span
-                      className="mt-3 text-[8px] font-black uppercase tracking-widest sm:text-[9px]"
-                      style={{ writingMode: "vertical-rl", color: inkOn(c.tagHex || c.hex) }}
+                      className="text-[10px] font-black uppercase tracking-widest sm:mt-3 sm:text-[9px] sm:[writing-mode:vertical-rl]"
+                      style={{ color: inkOn(c.tagHex || c.hex) }}
                     >
                       {c.name}
                     </span>
@@ -340,8 +342,8 @@ export function CollectionShowcase({
 
         {/* info */}
         <div ref={titleRef} className="mt-4 flex flex-col items-center gap-3 text-center">
-          <h2 className="flex min-h-[2.6em] items-center font-display text-lg font-extrabold uppercase leading-tight tracking-wide sm:min-h-0 sm:text-2xl">{product.name}</h2>
-          <div className="text-sm font-semibold text-black/70">
+          <h2 className="flex min-h-[2.5em] max-w-[22ch] items-center justify-center text-balance font-display text-xl font-extrabold uppercase leading-[1.15] tracking-wide sm:min-h-0 sm:max-w-none sm:text-2xl">{product.name}</h2>
+          <div className="text-sm font-semibold tabular-nums text-black/70">
             {money(product)} · <span className={cn("rounded-full px-2 py-0.5 text-xs", avail.tone)}>{avail.label}</span>
           </div>
           {/* kept in the layout (just hidden) when there is no back photo, so rotating products never shifts the page */}
