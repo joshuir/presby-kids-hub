@@ -7,7 +7,7 @@ import { track } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
-import { BookOpen, Check, Crown, Flame, Gamepad2, Heart, Lock, Star, Trophy, X, Zap } from "lucide-react";
+import { BookOpen, Check, ChevronDown, ChevronUp, Crown, Flame, Gamepad2, Heart, Lock, Star, Trophy, X, Zap } from "lucide-react";
 import { Arcade } from "./Arcade";
 import { getLeaderboard, getPublic, submitScore as saveScore } from "@/lib/cms/client";
 import type { UnitDoc } from "@/lib/cms/types";
@@ -69,6 +69,15 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
   const [m, setM] = useState(mascots.find((x) => x.id === initial.mascotId) ?? mascots[0]);
   const [color, setColor] = useState(initial.mascotColor || m?.color || "#F59E0B");
   const [acc, setAcc] = useState(initial.accessory);
+  const [allMascots, setAllMascots] = useState(false);
+  // when the list is collapsed, a chosen mascot from further down moves into the last always-visible slot
+  const shownMascots = (() => {
+    const at = mascots.findIndex((x) => x.id === m?.id);
+    if (allMascots || at < 6) return mascots;
+    const rest = mascots.filter((_, i) => i !== at);
+    return [...rest.slice(0, 5), mascots[at], ...rest.slice(5)];
+  })();
+  const mascotHead = useRef<HTMLDivElement>(null);
   const [accent, setAccent] = useState(initial.mascotAccent ?? "");
   const [outfit, setOutfit] = useState<Outfit>(initial.outfit ?? {});
   const [age, setAge] = useState<AgeGroup | undefined>(initial.ageGroup);
@@ -84,9 +93,13 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
           <input aria-label="Your name" value={name} maxLength={20} onChange={(e) => setName(e.target.value.replace(/[<>]/g, ""))} placeholder="e.g. Kofi (or leave blank)" className="h-12 w-full min-w-0 rounded-2xl bg-paper px-4 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
         </label>
         <div className="mt-5"><AgePicker value={age} onChange={setAge} /></div>
-        <div className="mt-5 text-sm font-bold">Mascot</div>
-        <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
-          {mascots.map((x) => {
+        <div className="mt-5 flex items-baseline justify-between gap-3" ref={mascotHead}>
+          <span className="text-sm font-bold">Mascot</span>
+          <span className="text-xs font-semibold tabular-nums text-ink/50">{mascots.filter((x) => x.unlockXp <= initial.xp).length} of {mascots.length} unlocked</span>
+        </div>
+        {/* Collapsed: 2 rows on phones (8), 1 row from sm (6); the chosen mascot is always among them. */}
+        <div id="mascot-grid" className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
+          {shownMascots.map((x, i) => {
             const locked = x.unlockXp > initial.xp;
             return (
               <button
@@ -99,7 +112,14 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
                   setM(x);
                   setColor(x.color);
                 }}
-                className={cn("relative grid aspect-square place-items-center rounded-2xl transition", m?.id === x.id ? "bg-blueBrand-600 shadow-[0_4px_0_#173EA8]" : "bg-paper hover:bg-sky-soft", locked && "opacity-40 grayscale")}
+                className={cn(
+                  "relative grid aspect-square place-items-center rounded-2xl transition",
+                  m?.id === x.id ? "bg-blueBrand-600 shadow-[0_4px_0_#173EA8]" : "bg-paper hover:bg-sky-soft",
+                  locked && "opacity-40 grayscale",
+                  !allMascots && i >= 6 && "sm:hidden",
+                  !allMascots && i >= 8 && "hidden",
+                  allMascots && i >= 6 && "animate-[fade-in_.3s_ease_backwards]",
+                )}
               >
                 <Buddy kind={(x as { kind?: Parameters<typeof Buddy>[0]["kind"] }).kind ?? "lion"} color={x.color} accent={(x as { accent?: string }).accent} size={58} look={false} mood={m?.id === x.id ? "happy" : "idle"} />
                 {locked ? <span className="absolute bottom-1 text-[10px] font-extrabold text-ink">{x.unlockXp} XP</span> : null}
@@ -107,6 +127,30 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
             );
           })}
         </div>
+        {mascots.length > 6 ? (
+          <button
+            type="button"
+            aria-expanded={allMascots}
+            aria-controls="mascot-grid"
+            onClick={() => {
+              const next = !allMascots;
+              setAllMascots(next);
+              // collapsing a long list: keep the "Mascot" heading in view instead of leaving the reader far below it
+              if (!next) requestAnimationFrame(() => {
+                const h = mascotHead.current;
+                if (h && h.getBoundingClientRect().top < 80) h.scrollIntoView({ block: "start", behavior: "smooth" });
+              });
+            }}
+            className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl text-sm font-extrabold text-blueBrand-700 ring-1 ring-ink/10 transition hover:bg-sky-soft"
+          >
+            {allMascots ? <>Show less <ChevronUp size={16} aria-hidden="true" /></> : (
+              <>
+                Show all {mascots.length} mascots <span className="font-semibold text-ink/50 sm:hidden">({Math.max(0, mascots.length - 8)} more)</span>
+                <span className="hidden font-semibold text-ink/50 sm:inline">({mascots.length - 6} more)</span> <ChevronDown size={16} aria-hidden="true" />
+              </>
+            )}
+          </button>
+        ) : null}
         <div className="mt-5">
           <MascotStudio color={color} accent={accent} outfit={outfit} swatches={m ? [m.color, ...MASCOT_COLORS.filter((c) => c.toLowerCase() !== m.color.toLowerCase())] : MASCOT_COLORS} onColor={setColor} onAccent={setAccent} onOutfit={setOutfit} />
         </div>
