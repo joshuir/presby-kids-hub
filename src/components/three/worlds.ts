@@ -788,6 +788,7 @@ const BASES = {
   gallery: "frames",
   resources: "books",
   games: "trophy",
+  videos: "frames",
   contact: "plane",
   collection: "tee",
   safeguarding: "shield",

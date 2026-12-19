@@ -20,11 +20,12 @@ export type CollectionName =
   | "heroes"
   | "blocks"
   | "custompages"
-  | "resources";
+  | "resources"
+  | "videos";
 
 export const COLLECTIONS: CollectionName[] = [
   "classes", "lessons", "questions", "units", "mascots", "products", "leaderboard",
-  "settings", "teachers", "posts", "events", "gallery", "faqs", "milestones", "heroes", "blocks", "custompages", "resources",
+  "settings", "teachers", "posts", "events", "gallery", "faqs", "milestones", "heroes", "blocks", "custompages", "resources", "videos",
 ];
 
 export type BaseDoc = {
@@ -102,6 +103,30 @@ export type QuestionDoc = BaseDoc & {
   options: string[];
   /** shown after answering, e.g. the verse */
   explain?: string;
+  /** set for "Watch & learn" questions: they belong to one video and stay out of the games */
+  videoId?: string;
+  /** "ai" = drafted by AI from the video summary (a teacher must check and publish it) */
+  source?: "ai" | "teacher";
+  status: Status;
+};
+
+/** A Bible video for "Watch & learn": watch it, then answer questions about this video only. */
+export type VideoDoc = BaseDoc & {
+  title: string;
+  /** YouTube / Vimeo link or an uploaded video file */
+  url: string;
+  poster?: string;
+  description: string;
+  story?: string;
+  ref?: string;
+  testament?: "OT" | "NT";
+  /** who it's for: littles / explorers / champions / all */
+  ageGroup?: string;
+  /** minutes, shown on the card */
+  minutes?: number;
+  /** teacher-only: the summary or transcript the AI uses to draft questions (not shown publicly) */
+  summary?: string;
+  order: number;
   status: Status;
 };
 
@@ -596,7 +621,9 @@ export type DocFor<C extends CollectionName> = C extends "classes"
                                 ? CustomPageDoc
                                 : C extends "resources"
                                   ? ResourceDoc
-                                  : LeaderboardDoc;
+                                  : C extends "videos"
+                                    ? VideoDoc
+                                    : LeaderboardDoc;
 /** Content is live when published, or scheduled with a publish time in the past. */
 export function isLive(doc: { status?: Status; publishAt?: string }, now = Date.now()) {
   if (doc.status === "published") return true;

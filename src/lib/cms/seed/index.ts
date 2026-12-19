@@ -218,6 +218,7 @@ export const SEEDS: Record<CollectionName, Array<{ id: string }>> = {
   blocks: seedBlocks,
   custompages: seedCustomPages,
   resources: [],
+  videos: [], // added by the ministry in the CMS (Kids Zone → Watch & learn)
   settings: seedSettings,
   teachers: seedTeachers,
   posts: seedPosts,

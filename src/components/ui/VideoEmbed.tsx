@@ -1,6 +1,6 @@
 "use client";
 
-function youTubeId(url: string) {
+export function youTubeId(url: string) {
   const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
   return m?.[1] ?? null;
 }

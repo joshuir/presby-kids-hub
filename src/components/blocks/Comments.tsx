@@ -3,8 +3,8 @@
 import { allowComments } from "@/lib/switches";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircle, Send, ShieldCheck, X } from "lucide-react";
-import { addComment, getComments, type CommentItem } from "@/lib/cms/client";
+import { Check, Clock, MessageCircle, Pencil, Send, ShieldCheck, Trash2, X } from "lucide-react";
+import { addComment, deleteComment, editComment, getComments, myComments, type CommentItem } from "@/lib/cms/client";
 import { initials, useSettings } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -33,6 +33,15 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
   const [err, setErr] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
   const open = s.commentsOpen !== "no";
+  // this device's own comments on this post (edit / delete, like WhatsApp); quietly empty if the server can't say
+  const [mine, setMine] = useState<Awaited<ReturnType<typeof myComments>>>([]);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [draft, setDraft] = useState("");
+  const loadMine = () => myComments().then((m) => setMine((m ?? []).filter((c) => c.postId === postId))).catch(() => setMine([]));
+  const reload = () => {
+    getComments(postId).then((c) => { setItems(c); onCount?.(c.length); }).catch(() => {});
+    void loadMine();
+  };
 
   useEffect(() => {
     let alive = true;
@@ -43,6 +52,7 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
         onCount?.(c.length);
       })
       .catch(() => alive && setItems([]));
+    void loadMine();
     try {
       setName(localStorage.getItem("cm-comment-name") ?? "");
     } catch {}
@@ -67,6 +77,7 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
       } catch {}
       setText("");
       setState("sent");
+      void loadMine();
     } catch (x) {
       setErr((x as Error).message || "Couldn't send — please try again.");
       setState("error");
@@ -87,6 +98,7 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
                   <div className="text-sm font-bold">{c.name} <span className="font-normal text-ink/45">· {ago(c.createdAt)}</span></div>
                   <p className="mt-0.5 whitespace-pre-wrap text-[15px] leading-6 text-ink/80">{c.body}</p>
                 </div>
+                {mine.some((m) => m.id === c.id) ? <OwnTools id={c.id} body={c.body} editing={editing} draft={draft} setEditing={setEditing} setDraft={setDraft} onDone={reload} /> : null}
                 {c.reply ? (
                   <div className="ml-4 mt-2 flex gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -105,6 +117,17 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
         <p className="py-2 text-sm text-ink/55">No comments yet — be the first to encourage our teachers.</p>
       )}
 
+      {mine.filter((m) => m.status !== "approved").length ? (
+        <ul className="mt-4 grid gap-2" aria-label="Your comments waiting for a check">
+          {mine.filter((m) => m.status !== "approved").map((m) => (
+            <li key={m.id} className="rounded-2xl border-2 border-dashed border-ink/10 px-3.5 py-2.5">
+              <p className="inline-flex items-center gap-1 text-xs font-bold text-ink/55"><Clock className="h-3.5 w-3.5" aria-hidden /> {m.status === "rejected" ? "Not shared" : "Waiting for a check"} · only you can see this</p>
+              <p className="mt-1 whitespace-pre-wrap text-[15px] text-ink/80">{m.body}</p>
+              <OwnTools id={m.id} body={m.body} editing={editing} draft={draft} setEditing={setEditing} setDraft={setDraft} onDone={reload} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {open ? (
         state === "sent" ? (
           <div role="status" className="mt-4 flex items-start gap-3 rounded-2xl bg-[#DCFCE7] p-4 text-sm">
@@ -147,6 +170,53 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
       ) : (
         <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-ink/60">Comments are closed on this post.</p>
       )}
+    </div>
+  );
+}
+
+/** Edit or delete one of your own comments. An edit goes back to an admin before it shows again. */
+function OwnTools({ id, body, editing, draft, setEditing, setDraft, onDone }: { id: number; body: string; editing: number | null; draft: string; setEditing: (n: number | null) => void; setDraft: (s: string) => void; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const go = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setErr("");
+    try {
+      await fn();
+      setEditing(null);
+      onDone();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (editing === id) {
+    return (
+      <div className="mt-2">
+        <label className="sr-only" htmlFor={`ce-${id}`}>Edit your comment</label>
+        <textarea id={`ce-${id}`} value={draft} maxLength={600} rows={2} onChange={(e) => setDraft(e.target.value)} className="w-full rounded-xl bg-paper px-3 py-2 text-[15px] outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          <button type="button" disabled={busy || draft.trim().length < 2} onClick={() => go(() => editComment(id, draft.trim()))} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-blueBrand-600 px-3 text-sm font-bold text-white disabled:opacity-50"><Check className="h-4 w-4" aria-hidden /> Save</button>
+          <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-paper px-3 text-sm font-bold"><X className="h-4 w-4" aria-hidden /> Cancel</button>
+          <span className="text-xs text-ink/50">It will be checked again before it shows.</span>
+        </div>
+        {err ? <p role="alert" className="text-xs font-bold text-red-700">{err}</p> : null}
+      </div>
+    );
+  }
+  return (
+    <div className="mt-1 flex items-center gap-1">
+      <button type="button" onClick={() => { setEditing(id); setDraft(body); }} className="inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-ink/60 hover:bg-paper"><Pencil className="h-3.5 w-3.5" aria-hidden /> Edit</button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => window.confirm("Delete your comment? This can't be undone.") && go(() => deleteComment(id))}
+        className="inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[#C2410C] hover:bg-[#FFF1EC]"
+      >
+        <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
+      </button>
+      {err ? <span role="alert" className="text-xs font-bold text-red-700">{err}</span> : null}
     </div>
   );
 }

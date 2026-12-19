@@ -122,7 +122,7 @@ export async function submitForm(kind: "contact" | "register" | "order" | "subsc
 // ---------------- admin ----------------
 
 export type WhoAmI =
-  | { admin: true; email: string; name: string; role: "owner" | "subadmin"; permissions: string[] }
+  | { admin: true; email: string; name: string; role: "owner" | "subadmin"; permissions: string[]; avatar?: string | null }
   | { admin: false; email?: string; ownerExists: boolean };
 
 export async function whoami(): Promise<WhoAmI | null> {
@@ -483,3 +483,73 @@ export async function restrictedResources(): Promise<DocFor<"resources">[] | nul
   if (error) return null;
   return (data ?? []) as DocFor<"resources">[];
 }
+
+// ---------------- Watch & learn: AI-drafted questions ----------------
+
+export type DraftQuestion = { question: string; options: string[]; answer: string; explain: string; difficulty: "easy" | "medium" | "hard" | "expert" };
+
+/**
+ * Asks the cm-ai-questions function (admins who manage questions only) to draft questions from a video's
+ * summary or transcript. Nothing is published: the CMS saves the drafts for a teacher to check.
+ */
+export async function draftVideoQuestions(body: { title: string; ref?: string; text: string; count: number; ageGroup?: string; existing?: string[] }) {
+  const { data: s } = await supa().auth.getSession();
+  const token = s.session?.access_token;
+  if (!token) throw new Error("Please sign in again.");
+  let r: Response;
+  try {
+    r = await fetch(`${SUPABASE_URL}/functions/v1/cm-ai-questions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Couldn’t reach the question helper. Check your connection and try again.");
+  }
+  if (r.status === 404) throw new Error("The question helper isn’t set up on the server yet.");
+  const j = (await r.json().catch(() => ({}))) as { questions?: DraftQuestion[]; error?: string };
+  if (!r.ok || !j.questions) throw new Error(j.error || "Couldn’t draft questions — please try again.");
+  return j.questions;
+}
+
+// ---------------- Kids' wall (children's and families' posts, all moderated) ----------------
+
+export type CommunityPost = {
+  id: string; kind: "child" | "parent"; name: string; className?: string | null; body: string; createdAt: string; edited: boolean;
+  status?: "pending" | "approved" | "rejected"; note?: string | null; editedAt?: string | null;
+};
+
+/** A private random key kept on this device: it proves "this is my post" for editing and deleting. Only its hash is stored. */
+export function postToken() {
+  const k = "cm-post-token";
+  try {
+    let v = localStorage.getItem(k);
+    if (!v || v.length < 32) {
+      const b = new Uint8Array(24);
+      crypto.getRandomValues(b);
+      v = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(k, v);
+    }
+    return v;
+  } catch {
+    return "";
+  }
+}
+export const communityPosts = () => rpc<CommunityPost[]>("cm_posts_public");
+export const myCommunityPosts = () => rpc<CommunityPost[]>("cm_posts_mine", { tok: postToken() });
+export const addCommunityPost = (nm: string, cls: string, txt: string) => rpc<CommunityPost>("cm_post_add", { kind: "child", nm, cls, txt, tok: postToken() });
+export const editCommunityPost = (pid: string, txt: string) => rpc<CommunityPost>("cm_post_edit", { pid, txt, tok: postToken() });
+export const deleteCommunityPost = (pid: string) => rpc<void>("cm_post_delete", { pid, tok: postToken() });
+export const adminCommunityPosts = () => rpc<Array<Omit<CommunityPost, "status"> & { flagged: boolean; flagReason?: string | null; moderatedBy?: string | null; status: string }>>("cm_admin_posts");
+export const adminSetCommunityPost = (pid: string, st: "approved" | "rejected" | "pending", nt = "") => rpc<void>("cm_admin_post_set", { pid, st, nt });
+
+// own comments: edit (goes back for review) and delete
+export const myComments = () => rpc<Array<{ id: number; postId: string; body: string; status: string; editedAt?: string | null }>>("cm_comments_mine", { cli: clientId() });
+export const editComment = (cid: number, txt: string) => rpc<string>("cm_comment_edit", { cid, cli: clientId(), txt });
+export const deleteComment = (cid: number) => rpc<void>("cm_comment_delete", { cid, cli: clientId() });
+
+// admin profile (own name and picture or emoji avatar)
+export const saveProfile = (nm: string, av: string) => rpc<unknown>("kh_profile_save", { nm, av });
+
+/** True when the database doesn't have a function yet (a pending migration). */
+export const notReady = (e: unknown) => /could not find the function|does not exist|PGRST202/i.test(String((e as Error)?.message ?? e));

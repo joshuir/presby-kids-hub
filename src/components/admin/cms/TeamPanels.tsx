@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminAvatar } from "./AdminAvatar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Copy, Eye, EyeOff, KeyRound, Plus, RefreshCw, Search, ShieldCheck, Trash2, UserCheck, UserX } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -8,6 +9,7 @@ import { Btn, Panel } from "./ui";
 
 type Sub = {
   email: string;
+  avatar?: string | null;
   username?: string | null;
   name: string;
   permissions: string[];
@@ -133,9 +135,7 @@ export function SubAdminsPanel({ notify }: { notify: (m: string, t?: "ok" | "err
                 aria-current={selected === a.email ? "true" : undefined}
                 className={cn("flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition", selected === a.email ? "border-blue-500 bg-blue-50" : "border-transparent hover:bg-slate-50")}
               >
-                <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold", a.disabled ? "bg-slate-200 text-slate-500" : "bg-blue-600 text-white")}>
-                  {a.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?"}
-                </span>
+                <AdminAvatar name={a.name} avatar={a.avatar} size={36} className={a.disabled ? "opacity-50 grayscale" : ""} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className={cn("truncate text-sm font-semibold", a.disabled ? "text-slate-500" : "text-slate-900")}>{a.name}</span>

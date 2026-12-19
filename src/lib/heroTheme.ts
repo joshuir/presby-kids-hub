@@ -28,6 +28,7 @@ const THEMES: Record<string, HeroTheme> = {
   gallery: { accent: "mint", motif: "bubbles", sticker: "sun", density: 0.8, word: "Joy" },
   resources: { accent: "mint", motif: "rings", sticker: "star", density: 0.7, word: "Vault" },
   games: { accent: "mint", motif: "stars", sticker: "star", density: 1, word: "Play" },
+  videos: { accent: "coral", motif: "stars", sticker: "star", density: 0.9, word: "Watch" },
   contact: { accent: "coral", motif: "hearts", sticker: "heart", density: 0.8, word: "Hello" },
   collection: { accent: "sun", motif: "hearts", sticker: "heart", density: 0.8, word: "Wear" },
   // policy pages stay calm: fewer shapes, no extra stickers

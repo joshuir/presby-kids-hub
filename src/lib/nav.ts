@@ -27,6 +27,7 @@ export const DEFAULT_MENU: MenuItem[] = [
     icon: "Sparkles",
     children: [
       { href: "/games/", label: "Bible Games", description: "Play through Bible stories, earn XP and badges", icon: "Gamepad2" },
+      { href: "/games/videos/", label: "Watch & learn", description: "Bible videos with a quiz about each one", icon: "PlayCircle" },
       { href: "/collection/", label: "Clothing Collection", description: "Pick a colour, flip it, shuffle the rack", icon: "Shirt" },
     ],
   },

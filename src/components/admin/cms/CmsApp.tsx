@@ -21,9 +21,12 @@ import { CollectionView } from "./CollectionView";
 import { MediaLibrary } from "./MediaLibrary";
 import { MessagesPanel } from "./MessagesPanel";
 import { CommentsPanel } from "./CommentsPanel";
+import { WallPanel } from "./WallPanel";
+import { AdminAvatar } from "./AdminAvatar";
 import { PaymentSwitch } from "./PaymentSwitch";
 import { OrdersPanel } from "./OrdersPanel";
 import { AccountPanel, SubAdminsPanel } from "./TeamPanels";
+import { ProfilePanel } from "./ProfilePanel";
 import { PageHeader } from "./ui";
 
 export function CmsApp() {
@@ -144,7 +147,7 @@ function Cms() {
       </div>
       <div className="border-t border-slate-200 p-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-slate-900 text-xs font-bold text-white">{(session?.name || session?.username || "A").slice(0, 1).toUpperCase()}</span>
+          <AdminAvatar name={session?.name || session?.username || "A"} avatar={session?.avatar} size={32} />
           <div className="min-w-0 flex-1 leading-tight">
             <div className="truncate text-sm font-semibold text-slate-800">{session?.name || session?.username}</div>
             <div className="text-[11px] text-slate-500">{isOwner ? "Main admin" : "Sub-admin"}</div>
@@ -155,7 +158,7 @@ function Cms() {
     </nav>
   );
 
-  const collectionTabs: CmsTab[] = ["heroes", "custompages", "blocks", "posts", "events", "gallery", "classes", "lessons", "teachers", "faqs", "milestones", "units", "questions", "mascots", "leaderboard", "products", "resources"];
+  const collectionTabs: CmsTab[] = ["heroes", "custompages", "blocks", "posts", "events", "gallery", "classes", "lessons", "teachers", "faqs", "milestones", "units", "questions", "videos", "mascots", "leaderboard", "products", "resources"];
 
   return (
     <div className="min-h-dvh bg-[#F6F7F9] text-slate-900 [font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe_UI',Roboto,sans-serif]" data-cms>
@@ -196,9 +199,10 @@ function Cms() {
           {tab === "media" ? <MediaLibrary canDelete={isOwner || perms.includes("media")} /> : null}
           {tab === "messages" ? <><PageHeader title="Messages" intro="Contact messages, registrations and newsletter sign-ups from the website." /><div className="mt-5"><MessagesPanel notify={notify} /></div></> : null}
           {tab === "comments" ? <><PageHeader title="Comments" intro="Approve, reply to or remove comments on blog posts." /><div className="mt-5"><CommentsPanel notify={notify} /></div></> : null}
+          {tab === "wall" ? <><PageHeader title="Kids' wall" intro="Children's and families' posts. Nothing appears until you approve it; edits come back here for another look." /><div className="mt-5"><WallPanel notify={notify} /></div></> : null}
           {tab === "orders" ? <><PageHeader title="Orders" intro="Clothing orders, payments, delivery and collection." /><div className="mt-5"><PaymentSwitch notify={notify} isOwner={isOwner} /><OrdersPanel notify={notify} /></div></> : null}
           {tab === "team" ? <><PageHeader title="Sub-admins" intro="Create sign-ins for the people who help run the website, choose what each can manage, reset passwords and switch accounts off." /><div className="mt-5"><SubAdminsPanel notify={notify} /></div></> : null}
-          {tab === "account" ? <><PageHeader title="My account" /><div className="mt-5"><AccountPanel notify={notify} name={session?.name ?? ""} email={session?.username ?? ""} /></div></> : null}
+          {tab === "account" ? <><PageHeader title="My account" /><div className="mt-5"><ProfilePanel notify={notify} name={session?.name ?? ""} avatar={session?.avatar ?? ""} /><div className="mt-5"><AccountPanel notify={notify} name={session?.name ?? ""} email={session?.username ?? ""} /></div></div></> : null}
         </main>
       </div>
 

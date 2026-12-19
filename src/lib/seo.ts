@@ -13,6 +13,7 @@ export const ROUTES: { path: string; priority: number; freq: "daily" | "weekly" 
   { path: "/gallery/", priority: 0.7, freq: "weekly" },
   { path: "/gallery/resources/", priority: 0.8, freq: "weekly" },
   { path: "/games/", priority: 0.7, freq: "monthly" },
+  { path: "/games/videos/", priority: 0.6, freq: "weekly" },
   { path: "/collection/", priority: 0.7, freq: "weekly" },
   { path: "/contact/", priority: 0.8, freq: "yearly" },
   { path: "/safeguarding/", priority: 0.6, freq: "yearly" },

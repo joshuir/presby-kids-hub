@@ -1,5 +1,6 @@
 "use client";
 
+import { VideoQuizEditor } from "./VideoQuizEditor";
 import { TimeWheel } from "@/components/ui/TimeWheel";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -288,6 +289,8 @@ export function FieldEditor({
         </div>
       );
     }
+    case "videoQuiz":
+      return <VideoQuizEditor video={doc} />;
     case "videoList": {
       const list = Array.isArray(v) ? (v as string[]) : [];
       const update = (next: string[]) => set(field.key, next);

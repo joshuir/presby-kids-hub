@@ -32,7 +32,9 @@ export type FieldType =
   /** pick from a list (lookups[source]) or type a new value */
   | "category"
   /** not a value: a titled divider that groups the fields below it */
-  | "heading";
+  | "heading"
+  /** Watch & learn: the video's questions (AI drafts + teacher review), saved in the questions collection */
+  | "videoQuiz";
 
 export type Field = {
   key: string;
@@ -342,6 +344,21 @@ export const SCHEMAS: Record<Exclude<CollectionName, "leaderboard">, Field[]> = 
     { key: "difficulty", label: "Level", type: "select", options: ["easy", "medium", "hard", "expert"] },
     { key: "explain", label: "Explanation shown after answering (say why the answer is right + verse)", type: "textarea", wide: true },
   ],
+  videos: [
+    { key: "title", label: "Video title", type: "text", required: true, wide: true },
+    { key: "url", label: "Video (YouTube or Vimeo link, or upload a file)", type: "video", required: true, wide: true },
+    { key: "description", label: "Short description for families", type: "textarea", wide: true },
+    { key: "story", label: "Bible story", type: "text" },
+    { key: "ref", label: "Bible passage", type: "text" },
+    { key: "testament", label: "Testament", type: "select", options: ["OT", "NT"] },
+    { key: "ageGroup", label: "Who it's for", type: "select", options: ["all", "littles", "explorers", "champions"], help: "littles = 3–6 · explorers = 7–9 · champions = 10–13" },
+    { key: "minutes", label: "Length (minutes)", type: "number" },
+    { key: "poster", label: "Cover picture (optional — YouTube videos use their own)", type: "media" },
+    { key: "order", label: "Display order", type: "number" },
+    { key: "_h_quiz", label: "Questions about this video", type: "heading" },
+    { key: "summary", label: "Summary or transcript (teachers only — used to draft questions, never shown on the website)", type: "textarea", wide: true, help: "Paste what happens in the video. The more detail, the better the drafted questions." },
+    { key: "_quiz", label: "Video quiz", type: "videoQuiz", wide: true },
+  ],
   mascots: [
     { key: "name", label: "Mascot name", type: "text", required: true },
     { key: "kind", label: "Character", type: "select", options: ["lamb", "lion", "owl", "bear", "dove", "fox", "bird", "fish", "bee", "bunny", "turtle", "whale"] },
@@ -424,6 +441,7 @@ export function blank(col: CollectionName, extra: Record<string, unknown> = {}):
     events: { title: "", date: today, startTime: "09:00", endTime: "", location: "", description: "", image: "", logo: "", color: "#2563EB", category: "Special days", registerUrl: "" },
     gallery: { title: "", category: "", date: today.slice(0, 7), featured: "no", order: 99, cover: "", description: "", media: [] },
     faqs: { question: "", answer: "", category: "Visiting", order: 99 },
+    videos: { title: "", url: "", description: "", story: "", ref: "", testament: "NT", ageGroup: "all", minutes: 0, poster: "", summary: "", order: 99 },
     blocks: { title: "", type: "text", eyebrow: "", heading: "", body: "", image: "", imageSide: "right", images: [], videoUrl: "", embedUrl: "", buttons: [], items: [], background: "white", align: "left" },
     custompages: { title: "", slug: "", eyebrow: "", intro: "", heroImage: "", blocks: [], seoDescription: "" },
     milestones: { kind: "milestone", year: String(new Date().getFullYear()), title: "", description: "", image: "", images: [], stat: "", order: 99 },

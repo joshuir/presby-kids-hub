@@ -12,6 +12,8 @@ export type AdminSession = {
   /** what they sign in with: a username for sub-admins, an email for the main admin */
   username: string;
   permissions: string[];
+  /** uploaded photo URL, or "emoji:<emoji>|#rrggbb" (empty = initials) */
+  avatar?: string;
 };
 
 const AdminCtx = createContext<{ signOut: () => Promise<void>; session: AdminSession | null }>({
@@ -300,7 +302,7 @@ export function AdminGate({ children }: { children: React.ReactNode; requiredRol
 
   const session: AdminSession | null =
     who && who.admin
-      ? { role: who.role, id: who.email, name: who.name, username: loginLabel(who.email), permissions: who.permissions }
+      ? { role: who.role, id: who.email, name: who.name, username: loginLabel(who.email), permissions: who.permissions, avatar: who.avatar ?? "" }
       : null;
   return <AdminCtx.Provider value={{ signOut, session }}>{children}</AdminCtx.Provider>;
 }

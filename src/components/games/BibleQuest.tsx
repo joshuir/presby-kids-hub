@@ -530,7 +530,8 @@ export function BibleQuest() {
     setReady(true);
     Promise.all([getPublic("questions"), getPublic("units"), getPublic("mascots")])
       .then(([q, u, m]) => {
-        setQuestions(q as GameQuestion[]);
+        // "Watch & learn" questions belong to one video, so they stay out of the games
+        setQuestions((q as GameQuestion[]).filter((x) => !(x as { videoId?: string }).videoId));
         setUnits([...u].sort((a, b) => a.order - b.order));
         setMascots([...m].sort((a, b) => a.unlockXp - b.unlockXp) as GameMascot[]);
       })

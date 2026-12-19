@@ -57,7 +57,7 @@ export function MascotStudio({
 
   return (
     <div className="grid gap-5">
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="text-sm font-bold">Body colour</legend>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {swatches.map((c) => (
@@ -71,7 +71,7 @@ export function MascotStudio({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="text-sm font-bold">Tummy and ears</legend>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button type="button" aria-pressed={!accent} onClick={() => onAccent("")} className={cn("h-11 rounded-full px-4 text-sm font-bold", !accent ? "bg-ink text-white" : "bg-paper")}>Mascot’s own</button>
@@ -86,7 +86,7 @@ export function MascotStudio({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="text-sm font-bold">Outfit and things to hold</legend>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Where the emoji goes">
           {SLOTS.map((s) => {
@@ -110,10 +110,10 @@ export function MascotStudio({
             );
           })}
         </div>
-        <div className="mt-3 rounded-2xl bg-paper p-3">
-          <label className="grid gap-1.5 text-sm font-bold">
+        <div className="mt-3 min-w-0 rounded-2xl bg-paper p-3">
+          <label className="grid min-w-0 gap-1.5 text-sm font-bold">
             Emoji for “{current.label.toLowerCase()}”
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <input
                 ref={input}
                 value={val}
@@ -131,7 +131,7 @@ export function MascotStudio({
                     setErr("");
                   } else setErr("Only emoji work here — try the emoji key on your keyboard");
                 }}
-                placeholder="Tap here, then pick an emoji"
+                placeholder="Tap, then pick an emoji"
                 className="h-12 min-w-0 flex-1 rounded-xl bg-white px-4 text-xl outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500"
               />
               <button type="button" onClick={() => put(slot, "")} disabled={!outfit[slot]} className="inline-flex h-12 items-center gap-1.5 rounded-xl bg-white px-3 text-sm font-bold ring-1 ring-ink/10 disabled:opacity-40">

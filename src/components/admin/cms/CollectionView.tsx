@@ -42,6 +42,7 @@ export const COLLECTION_META: Partial<Record<Col, { title: string; intro: string
   units: { title: "Game units", intro: "The learning path: units, their stories and colours.", noun: "unit" },
   questions: { title: "Game questions", intro: "Bible questions with answers, wrong options and explanations.", noun: "question" },
   mascots: { title: "Mascots", intro: "The friendly characters children choose in the games.", noun: "mascot" },
+  videos: { title: "Watch & learn videos", intro: "Bible videos with their own quiz. Paste a summary, draft questions with AI, then check and publish each one.", noun: "video" },
   leaderboard: { title: "Leaderboard", intro: "Players and scores. Hide or correct entries.", noun: "player" },
   products: { title: "Clothing", intro: "Products, photos, prices, sizes, colours and stock.", noun: "product" },
 };
@@ -108,6 +109,7 @@ function previewUrl(col: Col, d: Doc) {
   if (col === "gallery") return `/gallery/?album=${d.id}`;
   if (col === "teachers") return `/about/?teacher=${d.id}#team`;
   if (col === "milestones") return "/about/#history";
+  if (col === "videos") return `/games/videos/?v=${d.id}`;
   if (col === "custompages") return `/p/?s=${d.slug}`;
   if (col === "heroes") {
     const id = String(d.id);

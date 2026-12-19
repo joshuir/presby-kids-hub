@@ -1,5 +1,5 @@
 import {
-  Archive, BookOpenCheck, Blocks, CalendarDays, FileText, FolderOpen, GraduationCap, HelpCircle, History, Image as ImageIcon, Images, Inbox, KeyRound, LayoutDashboard,
+  Archive, BookOpenCheck, Film, Blocks, CalendarDays, FileText, FolderOpen, GraduationCap, HelpCircle, History, Image as ImageIcon, Images, Inbox, KeyRound, LayoutDashboard,
   LayoutTemplate, ListOrdered, Map, Move, MessageSquare, Navigation, Newspaper, Palette, PanelBottom, PanelTop, Receipt, Settings, Share2, Shirt, Smile, Trophy,
   Type, Users, UserCog, type LucideIcon,
 } from "lucide-react";
@@ -7,8 +7,8 @@ import {
 export type CmsTab =
   | "dashboard" | "theme" | "herolayout" | "navigation" | "social" | "footer" | "layouts" | "copy" | "settings" | "heroes" | "custompages" | "blocks"
   | "posts" | "events" | "gallery" | "classes" | "lessons" | "teachers" | "faqs" | "milestones"
-  | "units" | "questions" | "mascots" | "leaderboard" | "products" | "orders"
-  | "messages" | "comments" | "media" | "team" | "account" | "resources" | "teaching";
+  | "units" | "questions" | "videos" | "mascots" | "leaderboard" | "products" | "orders"
+  | "messages" | "comments" | "wall" | "media" | "team" | "account" | "resources" | "teaching";
 
 export type TabDef = { key: CmsTab; label: string; icon: LucideIcon; group: string; perm?: string | string[]; keywords?: string };
 
@@ -40,6 +40,7 @@ export const TABS: TabDef[] = [
 
   { key: "units", label: "Game units", icon: Map, group: "Kids Zone", perm: "questions" },
   { key: "questions", label: "Game questions", icon: HelpCircle, group: "Kids Zone", perm: "questions", keywords: "quiz bible" },
+  { key: "videos", label: "Watch & learn videos", icon: Film, group: "Kids Zone", perm: "questions", keywords: "video quiz ai questions bible videos learning" },
   { key: "mascots", label: "Mascots", icon: Smile, group: "Kids Zone", perm: "mascots" },
   { key: "leaderboard", label: "Leaderboard", icon: Trophy, group: "Kids Zone", perm: "leaderboard", keywords: "scores players" },
 
@@ -48,6 +49,7 @@ export const TABS: TabDef[] = [
 
   { key: "messages", label: "Messages", icon: Inbox, group: "Inbox", perm: "messages", keywords: "contact form registrations" },
   { key: "comments", label: "Comments", icon: MessageSquare, group: "Inbox", perm: "blog" },
+  { key: "wall", label: "Kids' wall", icon: Smile, group: "Inbox", perm: "blog", keywords: "children posts moderation community families" },
 
   { key: "media", label: "Media library", icon: ImageIcon, group: "Admin", keywords: "uploads files images" },
   { key: "team", label: "Sub-admins", icon: UserCog, group: "Admin", keywords: "users permissions staff" },

@@ -13,6 +13,8 @@ import { useContent } from "@/lib/useContent";
 import { sized } from "@/lib/img";
 import { initials } from "@/lib/site";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { CommunityWall } from "@/components/blocks/CommunityWall";
+import { cn } from "@/lib/cn";
 
 const FILTERS = [
   ["all", "All", <Sparkles key="i" className="h-4 w-4 text-[#C98A00]" />],
@@ -29,6 +31,12 @@ export function FeedPage() {
   const events = useContent("events") ?? [];
   const [f, setF] = useState<(typeof FILTERS)[number][0]>("all");
   const [who, setWho] = useState<string | null>(null);
+  const [tab, setTab] = useState<"teachers" | "wall">("teachers");
+  // a shared Kids' wall post (#c-12) opens the wall
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known after hydration
+    if (/^#c-\d+$/.test(location.hash)) setTab("wall");
+  }, []);
   const authors = useMemo(() => teachers.filter((t) => (posts ?? []).some((p) => p.authorId === t.id)), [teachers, posts]);
   const list = useMemo(
     () =>
@@ -49,6 +57,13 @@ export function FeedPage() {
     feed: (
       <Container className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div id="feed" className="min-w-0 scroll-mt-28">
+          <div role="group" aria-label="Which posts" className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
+            {([["teachers", "Teachers' posts"], ["wall", "Kids' wall"]] as const).map(([k, l]) => (
+              <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={cn("min-h-11 rounded-full text-sm font-extrabold transition", tab === k ? "bg-white shadow-sm" : "text-ink/60 hover:text-ink")}>{l}</button>
+            ))}
+          </div>
+          {tab === "wall" ? <CommunityWall /> : (
+          <>
           {/* sticky controls — compact on phones */}
           <div className="sticky top-[76px] z-20 -mx-4 bg-cream/90 px-4 pb-3 pt-2 glass-bar sm:mx-0 sm:rounded-2xl sm:px-0">
             <div className="grid grid-cols-2 gap-2">
@@ -99,12 +114,14 @@ export function FeedPage() {
             ))}
             {posts && !list.length ? <p className="card p-6 text-ink/60">No posts here yet.</p> : null}
           </div>
+          </>
+          )}
         </div>
         <aside className="grid gap-4 lg:sticky lg:top-28">
           <div className="rounded-[1.6rem] bg-[#DCFCE7] p-5">
             <ShieldCheck className="h-7 w-7 text-[#15803D]" aria-hidden />
             <div className="mt-2 font-display text-lg font-bold">A safe space for families.</div>
-            <p className="mt-1 text-sm leading-6 text-ink/70">Posts come only from verified teachers. Comments are read by a ministry admin before they appear.</p>
+            <p className="mt-1 text-sm leading-6 text-ink/70">Teachers post the news. Children&apos;s and families&apos; posts and every comment are read by a teacher before they appear.</p>
           </div>
           <div className="mx-auto w-full max-w-[290px] lg:max-w-none">
             <PhoneMockup compact />
