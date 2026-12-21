@@ -190,6 +190,55 @@ Jacq, 17 Dec: "remove all existing image-based hero designs and replace them wit
   (`main img.object-cover`, scale 1.1, ±4%), and `main h2` headings glide up into place. Transform only — nothing is hidden.
   Opt out with `data-no-drift` (gallery rail and shop showcase already do: they move on their own).
 
+## 3D mascots (Three.js + GSAP, live everywhere)
+
+Jacq, 21 Dec 2026: "Three.js only", "everything live 3D", colour detection "AI (Claude)".
+- `src/components/three/mascot/build.ts` — `buildMascot(THREE, kind, {color, accent, small})`: procedural toon rig for all
+  19 kinds (parrot added). Joints have `idle` (per-frame) and `act` (GSAP) groups: hips, chest, head, shoulders + elbows
+  (`armL/foreL`), hands (fingers with thumb, paws with toe beans, wings, fins), legs and feet (paws, hooves, long
+  kangaroo feet, bird toes, webbed), tails attached at their root (`along()`), ears, blinking eyes, pupils, brows,
+  four mouths (smile/open/sad/o), anchors for outfits (`top/face/neck`, hand items on `handR`). `emojiSprite`,
+  `accessoryMesh`. Visual check: bundle a grid with esbuild (`/tmp/m3/entry.ts` pattern) and screenshot in Chromium.
+- `stage.ts` — ONE shared WebGLRenderer draws every mascot tile (viewport + scissor, then `drawImage` into each tile's
+  own 2D canvas), so 19 live tiles cost one WebGL context. Per-tile fps (interactive 40, big 30, tiles 20, 60 while
+  touched), IntersectionObserver culling, renderer disposed 4 s after the last tile, context loss → drawings.
+- `Mascot3D.tsx` — moods (idle/happy/cheer/sad/think/wave via GSAP timelines), breathing, blinking, eyes and head follow
+  the pointer anywhere, tail wag, ear twitch, bee wings, joey bob. Tap = one of four reactions. `interactive` (big
+  mascots in the games, CMS preview): press the body to pick it up (arms up, "o" mouth, legs dangle, stays in its frame),
+  drop = bounce + happy hop, wanders back to centre; press beside it to spin with inertia; double-click resets;
+  keyboard ←/→ spin, Enter/Space react, Esc reset. Framing measured from the model's box. A CMS `.glb` (`model3d`)
+  replaces the built-in rig (animations named idle/happy/… are played per mood).
+- `Buddy` (games/Mascot.tsx) chooses 3D vs the SVG drawing (`BuddySvg`): 3D when Settings → "Mascots in live 3D" ≠ off,
+  motion level full, no Save-Data, and not a phone with "3D mascots on phones" = 2d. The drawing shows until the first
+  3D frame and stays if WebGL fails. `mascot3dProps(doc)` passes the CMS per-mascot settings.
+- CMS: mascot editor has a live preview (game size / picker tile, every mood, 3D next to the drawing) and fields
+  3D liveliness, drag on/off, size %, own model (.glb). Site settings: mascot3d, mascot3dPhones, mascot3dQuality, mascotDrag.
+- GLB uploads: client checks the `glTF` magic bytes and sends `model/gltf-binary`; the media bucket must allow that type —
+  migration `20261221_cm_media_glb.sql` (**pending Jacq's approval**).
+
+## Hero worlds: pick up and drop
+
+`HeroWorld.tsx`: a press on a piece (mouse) or a sideways drag that starts on a piece (touch; vertical still scrolls)
+lifts it (scale 1.14) and moves it on a plane facing the camera; release drops it with a squash and bounce. Moved pieces
+drift home after 9 s quiet. Drag on empty space still spins the world; a tap still bounces a piece. Per page (CMS →
+Page heroes): `world3d` on/off, `worldGrab` yes/no, `worldPhones` 3d/still, `worldScale` %.
+
+## Clothing: availability, sale, colours
+
+- `availability` available / sale / sold, `promoLabel`, `detectedColors` on products. `price` is always what the
+  customer pays (the server's `cm_order_create` charges it); `compareAtPrice` is the original. Helpers in `shop/shop.ts`:
+  `isSold` (stock reads as 0 everywhere), `onSale`, `salePercent`, `productTag` (promo label / −20% / Sold / badge).
+  Cards: one tag, Sold = diagonal ribbon + faded photo + no quick add. Server refusal of Sold items: migration
+  `20261221_cm_order_sold.sql` (**pending approval**; until then Sold is enforced in the browser only).
+- `src/lib/colour.ts`: `colourFamily(hex)` (17 shopper families by HSL rules, tested) — the shop's Colour filter now
+  filters by family (variant colours + `detectedColors`); `dominantColours(url)` k-means on the photo in the browser.
+- CMS product editor: `ProductColorAssist` — Available / On sale / Sold buttons (On sale moves the price to "was" and
+  starts at −20%), card-label preview, colours read automatically when a photo is uploaded (saved as colour tags),
+  "Add as variant", "Set variant colours from their photos", and **Ask AI** → edge function `cm-ai-product`
+  (Claude vision, shop admins only, only photos from the project's media bucket, suggestions only).
+  **Pending:** deploy `cm-ai-product` + Jacq adds the ANTHROPIC_API_KEY secret.
+- Audit fixtures: live.json has Polly the Parrot, the hoodie on sale (Christmas offer) and the crewneck Sold.
+
 ## App preview (PhoneMockup)
 
 **18 Dec (Jacq): no buttons under the phone** (chapter buttons and Play/Pause removed); the tour runs by itself, a tap inside
@@ -297,3 +346,4 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 | 2026-12-19 | **Enhancements: content, community and interactive features.** Collection on phones: compact hero picture (`compactArt`), showcase arrows under the garment. Events: hosts/speakers as people with photos (`people` field, legacy "Name — role" still read), long "About this event" text, Media (flyers with lightbox, videos, PDF/document downloads) in the CMS and the event panel. Games: 6 new mascot rigs (bird, fish, bee, bunny, turtle, whale) in `Mascot.tsx` and live CMS (12 total, unlocks 0–800 XP); `MascotStudio.tsx` colour picker (swatches + any colour for body and tummy) and emoji outfit slots (head/face/neck/hand) filled from the device emoji keyboard (`firstEmoji`, hint in `src/lib/emoji.ts`), live preview, saved per device (`player.mascotAccent`, `player.outfit`). Bible Q&A: +500 questions (25 stories, 13 OT / 12 NT, 5 per level each, every one with a verse explanation; source in work/presby/qbank) in seed and live DB (1,142 total; checksum verified), 9 new seed units (orders 7–15); length bias of right answers cut (clearly-longest 53% → 23%). Watch & learn: new `videos` collection + CMS tab, `/games/videos/` (list, video, adaptive 5-question quiz locked per question, feedback, explanations, stars, XP into the game profile, per-device progress `cm_videos_v1`); video questions live in `questions` with `videoId` (drafts never public; excluded from the games); `VideoQuizEditor.tsx` drafts with AI via edge function `supabase/functions/cm-ai-questions` (admin + questions permission, key in Supabase secret ANTHROPIC_API_KEY, saves drafts only) and teacher publish/hide/edit. Community: Kids' wall tab on the blog (`CommunityWall.tsx`: nickname + class, device key `cm-post-token` (hash only on the server), all posts pre-moderated, WhatsApp-style edit (re-reviewed) and delete of own posts, likes, share), CMS "Kids' wall" moderation (`WallPanel.tsx`), own-comment edit/delete in `Comments.tsx`. Admin profiles: `ProfilePanel.tsx` (name + photo or emoji-on-colour avatar), `AdminAvatar.tsx` in the CMS header and sub-admin list. **Pending Jacq's approval (auto mode blocked):** migrations `20261219_cm_community_profiles.sql` (posts, own comment edit/delete, profile avatars) and `20261219_cm_videos.sql` (adds `videos` to `section_for`), edge function deploy `cm-ai-questions`, plus the ANTHROPIC_API_KEY secret (Jacq adds it). Until then the wall shows "opens soon", profile save says it's waiting, and videos can't be saved in the CMS. Parent accounts: no parent sign-in on this site yet (the database side is ready). Verified: audit 320/390/768/1024/1440 on /games, /games/videos (+ video page with test fixture), /blog — 0 issues; CMS videos/wall/account panels 0 errors; quiz flow screenshot-checked. |
 | 2026-12-19 | **Comment panel fix, collection text alignment, 6 more mascots.** Blog comments on phones could not be closed: the bottom sheet was rendered inside the post card, and the card's touch press effect (`.card:active { transform: scale(.985) }`) made the card the frame for the fixed sheet, so pressing "Close" moved the sheet ~290px up and the tap/click landed elsewhere (measured: X at y 358 → 67 on press; no click fired). Fix: `CommentSheet` renders in a portal on `document.body`, stable close handler (ref), focus returns to the Comment button, 44px close; CSS guard `:is(.card,[data-card]):has([role=dialog], .fixed):active { transform: none }`; comment inputs 16px on phones (no iOS zoom). The blog sidebar phone mock-up no longer opens its own comments sheet during the auto tour (`compact`). Verified at 390: X tap, backdrop tap, mouse click and Escape all close; reopens only on Comment; nothing reappears in 15 s; 1440 inline panel toggles and stays closed. Collection: showcase garment, colour tags, name, price and arrows share one centre line on phones (tags become a centred row of 44px pills under the garment; strings and vertical labels from sm), balanced 2-line product name; toolbar on phones = full-width search ("Search the collection", 16px) then Filters · Sort · Shuffle; cards = category eyebrow → 2-line name → price → colours pinned to the bottom. Mascots: giraffe (ossicones, flicking ears, spots), kangaroo (tall ears, tail, pouch with a bobbing joey), monkey (heart face, round ears, curling tail), zebra (stripes, swaying mane), crocodile (snout with nostrils and little teeth, back ridge, swishing tail), crow (grey beak, tuft, tail, wings) in `Mascot.tsx`; seed + live CMS (18 mascots; unlocks 0/0/100/250/350/500 XP). Bear already existed (Bo the Bear, 300 XP), so it wasn't duplicated. Audit 320/390/768/1024/1440 on /blog, /games, /collection: no issues apart from the intended hover Quick add panel. |
 | 2026-12-19 | **Mascot picker: Show all / Show less.** The setup screen's mascot grid (18 mascots) now starts collapsed — 2 rows on phones (8), 1 row from sm (6) — with a full-width 44px "Show all 18 mascots (n more)" / "Show less" toggle (`aria-expanded`, `aria-controls="mascot-grid"`), an "x of 18 unlocked" count beside the heading, newly shown tiles fade in, and collapsing scrolls the heading back into view if it was off-screen. A chosen mascot from further down moves into the last always-visible slot so it never disappears. Verified 390: 8 ↔ 18 tiles, grid 151 ↔ 390px; 1440: 6 ↔ 18, 95 ↔ 300px; lint/types/build clean. |
+| 2026-12-21 | **3D mascots, interactive heroes, smart clothing.** Every mascot is now a live Three.js character animated with GSAP (new `three/mascot/`: procedural rig with elbows, fingers/paws/wings, feet, attached tails, blinking, moods, pointer-following; one shared renderer for all tiles). New mascot Polly the Parrot (seed + live CMS, 150 XP; 19 mascots). Big mascots can be picked up, dropped, spun and tapped; keyboard alternatives. Hero worlds: pieces can be picked up, moved and dropped (touch: sideways drag; vertical scrolls), drift home after 9 s; per-page CMS controls (3D on/off, grab, phones, size). Clothing: availability (Available / On sale / Sold), sale price + original, promo labels and auto −% labels, Sold ribbon (ordering closed), colour families for the filter, in-browser dominant-colour detection on upload, AI colour + category suggestions (edge function source). CMS: mascot live 3D preview with moods and 3D settings, site-wide 3D mascot settings, GLB model upload. Verified: 19 mascots rendered front/side (anatomy, tails attached, swimmers framed); games picker 19/19 live tiles at 390 and 1440, pick-up/drop; hero piece pick-up on About; shop labels (sale, −18%, Christmas offer, Sold); CMS mascots/products/heroes/settings 0 page errors; audit 320–1440 on 8 routes: only the known calendar cells at 320 and the intended hover Quick add; lint/types/build clean. **Pending approval:** migrations `20261221_cm_media_glb.sql`, `20261221_cm_order_sold.sql` (plus the earlier three), deploy `cm-ai-product` and `cm-ai-questions`, ANTHROPIC_API_KEY secret (Jacq). |

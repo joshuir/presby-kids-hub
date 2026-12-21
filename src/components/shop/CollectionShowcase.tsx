@@ -7,6 +7,7 @@ import type { ProductDoc } from "@/lib/cms/types";
 import { cn } from "@/lib/cn";
 import { Garment } from "./Garment";
 import { frameZoom, photoFor, sizeName } from "./ShopGrid";
+import { isSold, onSale, salePercent, stockOf, totalStock } from "./shop";
 import { motionLevel } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { sized } from "@/lib/img";
@@ -28,8 +29,10 @@ function inkOn(hex: string) {
 }
 
 function availability(p: ProductDoc) {
-  const total = p.sizes.reduce((s, z) => s + (p.stock?.[z] ?? 0), 0);
+  const total = totalStock(p);
+  if (isSold(p)) return { label: "Sold", tone: "bg-slate-200 text-slate-700" };
   if (total <= 0) return { label: "Sold out", tone: "bg-rose-100 text-rose-700" };
+  if (onSale(p)) return { label: p.promoLabel?.trim() || `On sale −${salePercent(p)}%`, tone: "bg-[#FFE8E1] text-[#C2410C]" };
   if (total < 10) return { label: "Low stock", tone: "bg-amber-100 text-amber-800" };
   return { label: "In stock", tone: "bg-emerald-100 text-emerald-800" };
 }
@@ -404,7 +407,7 @@ export function CollectionShowcase({
             <p className="mt-3 text-sm leading-6 text-black/70">{product.description}</p>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {product.sizes.map((z) => {
-                const n = product.stock?.[z] ?? 0;
+                const n = stockOf(product, z);
                 return (
                   <button
                     key={z}

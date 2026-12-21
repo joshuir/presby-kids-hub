@@ -294,7 +294,7 @@ function VideoQuiz({ pool, me, onFinish, onAgain }: { pool: QuestionDoc[]; me: M
   };
 
   const mascot = (mood: Mood, say: string) => (
-    <Mascot emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accent={me?.accent} outfit={me?.outfit} accessory={me?.accessory} mood={mood} size={84} say={say} bubbleClassName="max-w-[220px] sm:max-w-[320px]" />
+    <Mascot emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accent={me?.accent} outfit={me?.outfit} accessory={me?.accessory} mood={mood} size={96} interactive say={say} bubbleClassName="max-w-[220px] sm:max-w-[320px]" />
   );
 
   if (result) {

@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import type { Colorway, ProductDoc } from "@/lib/cms/types";
 import { Garment } from "./Garment";
 import { cart, formatMoney, openBag, useCart } from "@/lib/cart";
-import { CATEGORY_LABEL, PRICE_BANDS, onSale, shopConfig, stockOf, totalStock } from "./shop";
+import { FAMILY_HEX, colourFamily, type Family } from "@/lib/colour";
+import { CATEGORY_LABEL, PRICE_BANDS, isSold, onSale, productTag, shopConfig, stockOf, totalStock } from "./shop";
 import { motionLevel, useMotionLevel } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { sized } from "@/lib/img";
@@ -145,11 +146,18 @@ function SizeGuide({ product, onClose }: { product: ProductDoc; onClose: () => v
 }
 
 // ---------------- product detail ----------------
+/** One label per product (promo, sale %, sold or badge), the same on cards and in the product view. */
+function Tag({ p, className }: { p: ProductDoc; className?: string }) {
+  const t = productTag(p);
+  if (!t) return null;
+  return <span className={cn("inline-block font-extrabold uppercase tracking-wider", t.tone === "sale" ? "bg-[#C2410C] text-white" : t.tone === "sold" ? "bg-ink/80 text-white" : "bg-ink text-white", className)}>{t.text}</span>;
+}
+
 function Price({ p, className }: { p: ProductDoc; className?: string }) {
   return (
-    <span className={cn("inline-flex items-baseline gap-2", className)}>
-      <span className={onSale(p) ? "text-[#C2410C]" : ""}>{money(p)}</span>
-      {onSale(p) ? <s className="text-[0.85em] font-semibold text-ink/40">{money({ price: p.compareAtPrice!, currency: p.currency })}</s> : null}
+    <span className={cn("inline-flex flex-wrap items-baseline gap-x-2", className)}>
+      <span className={onSale(p) ? "text-[#C2410C]" : ""}>{onSale(p) ? <span className="sr-only">Now </span> : null}{money(p)}</span>
+      {onSale(p) ? <s className="text-[0.85em] font-semibold text-ink/45"><span className="sr-only">was </span>{money({ price: p.compareAtPrice!, currency: p.currency })}</s> : null}
     </span>
   );
 }
@@ -280,7 +288,7 @@ function ProductDetail({ product, initialColor = 0, onClose }: { product: Produc
         </div>
         {/* info */}
         <div className="p-5 sm:p-8">
-          {product.badge ? <span className={cn("inline-block px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white", onSale(product) ? "bg-[#C2410C]" : "bg-ink")}>{product.badge}</span> : null}
+          <Tag p={product} className="px-2 py-0.5 text-xs" />
           <div className="mt-2 flex items-start justify-between gap-3">
             <h2 className="font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">{product.name}</h2>
             <button type="button" onClick={toggleFav} aria-pressed={fav} aria-label={fav ? "Remove from favourites" : "Add to favourites"} className="grid h-11 w-11 shrink-0 place-items-center rounded-full ring-1 ring-ink/10 hover:bg-paper">
@@ -401,14 +409,17 @@ function ProductCard({ p, onOpen }: { p: ProductDoc; onOpen: (colour: number) =>
     <motion.article layout data-card className="group flex h-full flex-col" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
       <div className="relative overflow-hidden rounded-[1.4rem] bg-[#EEEDE8]" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
         <button type="button" data-cursor="View" onClick={() => onOpen(ci)} onFocus={() => setHover(true)} onBlur={() => setHover(false)} className="relative block w-full text-left" aria-label={`${p.name} — ${cw?.name}. Open details`}>
-          <ProductShot product={p} colorway={cw} side="front" className={cn("aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.03]", hover && "opacity-0")} />
+          <ProductShot product={p} colorway={cw} side="front" className={cn("aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.03]", hover && "opacity-0", isSold(p) && "opacity-60 saturate-[.4]")} />
+          {isSold(p) ? (
+            <span aria-hidden className="pointer-events-none absolute -right-11 top-6 z-[1] w-40 rotate-45 bg-ink py-1 text-center text-[11px] font-extrabold uppercase tracking-[0.2em] text-white shadow">Sold</span>
+          ) : null}
           <div className={cn("absolute inset-0 transition-opacity duration-500", hover ? "opacity-100" : "opacity-0")} aria-hidden>
             <ProductShot product={p} colorway={cw} side="back" src={altPhoto(p, cw) || undefined} className="h-full w-full" />
           </div>
         </button>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
-          {p.badge ? <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white", onSale(p) ? "bg-[#C2410C]" : "bg-ink")}>{p.badge}</span> : null}
-          {stock <= 0 ? <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold uppercase">Sold out</span> : stock < 10 ? <span className="rounded-full bg-[#FFE8E1] px-2.5 py-1 text-[10px] font-extrabold uppercase text-[#C2410C]">Only {stock} left</span> : null}
+          {isSold(p) ? null : <Tag p={p} className="rounded-full px-2.5 py-1 text-[10px]" />}
+          {isSold(p) ? null : stock <= 0 ? <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold uppercase">Sold out</span> : stock < 10 ? <span className="rounded-full bg-[#FFE8E1] px-2.5 py-1 text-[10px] font-extrabold uppercase text-[#C2410C]">Only {stock} left</span> : null}
         </div>
         {/* quick add: pick a size straight from the card (mouse & keyboard) */}
         {stock > 0 ? (
@@ -452,7 +463,8 @@ function FilterPanel({ products, f, setF, cfgCurrency }: { products: ProductDoc[
   const ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL"];
   const rank = (z: string) => { const i = ORDER.indexOf(z.toUpperCase()); return i >= 0 ? 100 + i : parseInt(z, 10) || 50; };
   const sizes = Array.from(new Set(products.flatMap((p) => p.sizes))).sort((a, b) => rank(a) - rank(b));
-  const colours = Array.from(new Map(products.flatMap((p) => p.colorways.map((c) => [c.name, c.hex] as const))).entries());
+  // colour families worked out from each variant's colour (Navy, Red, Cream…), so "Royal navy" and "Navy" filter together
+  const colours = Array.from(new Set(products.flatMap((p) => [...p.colorways.map((c) => colourFamily(c.hex)), ...((p.detectedColors ?? []).filter((x): x is Family => x in FAMILY_HEX))]))).map((fam) => [fam, FAMILY_HEX[fam]] as const);
   return (
     <div className="grid gap-5">
       <Dropdown
@@ -482,7 +494,7 @@ function FilterPanel({ products, f, setF, cfgCurrency }: { products: ProductDoc[
         onChange={(v) => setF({ ...f, colours: v ? [v] : [] })}
         options={[
           { value: "", label: "All colours", count: products.length },
-          ...colours.map(([name, hex]) => ({ value: name, label: name, color: hex, count: products.filter((p) => p.colorways.some((c) => c.name === name)).length })),
+          ...colours.map(([name, hex]) => ({ value: name, label: name, color: hex, count: products.filter((p) => p.colorways.some((c) => colourFamily(c.hex) === name) || !!p.detectedColors?.includes(name)).length })),
         ]}
       />
       <Dropdown
@@ -540,11 +552,11 @@ export function ShopGrid({ products }: { products: ProductDoc[] }) {
   const list = useMemo(() => {
     const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
     let l = order.map((id) => products.find((p) => p.id === id)!).filter(Boolean).filter((p) => {
-      const text = `${p.name} ${p.description} ${CATEGORY_LABEL[p.category] ?? p.category} ${p.colorways.map((c) => c.name).join(" ")} ${p.badge ?? ""} ${p.frontPrint} ${p.backPrint}`.toLowerCase();
+      const text = `${p.name} ${p.description} ${CATEGORY_LABEL[p.category] ?? p.category} ${p.colorways.map((c) => `${c.name} ${colourFamily(c.hex)}`).join(" ")} ${(p.detectedColors ?? []).join(" ")} ${p.promoLabel ?? ""} ${p.badge ?? ""} ${p.frontPrint} ${p.backPrint}`.toLowerCase();
       if (words.length && !words.every((w) => text.includes(w))) return false;
       if (f.cats.length && !f.cats.includes(p.category)) return false;
       if (f.sizes.length && !f.sizes.some((z) => p.sizes.includes(z) && (!f.inStock || stockOf(p, z) > 0))) return false;
-      if (f.colours.length && !p.colorways.some((c) => f.colours.includes(c.name))) return false;
+      if (f.colours.length && !p.colorways.some((c) => f.colours.includes(colourFamily(c.hex)) || f.colours.includes(c.name)) && !p.detectedColors?.some((c) => f.colours.includes(c))) return false;
       if (f.prices.length && !PRICE_BANDS.some((b) => f.prices.includes(b.id) && b.test(p.price))) return false;
       if (f.inStock && totalStock(p) <= 0) return false;
       if (f.sale && !onSale(p)) return false;

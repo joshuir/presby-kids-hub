@@ -39,6 +39,7 @@ export const seedMascots: MascotDoc[] = [
   MZ("zebra", "Ziggy the Zebra", "zebra", "🦓", "#F8FAFC", "#E2E8F0", 100, "Unlocked at 100 XP — every stripe made by God.", "Stripe-tastic!"),
   MZ("kangaroo", "Kara the Kangaroo", "kangaroo", "🦘", "#C98A55", "#F5DEC4", 250, "Unlocked at 250 XP — carries her little joey everywhere.", "Hop to it!"),
   MZ("crow", "Corbin the Crow", "crow", "🐦‍⬛", "#334155", "#94A3B8", 350, "Unlocked at 350 XP — like the ravens God sent to feed Elijah.", "Caw-some!"),
+  MZ("parrot", "Polly the Parrot", "parrot", "🦜", "#22C55E", "#FDE68A", 150, "Unlocked at 150 XP — repeats every memory verse.", "Squawk-tastic!"),
   MZ("crocodile", "Coco the Crocodile", "crocodile", "🐊", "#4ADE80", "#DCFCE7", 500, "Unlocked at 500 XP — a gentle smile, very snappy answers.", "Snap-tastic!"),
 ];
 

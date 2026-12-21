@@ -37,7 +37,7 @@ export function PipWelcome({ onDone }: { onDone: () => void }) {
       <div className="relative rounded-2xl bg-sky-soft px-5 py-3 font-bold text-ink after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-sky-soft">
         <span id="pip-hi">Hi! I’m Pip the lamb. Let’s learn about God’s Word together!</span>
       </div>
-      <div className="mt-4"><Buddy kind="lamb" color="#F8F8F8" accent="#2563EB" mood="wave" size={120} /></div>
+      <div className="mt-4"><Buddy kind="lamb" color="#F8F8F8" accent="#2563EB" mood="wave" size={140} interactive title="Pip the lamb" /></div>
       <button type="button" onClick={onDone} className="btn btn-primary mt-5 w-full justify-center">Hi Pip!</button>
       <button type="button" onClick={onDone} className="mt-2 min-h-11 text-sm font-bold text-ink/55 underline underline-offset-4">Skip</button>
     </div>

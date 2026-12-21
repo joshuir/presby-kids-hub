@@ -143,7 +143,7 @@ export type UnitDoc = BaseDoc & {
 };
 
 export type MascotKind = "lamb" | "lion" | "owl" | "bear" | "dove" | "fox" | "bird" | "whale" | "fish" | "bee" | "turtle" | "bunny"
-  | "giraffe" | "kangaroo" | "monkey" | "zebra" | "crocodile" | "crow";
+  | "giraffe" | "kangaroo" | "monkey" | "zebra" | "crocodile" | "crow" | "parrot";
 
 export type MascotDoc = BaseDoc & {
   name: string;
@@ -163,6 +163,14 @@ export type MascotDoc = BaseDoc & {
   imageSad: string;
   imageCheer: string;
   imageThink: string;
+  /** a .glb / .gltf 3D model that replaces the built-in 3D character (animations named idle/happy/sad/cheer/think/wave are used) */
+  model3d?: string;
+  /** "lively" (default) | "calm" — how much it moves on its own */
+  motion3d?: "lively" | "calm";
+  /** "yes" (default) | "no" — children may pick it up, drop it and spin it */
+  drag3d?: string;
+  /** 60–140 (%) size inside its frame */
+  scale3d?: number;
   status: Status;
 };
 
@@ -198,6 +206,12 @@ export type ProductDoc = BaseDoc & {
   photos?: string[];
   /** "New" | "Bestseller" | "Limited" | "" */
   badge?: string;
+  /** "available" (default) | "sale" | "sold" — sold closes ordering, sale shows the was-price */
+  availability?: "available" | "sale" | "sold";
+  /** short promo label shown on the card, e.g. "Christmas offer" (empty = "−20%" when on sale) */
+  promoLabel?: string;
+  /** colours found in the photo (auto or AI), most dominant first: names from the shop's palette */
+  detectedColors?: string[];
   material?: string;
   care?: string;
   order: number;
@@ -344,6 +358,14 @@ export type SiteSettingsDoc = BaseDoc & {
   fxTilt?: string;
   /** floating Three.js shapes behind heroes */
   fx3d?: string;
+  /** 3D mascots: "on" (default) | "off" (2D drawings everywhere) */
+  mascot3d?: string;
+  /** phones: "3d" (default) | "2d" */
+  mascot3dPhones?: string;
+  /** "auto" | "high" | "low" rendering sharpness */
+  mascot3dQuality?: string;
+  /** visitors may pick up, drop and spin big mascots: "yes" (default) | "no" */
+  mascotDrag?: string;
   fxHeroIntro?: string;
   fxProgress?: string;
   fxPageFade?: string;
@@ -585,6 +607,14 @@ export type HeroDoc = BaseDoc & {
   cta2Url: string;
   /** "poster" | "scatter" | "strip" | "plain" (older "collage" / "photo" still work) */
   style: string;
+  /** the page's 3D world: "on" (default) | "off" (still picture) */
+  world3d?: string;
+  /** visitors may pick up, move and drop the world's pieces: "yes" (default) | "no" (spin and tap only) */
+  worldGrab?: string;
+  /** phones: "3d" (default) | "still" */
+  worldPhones?: string;
+  /** 60–130 (%) size of the world in its frame */
+  worldScale?: number;
   status: Status;
 };
 

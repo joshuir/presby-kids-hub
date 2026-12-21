@@ -23,8 +23,16 @@ if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
  *  - Reduced motion: no idle motion (only what the visitor drives). Motion off, no WebGL, Save-Data or
  *    CMS "3D shapes" = no: the static `fallback` (sticker art on the disc) shows instead.
  */
-export function HeroWorld({ world, fallback, className, label, hint = "pill" }: {
+export function HeroWorld({ world, fallback, className, label, hint = "pill", off = false, grab = true, phones = "3d", scale = 1 }: {
   world: string;
+  /** CMS: this page's 3D world switched off */
+  off?: boolean;
+  /** CMS: visitors may pick up, move and drop pieces */
+  grab?: boolean;
+  /** CMS: "still" keeps phones on the sticker picture */
+  phones?: "3d" | "still";
+  /** CMS: world size */
+  scale?: number;
   fallback: React.ReactNode;
   className?: string;
   label?: string;
@@ -36,7 +44,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
   const [cue, setCue] = useState(true);
   const [state, setState] = useState<"off" | "loading" | "ready">("loading");
   const [caption, setCaption] = useState("");
-  const enabled = fxOn(s, "fx3d");
+  const enabled = fxOn(s, "fx3d") && !off;
 
   useEffect(() => {
     const el = host.current;
@@ -44,7 +52,8 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
     const level = motionLevel(s.animationLevel);
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     // Three.js only on full motion (CLAUDE.md): reduced motion and "off" keep the still picture
-    if (!enabled || level !== "full" || saveData) {
+    const phoneStill = phones === "still" && window.matchMedia("(max-width: 767px)").matches;
+    if (!enabled || level !== "full" || saveData || phoneStill) {
       setState("off");
       return;
     }
@@ -155,8 +164,58 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
         const hit = ray.intersectObjects(parts, true)[0];
         return hit ? (hit.object.userData.part as T3.Object3D) : null;
       };
+      // ---- pick up, move and drop a piece: it follows the pointer on a plane facing the camera
+      const plane = new THREE.Plane();
+      const hitP = new THREE.Vector3();
+      const camDir = new THREE.Vector3();
+      let held: T3.Object3D | null = null;
+      let heldStart = new THREE.Vector3(); // local point under the pointer when picked
+      let offStart = new THREE.Vector3();
+      let lastTouch = 0; // time of the last pick-up/move, pieces drift home a while later
+      const offOf = (p: T3.Object3D): T3.Vector3 => (p.userData.off ??= new THREE.Vector3());
+      const pointerLocal = (p: T3.Object3D, cx: number, cy: number) => {
+        const r = canvas.getBoundingClientRect();
+        ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+        ray.setFromCamera(ndc, camera);
+        if (!ray.ray.intersectPlane(plane, hitP)) return null;
+        return p.parent!.worldToLocal(hitP.clone());
+      };
+      const grabPiece = (p: T3.Object3D, cx: number, cy: number) => {
+        const wp = p.getWorldPosition(new THREE.Vector3());
+        camera.getWorldDirection(camDir);
+        plane.setFromNormalAndCoplanarPoint(camDir, wp);
+        const lp = pointerLocal(p, cx, cy);
+        if (!lp) return false;
+        held = p;
+        heldStart = lp;
+        offStart = offOf(p).clone();
+        const s0 = p.userData.s0 ?? (p.userData.s0 = p.scale.x);
+        gsap.killTweensOf(p.scale);
+        gsap.killTweensOf(offOf(p));
+        gsap.to(p.scale, { x: s0 * 1.14, y: s0 * 1.14, z: s0 * 1.14, duration: 0.25, ease: "back.out(2)", onUpdate: kick });
+        canvas.style.cursor = "grabbing";
+        lastTouch = performance.now();
+        return true;
+      };
+      const dropPiece = () => {
+        const p = held;
+        if (!p) return;
+        held = null;
+        const s0 = p.userData.s0 ?? 1;
+        // land with a squash and a little bounce
+        gsap.fromTo(p.scale, { x: s0 * 1.2, y: s0 * 0.78, z: s0 * 1.2 }, { x: s0, y: s0, z: s0, duration: 0.8, ease: "elastic.out(1, 0.35)", onUpdate: kick });
+        const o = offOf(p);
+        gsap.fromTo(o, { y: o.y + 0.35 }, { y: o.y, duration: 0.55, ease: "bounce.out", onUpdate: kick });
+        lastTouch = performance.now();
+      };
+      let pressed: T3.Object3D | null = null; // a piece under the finger, picked up once a sideways drag starts
       const down = (e: PointerEvent) => {
         touched();
+        pressed = grab ? pick(e.clientX, e.clientY) : null;
+        if (pressed && e.pointerType === "mouse") {
+          canvas.setPointerCapture(e.pointerId);
+          grabPiece(pressed, e.clientX, e.clientY);
+        }
         dragging = true;
         touchAxis = "";
         lastX = startX = e.clientX;
@@ -186,6 +245,21 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
         moved += Math.abs(dx) + Math.abs(dy);
         if (e.pointerType !== "mouse" && !touchAxis && moved > 6) touchAxis = Math.abs(e.clientX - startX) > Math.abs(e.clientY - startY) ? "x" : "y";
         if (e.pointerType !== "mouse" && touchAxis !== "x") return; // vertical swipe = scroll the page
+        if (pressed && !held && e.pointerType !== "mouse") grabPiece(pressed, e.clientX, e.clientY);
+        if (held) {
+          const lp = pointerLocal(held, e.clientX, e.clientY);
+          if (lp) {
+            const o = offOf(held);
+            o.copy(offStart).add(lp.sub(heldStart));
+            // keep it near the world (no throwing pieces off screen)
+            o.clampLength(0, 3.2);
+          }
+          lastX = e.clientX;
+          lastY = e.clientY;
+          lastTouch = performance.now();
+          kick();
+          return;
+        }
         velY = dx * 0.012;
         holder.rotation.y += velY;
         if (e.pointerType === "mouse") {
@@ -200,9 +274,16 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
         if (!dragging) return;
         dragging = false;
         canvas.style.cursor = "grab";
+        const wasHeld = held;
+        if (held) dropPiece();
+        pressed = null;
         if (moved < 8) {
           const p = pick(e.clientX, e.clientY);
-          if (p) bounce(p);
+          if (p) {
+            // a tap on a piece that had just been lifted: put it down where it was first
+            if (wasHeld) gsap.to(offOf(p), { x: offStart.x, y: offStart.y, z: offStart.z, duration: 0.01 });
+            bounce(p);
+          }
         }
       };
       canvas.addEventListener("pointerdown", down);
@@ -227,7 +308,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
 
       // ---- intro: the world rises and unfolds
       root.scale.setScalar(0.001);
-      gsap.to(root.scale, { x: 1, y: 1, z: 1, duration: still ? 0.01 : 1.4, ease: "elastic.out(1, 0.6)", delay: still ? 0 : 0.25, onUpdate: kick });
+      gsap.to(root.scale, { x: scale, y: scale, z: scale, duration: still ? 0.01 : 1.4, ease: "elastic.out(1, 0.6)", delay: still ? 0 : 0.25, onUpdate: kick });
 
       // ---- render loop (runs only while visible and something moves)
       const frame = () => {
@@ -244,21 +325,34 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
         root.rotation.z = Math.sin(t * 9) * wobble * 0.25;
         root.position.y = -scrollP * 1.4;
         // the pieces drift apart a little as the hero scrolls away
+        // pieces a visitor moved drift home after a quiet while, so the picture stays composed
+        const homeward = !held && performance.now() - lastTouch > 9000;
         parts.forEach((p, i) => {
           const b = base[i];
+          const o = p.userData.off as T3.Vector3 | undefined;
+          if (o && homeward && o.lengthSq() > 1e-5) o.multiplyScalar(0.94);
           if (p.userData.float) return; // floating pieces keep their own bob (handled below)
-          p.position.set(b.x * (1 + scrollP * 0.35), b.y + scrollP * 0.4 * Math.sign(b.y || 1), b.z + scrollP * 0.6);
+          p.position.set(b.x * (1 + scrollP * 0.35) + (o?.x ?? 0), b.y + scrollP * 0.4 * Math.sign(b.y || 1) + (o?.y ?? 0), b.z + scrollP * 0.6 + (o?.z ?? 0));
         });
         if (!still) {
           root.traverse((o) => {
             const f = o.userData.float;
-            if (f) o.position.y = f.y + Math.sin(t * f.speed + f.phase) * f.amp;
+            if (f) {
+              const off = o.userData.off as T3.Vector3 | undefined;
+              if (off) {
+                o.userData.fx ??= o.position.x;
+                o.userData.fz ??= o.position.z;
+                o.position.x = o.userData.fx + off.x;
+                o.position.z = o.userData.fz + off.z;
+              }
+              o.position.y = f.y + (off?.y ?? 0) + Math.sin(t * f.speed + f.phase) * f.amp;
+            }
             if (o.userData.spin) o.rotation.y += 0.01 * o.userData.spin;
           });
           tick?.(t);
         }
         renderer.render(scene, camera);
-        const busy = !still || dragging || Math.abs(velY) > 0 || gsap.isTweening(root.scale);
+        const busy = !still || dragging || held !== null || Math.abs(velY) > 0 || gsap.isTweening(root.scale);
         idleFrames = busy ? 0 : idleFrames + 1;
         if (visible && document.visibilityState === "visible" && idleFrames < 30) raf = requestAnimationFrame(frame);
       };
@@ -314,7 +408,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill" }: 
       clearTimeout(id as number);
       cleanup();
     };
-  }, [world, enabled, s.animationLevel]);
+  }, [world, enabled, s.animationLevel, grab, phones, scale]);
 
   return (
     <div className={cn("relative", className)}>

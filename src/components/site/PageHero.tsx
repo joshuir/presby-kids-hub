@@ -73,11 +73,17 @@ function Sticker({ kind, className }: { kind: "sun" | "star" | "heart" | "spark"
 /** A page's interactive 3D world with its still sticker picture as the fallback (reduced motion, no WebGL, 3D off). */
 export function HeroWorldArt({ page, className, hint }: { page: string; className?: string; hint?: "pill" | "compact" }) {
   const theme = heroTheme(page);
+  const heroes = useContent("heroes");
+  const doc: Partial<HeroDoc> | undefined = heroes?.find((h) => h.id === page) ?? seedHeroes.find((h) => h.id === page);
   return (
     <div data-hero-art className={cn("relative", className)}>
       <HeroWorld
         world={page}
         hint={hint}
+        off={doc?.world3d === "off"}
+        grab={doc?.worldGrab !== "no"}
+        phones={doc?.worldPhones === "still" ? "still" : "3d"}
+        scale={doc?.worldScale ? Math.max(0.6, Math.min(1.3, doc.worldScale / 100)) : 1}
         className="h-full w-full"
         fallback={
           <div className="relative h-full w-full">

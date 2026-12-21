@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Mascot3D, type Mascot3DSettings } from "@/components/three/mascot/Mascot3D";
+import { useSettings } from "@/lib/site";
 import { AnimatePresence, motion, useMotionValue, useSpring, type TargetAndTransition } from "framer-motion";
 import { useContent } from "@/lib/useContent";
 import { useMotionLevel } from "@/components/motion/MotionDirector";
@@ -12,7 +14,7 @@ export type Mood = "idle" | "happy" | "sad" | "cheer" | "think" | "wave";
 const EMOJI_KIND: Record<string, MascotKind> = {
   "🐑": "lamb", "🦁": "lion", "🦉": "owl", "🐻": "bear", "🕊️": "dove", "🕊": "dove", "🦊": "fox",
   "🐦": "bird", "🐳": "whale", "🐋": "whale", "🐟": "fish", "🐠": "fish", "🐝": "bee", "🐢": "turtle", "🐰": "bunny", "🐇": "bunny",
-  "🦒": "giraffe", "🦘": "kangaroo", "🐒": "monkey", "🐵": "monkey", "🦓": "zebra", "🐊": "crocodile", "🐦‍⬛": "crow",
+  "🦜": "parrot", "🦒": "giraffe", "🦘": "kangaroo", "🐒": "monkey", "🐵": "monkey", "🦓": "zebra", "🐊": "crocodile", "🐦‍⬛": "crow",
 };
 
 /** Emoji the child picks with their own keyboard: worn on the head, face and neck, or held in the hand. */
@@ -85,17 +87,7 @@ const BROWS: Record<Mood, [string, string]> = {
 const origin = (x: string, y: string) => ({ transformBox: "fill-box" as const, originX: x, originY: y });
 
 /** Polished, expressive mascot character (pure SVG, so it stays crisp at any size). */
-export function Buddy({
-  kind,
-  color,
-  accent,
-  accessory = "none",
-  outfit,
-  mood = "idle",
-  size = 120,
-  look = true,
-  title,
-}: {
+type BuddyProps = {
   kind: MascotKind;
   color: string;
   accent?: string;
@@ -105,7 +97,71 @@ export function Buddy({
   size?: number;
   look?: boolean;
   title?: string;
-}) {
+  /** big mascots: pick up, drop, spin and tap reactions (3D) */
+  interactive?: boolean;
+  /** a .glb/.gltf from the CMS that replaces the built-in 3D character */
+  model?: string;
+  /** per-mascot 3D settings from the CMS */
+  motion3d?: Mascot3DSettings;
+  /** force the 2D drawing (e.g. CMS preview of the fallback) */
+  flat?: boolean;
+};
+
+/** The CMS's 3D settings for one mascot, as Buddy props. */
+export function mascot3dProps(doc?: Partial<MascotDoc> | null): Pick<BuddyProps, "model" | "motion3d"> {
+  if (!doc) return {};
+  return {
+    model: doc.model3d || undefined,
+    motion3d: { motion: doc.motion3d === "calm" ? "calm" : "lively", drag: doc.drag3d !== "no", scale: doc.scale3d ? doc.scale3d / 100 : 1 },
+  };
+}
+
+/**
+ * A mascot. A live 3D character (Three.js + GSAP, `three/mascot/`) when the site's 3D mascots are on and the device
+ * can run them; otherwise — and while the 3D loads — the 2D drawing below.
+ */
+export function Buddy(p: BuddyProps) {
+  const s = useSettings();
+  const level = useMotionLevel();
+  const [phone, setPhone] = useState(false);
+  const [saveData, setSaveData] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- device facts are only known after hydration
+    setPhone(window.matchMedia("(max-width: 639px)").matches);
+    setSaveData(!!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+  }, []);
+  const on3d = !p.flat && s.mascot3d !== "off" && level === "full" && !saveData && !(phone && s.mascot3dPhones === "2d");
+  const svg = <BuddySvg {...p} kind={p.kind === "parrot" ? "bird" : p.kind} />;
+  if (!on3d) return svg;
+  return (
+    <Mascot3D
+      kind={p.kind}
+      color={p.color}
+      accent={p.accent}
+      accessory={p.accessory}
+      outfit={p.outfit}
+      mood={p.mood}
+      size={p.size ?? 120}
+      interactive={p.interactive && s.mascotDrag !== "no"}
+      model={p.model}
+      settings={{ quality: (s.mascot3dQuality as Mascot3DSettings["quality"]) || "auto", ...p.motion3d }}
+      label={p.title}
+      fallback={svg}
+    />
+  );
+}
+
+function BuddySvg({
+  kind,
+  color,
+  accent,
+  accessory = "none",
+  outfit,
+  mood = "idle",
+  size = 120,
+  look = true,
+  title,
+}: BuddyProps) {
   const uid = useId().replace(/:/g, "");
   const level = useMotionLevel();
   // reduced motion and "off": the mascot holds its pose (moods still change its face)
@@ -663,7 +719,10 @@ export function Mascot({
   size = 96,
   className,
   bubbleClassName,
+  interactive,
 }: {
+  /** pick up / drop / spin (3D) */
+  interactive?: boolean;
   emoji?: string;
   kind?: MascotKind;
   color: string;
@@ -691,7 +750,7 @@ export function Mascot({
         </motion.div>
       ) : (
         <div className="shrink-0" style={{ width: size }}>
-          <Buddy kind={k} color={color || doc?.color || "#F59E0B"} accent={accent || doc?.accent} accessory={accessory} outfit={outfit} mood={mood} size={size} title={doc?.name} />
+          <Buddy kind={k} color={color || doc?.color || "#F59E0B"} accent={accent || doc?.accent} accessory={accessory} outfit={outfit} mood={mood} size={size} title={doc?.name} interactive={interactive} {...mascot3dProps(doc)} />
         </div>
       )}
       <AnimatePresence mode="wait">

@@ -33,7 +33,7 @@ import {
   type Player,
 } from "./game-logic";
 import { NODE_LABEL, NODE_XP, PASS_MARK, buildLesson, pathState, type LessonQ, type NodeKind } from "./path";
-import { Buddy, Mascot, useMascotDoc, type Mood, type Outfit } from "./Mascot";
+import { Buddy, Mascot, mascot3dProps, useMascotDoc, type Mood, type Outfit } from "./Mascot";
 import { MascotStudio } from "./MascotStudio";
 import { AgePicker, DailyPanel, DailyQuiz, PipWelcome, dailyQuestions } from "./DailyPlay";
 
@@ -87,7 +87,7 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
       <div className="card p-6 sm:p-8">
         <h2 className="font-display text-3xl font-extrabold">{initial.name ? "Change your mascot" : "Choose your mascot"}</h2>
         <p className="mt-1 text-ink/60">Pick a nickname (not your full name) and a friend to cheer you on.</p>
-        <div className="mt-6 flex justify-center">{m ? <Mascot emoji={m.emoji} color={color} accent={accent} outfit={outfit} accessory={acc} mood="wave" size={120} say={name ? `Hi ${name}! I'm ${m.name.split(" ")[0]}.` : `Hi there! I'm ${m.name.split(" ")[0]}.`} /> : null}</div>
+        <div className="mt-6 flex justify-center">{m ? <Mascot emoji={m.emoji} color={color} accent={accent} outfit={outfit} accessory={acc} mood="wave" size={150} interactive say={name ? `Hi ${name}! I'm ${m.name.split(" ")[0]}.` : `Hi there! I'm ${m.name.split(" ")[0]}.`} /> : null}</div>
         <label className="mt-6 grid gap-1.5 text-sm font-bold">
           Your name
           <input aria-label="Your name" value={name} maxLength={20} onChange={(e) => setName(e.target.value.replace(/[<>]/g, ""))} placeholder="e.g. Kofi (or leave blank)" className="h-12 w-full min-w-0 rounded-2xl bg-paper px-4 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
@@ -121,8 +121,8 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
                   allMascots && i >= 6 && "animate-[fade-in_.3s_ease_backwards]",
                 )}
               >
-                <Buddy kind={(x as { kind?: Parameters<typeof Buddy>[0]["kind"] }).kind ?? "lion"} color={x.color} accent={(x as { accent?: string }).accent} size={58} look={false} mood={m?.id === x.id ? "happy" : "idle"} />
-                {locked ? <span className="absolute bottom-1 text-[10px] font-extrabold text-ink">{x.unlockXp} XP</span> : null}
+                <Buddy kind={(x as { kind?: Parameters<typeof Buddy>[0]["kind"] }).kind ?? "lion"} color={x.color} accent={(x as { accent?: string }).accent} size={76} look={false} title={x.name} {...mascot3dProps(x)} mood={m?.id === x.id ? "happy" : "idle"} />
+                {locked ? <span className="absolute bottom-1 rounded-full bg-white/90 px-1.5 text-[10px] font-extrabold text-ink">{x.unlockXp} XP</span> : null}
               </button>
             );
           })}
@@ -407,7 +407,7 @@ function Lesson({ player, unit, kind, questions, onExit, onFinish }: { player: P
         <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: unit.color }}>{unit.icon} {q.story} · {q.ref}</div>
         <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{q.prompt}</h2>
         <div className="mt-5">
-          <Mascot emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} mood={mood} size={84} say={say ?? (q.type === "choice" ? q.question : q.type === "truefalse" ? `${q.question} — “${q.claim}”` : `“${q.question} — ${q.claim}”`)} />
+          <Mascot emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} mood={mood} size={96} interactive say={say ?? (q.type === "choice" ? q.question : q.type === "truefalse" ? `${q.question} — “${q.claim}”` : `“${q.question} — ${q.claim}”`)} />
         </div>
         <div className={cn("mt-6 grid gap-3", q.type === "truefalse" ? "grid-cols-2" : "sm:grid-cols-2")} role="radiogroup" aria-label="Answers">
           {q.choices.map((c, i) => {

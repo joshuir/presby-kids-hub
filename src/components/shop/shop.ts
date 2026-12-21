@@ -29,9 +29,20 @@ export function shopConfig(s: SiteSettingsDoc) {
 // Short plural nouns, one line on every card (CMS keys stay the same)
 export const CATEGORY_LABEL: Record<string, string> = { tee: "T-shirts", hoodie: "Hoodies", longsleeve: "Long sleeves", cap: "Caps", accessory: "Accessories", souvenir: "Souvenirs", other: "Other items" };
 
-export const stockOf = (p: ProductDoc, size: string) => Math.max(0, Number(p.stock?.[size] ?? 0));
+/** CMS availability: "sold" closes ordering whatever the stock numbers say (the server refuses it too). */
+export const isSold = (p: ProductDoc) => p.availability === "sold";
+export const stockOf = (p: ProductDoc, size: string) => (isSold(p) ? 0 : Math.max(0, Number(p.stock?.[size] ?? 0)));
 export const totalStock = (p: ProductDoc) => p.sizes.reduce((s, z) => s + stockOf(p, z), 0);
-export const onSale = (p: ProductDoc) => !!p.compareAtPrice && p.compareAtPrice > p.price;
+/** On sale = a "was" price above the price customers pay (Price stays what the server charges). */
+export const onSale = (p: ProductDoc) => !isSold(p) && !!p.compareAtPrice && p.compareAtPrice > p.price;
+export const salePercent = (p: ProductDoc) => (onSale(p) ? Math.round((1 - p.price / p.compareAtPrice!) * 100) : 0);
+/** The label on the card: the CMS promo label, "Sold" or "-20%" on sale, else the badge. Updates by itself when the product changes. */
+export function productTag(p: ProductDoc): { text: string; tone: "sold" | "sale" | "plain" } | null {
+  if (isSold(p)) return { text: "Sold", tone: "sold" };
+  if (onSale(p)) return { text: p.promoLabel?.trim() || `−${salePercent(p)}%`, tone: "sale" };
+  if (p.promoLabel?.trim()) return { text: p.promoLabel.trim(), tone: "plain" };
+  return p.badge ? { text: p.badge, tone: p.badge === "Sale" ? "sale" : "plain" } : null;
+}
 
 export const PRICE_BANDS = [
   { id: "u100", label: "Under 100", test: (n: number) => n < 100 },

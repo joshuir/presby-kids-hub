@@ -3,7 +3,7 @@
 import { DEFAULT_RESOURCE_CATEGORIES } from "@/lib/resources";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarClock, Copy, ExternalLink, GripVertical, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
-import type { BlockDoc, CollectionName, ProductDoc, Status } from "@/lib/cms/types";
+import type { BlockDoc, CollectionName, MascotDoc, ProductDoc, Status } from "@/lib/cms/types";
 import {
   adminDelete, adminDeleteMany, adminList, adminPatchMany, adminReset, adminUpsert, adminUpsertMany, rpc,
 } from "@/lib/cms/client";
@@ -13,6 +13,8 @@ import { ContentBlock } from "@/components/blocks/ContentBlock";
 import { SCHEMAS, blank, titleOf } from "./fields";
 import { FieldEditor } from "./FieldEditor";
 import { ProductPreview } from "./ProductPreview";
+import { MascotPreview } from "./MascotPreview";
+import { ProductColorAssist } from "./ProductColorAssist";
 import { Btn, PageHeader, useNotify } from "./ui";
 
 type Doc = Record<string, unknown> & { id?: string; status?: Status; publishAt?: string; updatedAt?: string };
@@ -373,6 +375,8 @@ export function CollectionView({ col, openId, startNew, onConsumed }: { col: Col
         ) : (
           <>
             {col === "products" ? <div className="md:col-span-2"><ProductPreview product={editing as unknown as ProductDoc} /></div> : null}
+            {col === "products" ? <div className="md:col-span-2"><ProductColorAssist product={editing as unknown as ProductDoc} onChange={(patch) => { setEditing((cur) => ({ ...(cur ?? {}), ...patch })); setDirty(true); }} /></div> : null}
+            {col === "mascots" ? <div className="md:col-span-2"><MascotPreview mascot={editing as unknown as MascotDoc} /></div> : null}
             {col === "blocks" ? (
               <div className="md:col-span-2">
                 <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Live preview</div>

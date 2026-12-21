@@ -252,14 +252,16 @@ const TYPES: Record<string, string[]> = {
   video: ["mp4", "webm", "mov"],
   audio: ["mp3", "m4a", "wav"],
   doc: ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt"],
+  model: ["glb"],
 };
-const MIME_OK = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|x-m4a|wav|x-wav)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|presentationml\.presentation|spreadsheetml\.sheet)|vnd\.ms-(powerpoint|excel))|text\/plain)$/;
+const MIME_OK = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|x-m4a|wav|x-wav)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|presentationml\.presentation|spreadsheetml\.sheet)|vnd\.ms-(powerpoint|excel))|text\/plain|model\/gltf-binary|application\/octet-stream)$/;
 
 /** Checks a file before upload: allowed type (by extension and browser-reported type) and size. Throws a friendly message. */
 export function checkUpload(file: File, maxMb = 50) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const allowed = Object.values(TYPES).flat();
-  if (!allowed.includes(ext)) throw new Error(`“.${ext}” files can’t be uploaded. Use images (JPG, PNG, WebP, GIF), video (MP4, WebM, MOV), audio (MP3, M4A, WAV) or documents (PDF, Word, PowerPoint, Excel, TXT).`);
+  if (!allowed.includes(ext)) throw new Error(`“.${ext}” files can’t be uploaded. Use images (JPG, PNG, WebP, GIF), video (MP4, WebM, MOV), audio (MP3, M4A, WAV) documents (PDF, Word, PowerPoint, Excel, TXT) or 3D models (GLB).`);
+  if (file.type === "application/octet-stream" && ext !== "glb") throw new Error("That file type isn’t allowed.");
   if (file.type && !MIME_OK.test(file.type)) throw new Error("That file type isn’t allowed.");
   if (file.size > maxMb * MB) throw new Error(`That file is ${(file.size / MB).toFixed(1)} MB — the limit is ${maxMb} MB.`);
   if (!file.size) throw new Error("That file is empty.");
@@ -270,10 +272,16 @@ const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => 
 
 export async function uploadMedia(file: File) {
   checkUpload(file, 50);
+  const isGlb = file.name.toLowerCase().endsWith(".glb");
+  if (isGlb) {
+    // a real binary glTF starts with the bytes "glTF"
+    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    if (String.fromCharCode(...head) !== "glTF") throw new Error("That doesn’t look like a GLB 3D model. Export it from Blender (File → Export → glTF 2.0, format: GLB).");
+  }
   const safe = safeName(file.name);
   const path = `cm/${Date.now().toString(36)}-${rand()}-${safe}`;
   const { error } = await supa().storage.from("media").upload(path, file, {
-    contentType: file.type || undefined,
+    contentType: isGlb ? "model/gltf-binary" : file.type || undefined,
     cacheControl: "31536000",
     upsert: false,
   });
@@ -553,3 +561,28 @@ export const saveProfile = (nm: string, av: string) => rpc<unknown>("kh_profile_
 
 /** True when the database doesn't have a function yet (a pending migration). */
 export const notReady = (e: unknown) => /could not find the function|does not exist|PGRST202/i.test(String((e as Error)?.message ?? e));
+
+// ---------------- Clothing: AI colour detection (suggestions only) ----------------
+
+export type AiColours = { colours: Array<{ name: string; hex: string; family: string | null; share: number }>; printColour: string | null; category: string | null; confidence: string };
+
+/** Asks the cm-ai-product function (shop admins only) to read a media-library photo. It suggests; the admin decides what to save. */
+export async function aiProductColours(photo: string) {
+  const { data: s } = await supa().auth.getSession();
+  const token = s.session?.access_token;
+  if (!token) throw new Error("Please sign in again.");
+  let r: Response;
+  try {
+    r = await fetch(`${SUPABASE_URL}/functions/v1/cm-ai-product`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ photo }),
+    });
+  } catch {
+    throw new Error("Couldn’t reach the colour helper. Check your connection and try again.");
+  }
+  if (r.status === 404) throw new Error("AI colour detection isn’t set up on the server yet — the automatic detection above still works.");
+  const j = (await r.json().catch(() => ({}))) as AiColours & { error?: string };
+  if (!r.ok || !j.colours) throw new Error(j.error || "Couldn’t read the colours — please try again.");
+  return j;
+}

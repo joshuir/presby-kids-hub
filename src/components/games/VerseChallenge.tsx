@@ -42,7 +42,7 @@ export function VerseChallenge({ verse, reference }: { verse: string; reference:
   return (
     <section className="no-print mt-8 overflow-hidden rounded-[2rem] bg-sun-soft p-5 sm:p-8" aria-labelledby="verse-game">
       <div className="flex flex-wrap items-end gap-4">
-        <Mascot emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accent={me?.accent} outfit={me?.outfit} accessory={me?.accessory} mood={mood} size={96} say={say} bubbleClassName="max-w-[220px] sm:max-w-[300px]" />
+        <Mascot emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accent={me?.accent} outfit={me?.outfit} accessory={me?.accessory} mood={mood} size={96} interactive say={say} bubbleClassName="max-w-[220px] sm:max-w-[300px]" />
       </div>
       <h2 id="verse-game" className="mt-4 font-display text-2xl font-extrabold">Memory verse challenge</h2>
       <p className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5 font-display text-2xl font-extrabold leading-snug sm:text-3xl" aria-live="polite">
