@@ -55,6 +55,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en-GB"
       suppressHydrationWarning
+      // lets Next.js jump (not glide) to the top when a new page opens, so its hero is what you see first
+      data-scroll-behavior="smooth"
       // the CMS button style and corners are on the page from the first paint (no restyle once scripts run)
       data-buttons={(BUILD_SETTINGS as { buttonStyle?: string }).buttonStyle || "3d"}
       data-radius={(BUILD_SETTINGS as { themeRadius?: string }).themeRadius || "rounded"}

@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, CalendarClock, DoorOpen, Lock, ShieldCheck, Target, User } from "lucide-react";
-import { HeroCrumbs, HeroFrame, HeroWorldArt } from "@/components/site/PageHero";
+import { HeroCrumbs, HeroFrame, HeroLoading, HeroWorldArt, SmallHero } from "@/components/site/PageHero";
 import { Container } from "@/components/site/Container";
-import { Loading } from "@/components/site/LoadState";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 import { useSettings } from "@/lib/site";
 import { Avatar } from "@/components/blocks/Teachers";
@@ -18,19 +17,19 @@ export function ClassPage() {
   const sp = useSearchParams();
   const id = sp.get("c") ?? sp.get("id") ?? "";
   const classes = useContent("classes");
-  const lessons = useContent("lessons") ?? [];
+  const saved = useContent("lessons");
+  const lessons = saved ?? [];
   const archive = useLessonArchive();
   const teachers = useContent("teachers") ?? [];
   const gallery = useContent("gallery") ?? [];
   const s = useSettings();
-  if (!classes) return <Loading label="Loading class…" />;
+  if (!classes) return <HeroLoading page="class-view" label="Loading class…" />;
   const c = classes.find((x) => x.id === id);
   if (!c) {
     return (
-      <Container className="py-24 text-center">
-        <h1 className="font-display text-4xl font-extrabold">Class not found</h1>
-        <Link href="/classes/" className="btn btn-primary mt-6">See all classes</Link>
-      </Container>
+      <SmallHero page="missing" mascot="fish" pose="surprised" crumbs={[{ href: "/classes/", label: "Classes" }, { href: "", label: "Not found" }]} title="We can’t find that *class*" intro="It may have a new name. Every class is on one page.">
+        <Link href="/classes/" className="btn btn-primary">See all classes</Link>
+      </SmallHero>
     );
   }
   const { current } = classLessons(lessons, c.id);
@@ -41,7 +40,7 @@ export function ClassPage() {
 
   return (
     <div>
-      <HeroFrame page="class-view" style="class" shapes={!!current}>
+      <HeroFrame page="class-view" style="class" shapes={false}>
         <Container className="relative pb-14 pt-5 sm:pb-36 sm:pt-7 md:pb-28 lg:pb-28">
           <HeroCrumbs crumbs={[{ href: "/classes/", label: "Classes" }, { href: `/classes/#${c.group}`, label: groupLabel }, { href: "", label: c.name }]} />
           <div className="mt-4 grid items-center gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:min-h-[420px] lg:grid-cols-[1.3fr_1fr]">
@@ -68,6 +67,8 @@ export function ClassPage() {
               </div>
               <span className="mt-4 inline-flex items-center gap-1 font-extrabold">Open full lesson <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden /></span>
             </Link>
+          ) : saved === null ? (
+            <div aria-hidden className="min-h-[270px] animate-pulse rounded-[2rem] bg-blueBrand-600/15" />
           ) : (
             <HeroWorldArt page="class-view" className="mx-auto aspect-[1/0.9] w-full max-w-[380px] md:aspect-square md:max-w-[460px]" />
           )}

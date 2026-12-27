@@ -1,19 +1,20 @@
 import type * as T3 from "three";
 import { buildMascot } from "./mascot/build";
+import { worldBase } from "./worldMap";
 
 /**
  * Bespoke 3D concepts for each page's hero, built from code (no model downloads, tiny bundle).
  * Toon-shaded in the ministry palette so they read like a children's picture book.
  *
  * Each builder returns the world's root group plus the parts a visitor can tap (they bounce and spin).
- * Every part can carry `userData.float = { amp, speed, phase }` for its idle bob, and `userData.spin`.
+ * Every part can carry `userData.float = { amp, speed, phase }` for its idle bob, and `userData.sway` (turns from side to side).
  */
 
 export type WorldKey =
   | "home" | "about" | "classes" | "class-view" | "lesson" | "events" | "blog" | "gallery" | "resources"
   | "games" | "mascots" | "contact" | "collection" | "safeguarding" | "accessibility" | "privacy" | "terms" | "cookies" | "default";
 
-export type Built = { root: T3.Group; parts: T3.Object3D[]; tick?: (t: number) => void; caption: string };
+export type Built = { root: T3.Group; parts: T3.Object3D[]; tick?: (t: number) => void; caption: string; /** settles once every picture used in the world has loaded */ ready?: Promise<unknown> };
 
 export const PAL = {
   ink: 0x0b1530,
@@ -35,6 +36,15 @@ type Ctx = { THREE: typeof T3; small: boolean };
 
 export function buildWorld(key: string, ctx: Ctx): Built {
   const { THREE } = ctx;
+  const base = worldBase(key);
+  // the same "random" every time, so the world opens exactly as its still picture shows it
+  let seed = [...base].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  const rnd = () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   // three-step toon ramp: flat, friendly shading
   const ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
@@ -112,7 +122,7 @@ export function buildWorld(key: string, ctx: Ctx): Built {
     g.scale.setScalar(scale);
     return g;
   };
-  const floaty = (o: T3.Object3D, amp = 0.12, speed = 1, phase = Math.random() * 6) => {
+  const floaty = (o: T3.Object3D, amp = 0.12, speed = 1, phase = rnd() * 6) => {
     o.userData.float = { amp, speed, phase, y: o.position.y };
     return o;
   };
@@ -134,9 +144,9 @@ export function buildWorld(key: string, ctx: Ctx): Built {
     const g = new THREE.Group();
     for (let i = 0; i < n; i++) {
       const m = mesh(ext(star(0.16, 0.07, 4), 0.04, 0.02), color, 0.25);
-      m.position.set((Math.random() - 0.5) * spread * 2, Math.random() * spread - 0.6, (Math.random() - 0.5) * 1.6);
-      m.userData.spin = 0.6 + Math.random();
-      floaty(m, 0.18, 0.8 + Math.random());
+      m.position.set((rnd() - 0.5) * spread * 2, rnd() * spread - 0.6, (rnd() - 0.5) * 1.6);
+      m.userData.sway = 0.6 + rnd();
+      floaty(m, 0.18, 0.8 + rnd());
       g.add(m);
     }
     return g;
@@ -193,9 +203,9 @@ export function buildWorld(key: string, ctx: Ctx): Built {
   root.add(shadow);
   let caption = "";
   let tick: ((t: number) => void) | undefined;
+  let ready: Promise<unknown> | undefined;
 
-  const base = (key in BASES ? key : "default") as keyof typeof BASES;
-  switch (BASES[base]) {
+  switch (base) {
     case "ark": {
       // Noah's ark on a wave, rainbow behind, the dove coming home
       caption = "Noah’s ark, the rainbow and the dove";
@@ -245,7 +255,7 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       // in flight: feet tucked up, leaning forward
       dot.rig.root.rotation.x = 0.22;
       dot.rig.legL.act.rotation.x = dot.rig.legR.act.rotation.x = 1.1;
-      d.position.set(0.9, 2.55, 0.9);
+      d.position.set(1.0, 2.0, 0.9);
       floaty(d, 0.25, 1.4);
       add(d);
       const sunM = mesh(new THREE.SphereGeometry(0.55, 24, 18), PAL.sun, 0.35);
@@ -290,8 +300,8 @@ export function buildWorld(key: string, ctx: Ctx): Built {
         add(h);
       });
       const cr = mesh(ext(cross(), 0.2, 0.04), PAL.sun, 0.2);
-      cr.scale.setScalar(0.45);
-      cr.position.set(1.9, -1.2, 0.3);
+      cr.scale.setScalar(0.5);
+      cr.position.set(1.75, -0.72, 0.75);
       add(cr);
       const c1 = cloud(0.7);
       c1.position.set(-2.1, 2.3, -0.6);
@@ -358,7 +368,7 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       const st = mesh(ext(star(), 0.3, 0.08), PAL.sun, 0.45);
       st.scale.setScalar(0.65);
       st.position.y = 1.5;
-      st.userData.spin = 0.6;
+      st.userData.sway = 0.6;
       floaty(st, 0.2, 1);
       add(st);
       const glow = mesh(new THREE.ConeGeometry(1.4, 2.4, 24, 1, true), PAL.sun, 0.6);
@@ -375,7 +385,7 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       const st = mesh(ext(star(), 0.35, 0.1), PAL.sun, 0.35);
       st.scale.setScalar(0.95);
       st.position.set(0, 0.9, 0);
-      st.userData.spin = 0.5;
+      st.userData.sway = 0.5;
       floaty(st, 0.15, 0.8);
       add(st);
       [[PAL.coral, -1.9, 0.6], [PAL.blue, 1.9, 0.9], [PAL.mint, -1.2, 1.6], [PAL.sun, 1.3, 1.9]].forEach(([c, x, y], i) => {
@@ -464,21 +474,21 @@ export function buildWorld(key: string, ctx: Ctx): Built {
         pic.position.set(0, 0.12, 0.05);
         // a little sun + hill in each photo
         const sunP = mesh(new THREE.CircleGeometry(0.12, 16), PAL.white);
-        sunP.position.set(0.22, 0.35, 0.09);
-        const hillP = mesh(new THREE.CircleGeometry(0.4, 20, 0, Math.PI), PAL.white);
-        hillP.position.set(-0.1, -0.34, 0.09);
+        sunP.position.set(0.22, 0.35, 0.16);
+        const hillP = mesh(new THREE.CircleGeometry(0.34, 20, 0, Math.PI), PAL.white);
+        hillP.position.set(-0.08, -0.3, 0.155);
         f.add(sunP, hillP);
         f.add(frame, pic);
-        const a = (i / n) * Math.PI * 2;
-        f.position.set(Math.cos(a) * 2.6, Math.sin(a * 2) * 0.3, Math.sin(a) * 2.6);
-        f.lookAt(0, f.position.y, 0);
-        f.rotateY(Math.PI);
+        const a = (i / n) * Math.PI * 2 + 0.5;
+        f.position.set(Math.cos(a) * 2.3, Math.sin(a) * -0.95 + Math.cos(a * 2) * 0.12, Math.sin(a) * 1.9);
         ring.add(f);
         parts.push(f);
       }
       root.add(ring);
+      // the photos travel round the camera and always face the visitor (no blank backs, no thin edges)
       tick = (t) => {
-        ring.rotation.y = t * 0.25;
+        ring.rotation.y = Math.sin(t * 0.3) * 0.45;
+        ring.children.forEach((f) => (f.rotation.y = -ring.rotation.y));
       };
       break;
     }
@@ -605,7 +615,7 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       planeG.add(pm);
       add(planeG);
       tick = (t) => {
-        const a = t * 0.8;
+        const a = t * 0.8 + 2.5;
         planeG.position.set(Math.cos(a) * 2.3, 0.9 + Math.sin(a * 2) * 0.45, Math.sin(a) * 1.5);
         planeG.rotation.set(0, -a, Math.sin(a) * 0.3);
       };
@@ -647,6 +657,108 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       };
       break;
     }
+    case "crew": {
+      // the Children's Service mascots together on their stage; each one can be picked up, moved and dropped
+      caption = "The Children's Service mascots together: lion, bear, lamb, giraffe, kangaroo, bee and butterfly";
+      const disc = mesh(new THREE.CylinderGeometry(2.75, 2.9, 0.34, 48), PAL.blue);
+      disc.position.y = -2;
+      const top = mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.06, 48), PAL.sky);
+      top.position.y = -1.82;
+      root.add(disc, top);
+      const load = new THREE.TextureLoader();
+      const waits: Promise<unknown>[] = [];
+      const stand = (id: string, pose: string, x: number, z: number, h: number, y = 0) => {
+        const g = new THREE.Group();
+        const m = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, alphaTest: 0.02 });
+        waits.push(load.loadAsync(`/presby-mascots/${id}/${id}-${pose}.webp`).then((tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 4;
+          m.map = tex;
+          m.needsUpdate = true;
+        }));
+        const sp = new THREE.Sprite(m);
+        sp.scale.set(h * 0.8, h, 1);
+        sp.position.y = h * 0.46;
+        g.add(sp);
+        g.position.set(x, -1.8 + y, z);
+        add(g);
+        return g;
+      };
+      stand("giraffe", "waving", -1.05, -1.2, 3.7);
+      stand("kangaroo", "happy", 1.15, -1.1, 3.2);
+      stand("bear", "waving", -1.75, 0.1, 2.75);
+      stand("lamb", "happy", 1.75, 0.3, 2.35);
+      stand("lion", "excited", 0, 0.95, 2.9);
+      floaty(stand("bee", "waving", -2.35, 0.2, 1.55, 2.75), 0.16, 1.3);
+      floaty(stand("butterfly", "happy", 2.3, 0, 1.65, 2.6), 0.16, 1.1);
+      root.add(sparkles(ctx.small ? 4 : 7, PAL.sun));
+      ready = Promise.all(waits);
+      break;
+    }
+    case "film": {
+      // a screen with a play button, a clapperboard and a story book: watch, then answer
+      caption = "A cinema screen with a play button, a clapperboard and a book";
+      const tv = new THREE.Group();
+      const shell = rbox(3.5, 2.3, 0.4, PAL.ink, 0.2);
+      const glass = rbox(3.05, 1.85, 0.1, PAL.sky, 0.05);
+      glass.position.z = 0.2;
+      const knob = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 40), PAL.coral);
+      knob.rotation.x = Math.PI / 2;
+      knob.position.z = 0.36;
+      const tri = new THREE.Shape();
+      tri.moveTo(-0.2, 0.3);
+      tri.lineTo(0.32, 0);
+      tri.lineTo(-0.2, -0.3);
+      tri.closePath();
+      const play = mesh(ext(tri, 0.08, 0.03), PAL.white);
+      play.position.set(0.05, 0, 0.5);
+      const neck = rbox(0.5, 0.7, 0.3, PAL.ink, 0.06);
+      neck.position.y = -1.4;
+      const foot = rbox(1.7, 0.2, 0.9, PAL.ink, 0.08);
+      foot.position.y = -1.75;
+      tv.add(shell, glass, knob, play, neck, foot);
+      tv.position.set(0, 0.35, 0);
+      add(tv);
+      const clap = new THREE.Group();
+      const slate = rbox(1.35, 0.95, 0.14, 0x1e293b, 0.05);
+      const line = rbox(0.95, 0.1, 0.04, PAL.white, 0.015);
+      line.position.set(0, 0.08, 0.1);
+      const line2 = rbox(0.6, 0.1, 0.04, PAL.sun, 0.015);
+      line2.position.set(-0.17, -0.18, 0.1);
+      const arm = new THREE.Group();
+      const bar = rbox(1.35, 0.24, 0.14, PAL.white, 0.04);
+      bar.position.x = 0.62;
+      arm.add(bar);
+      for (let i = 0; i < 4; i++) {
+        const st = rbox(0.15, 0.22, 0.05, 0x1e293b, 0.015);
+        st.position.set(0.16 + i * 0.31, 0, 0.08);
+        st.rotation.z = -0.35;
+        arm.add(st);
+      }
+      arm.position.set(-0.62, 0.6, 0);
+      clap.add(slate, line, line2, arm);
+      clap.position.set(1.95, -1.2, 0.8);
+      clap.rotation.set(0, -0.3, -0.1);
+      add(clap);
+      const b = book(PAL.mint, 1.2, 1.6, 0.34);
+      b.rotation.set(-0.35, 0.5, 0.22);
+      b.position.set(-2.05, -1.25, 0.7);
+      add(b);
+      const s1 = mesh(ext(star(0.42, 0.19), 0.14, 0.04), PAL.sun, 0.25);
+      s1.position.set(-1.95, 1.75, 0.2);
+      s1.userData.sway = 0.8;
+      floaty(s1, 0.14, 0.9);
+      add(s1);
+      root.add(sparkles(ctx.small ? 3 : 6, PAL.sun));
+      tick = (t) => {
+        // the clapperboard snaps shut every few seconds
+        const c = t % 4.5;
+        arm.rotation.z = c < 0.12 ? 0.42 * (1 - c / 0.12) : Math.min(0.42, (c - 0.12) * 0.5);
+        play.scale.setScalar(1 + Math.max(0, Math.sin(t * 2.2)) * 0.1);
+      };
+      arm.rotation.z = 0.42;
+      break;
+    }
     case "shield":
     default: {
       // a shield with a heart and a guiding lamp: safe to learn, free to play
@@ -657,7 +769,7 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       sh.quadraticCurveTo(1.15, -0.4, 0, -1.3);
       sh.quadraticCurveTo(-1.15, -0.4, -1.1, 1.05);
       sh.quadraticCurveTo(-0.7, 1.0, 0, 1.3);
-      const shield = mesh(ext(sh, 0.35, 0.1), BASES[base] === "shield" ? PAL.blue : PAL.coral);
+      const shield = mesh(ext(sh, 0.35, 0.1), base === "shield" ? PAL.blue : PAL.coral);
       const h = mesh(ext(heart(), 0.15, 0.04), PAL.white);
       h.scale.setScalar(0.42);
       h.position.z = 0.32;
@@ -670,7 +782,7 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       add(cr);
       const st = mesh(ext(star(0.5, 0.22), 0.15, 0.04), PAL.sun, 0.3);
       st.position.set(1.8, 1.3, -0.2);
-      st.userData.spin = 0.8;
+      st.userData.sway = 0.8;
       add(st);
       const c1 = cloud(0.7);
       c1.position.set(1.6, -1.4, -0.4);
@@ -679,29 +791,5 @@ export function buildWorld(key: string, ctx: Ctx): Built {
       break;
     }
   }
-  return { root, parts, tick, caption };
+  return { root, parts, tick, caption, ready };
 }
-
-/** Which 3D concept each page uses. */
-const BASES = {
-  home: "ark",
-  about: "tree",
-  classes: "blocks",
-  "class-view": "blocks",
-  lesson: "bible",
-  events: "party",
-  blog: "bubbles",
-  gallery: "frames",
-  resources: "books",
-  games: "trophy",
-  mascots: "party",
-  videos: "frames",
-  contact: "plane",
-  collection: "tee",
-  safeguarding: "shield",
-  accessibility: "shield",
-  privacy: "shield",
-  terms: "shield",
-  cookies: "shield",
-  default: "heart",
-} as const;

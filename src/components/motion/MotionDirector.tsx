@@ -244,8 +244,10 @@ export function MotionDirector() {
     // 2) section headings glide up into place as they arrive
     const glide = (h: HTMLElement) => {
       if (h.closest("[data-hero],[role=dialog],dialog,.card,[data-split],form,footer,header")) return;
+      // already on screen when the page opens: leave it in place (pushed down, it sat on top of what follows)
+      if (h.getBoundingClientRect().top + window.scrollY < window.innerHeight * 1.1) return;
       auto.push(h);
-      const tw = gsap.fromTo(h, { y: 34 }, { y: 0, ease: "none", scrollTrigger: { trigger: h, start: "top 98%", end: "top 62%", scrub: 0.5 } });
+      const tw = gsap.fromTo(h, { y: 18 }, { y: 0, ease: "none", scrollTrigger: { trigger: h, start: "top 98%", end: "top 62%", scrub: 0.5 } });
       if (tw.scrollTrigger) triggers.push(tw.scrollTrigger);
     };
 

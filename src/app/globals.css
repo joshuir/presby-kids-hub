@@ -338,6 +338,9 @@ svg.lucide { stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; 
 .pm-ui [data-tap][data-near] { box-shadow: 0 0 0 3px rgb(37 99 235 / .32), 0 8px 18px -8px rgb(11 21 48 / .35); transform: translateY(-1px); }
 .pm-ui nav [data-tap][data-near] { background-color: #fff; }
 .pm-ui [data-tap][data-down], .pm-ui [data-tap]:active { transform: scale(.955); box-shadow: 0 0 0 4px rgb(37 99 235 / .22); }
+@keyframes pm-found { from { scale: .6; opacity: .3; } }
+.pm-found { animation: pm-found .18s ease-out backwards; }
+html:not([data-motion="full"]) .pm-found { animation: none; }
 @keyframes pm-caret { 50% { opacity: 0; } }
 .pm-caret { animation: pm-caret 1s steps(1) infinite; }
 /* the one-off "drag or tap me" cue under a 3D world: the hand waves */
@@ -384,8 +387,8 @@ html[data-motion="reduced"] .ev-panel { animation: none; }
    layer and stacking context makes Safari clip and paint it as one piece. */
 .safe-clip { isolation: isolate; transform: translateZ(0); -webkit-mask-image: -webkit-radial-gradient(white, black); }
 
-/* 3D hero: when the boot script knows the world will run, the still sticker never shows (no picture swap) */
-html[data-3d="1"] .hw-fallback[data-world-state="loading"] { opacity: 0; transition: none; }
+/* hero picture: hidden only after the live 3D has finished fading in over it, so the two never leave a gap */
+.hw-still[data-world-state="ready"] { visibility: hidden; transition: visibility 0s .7s; }
 @keyframes rp-in { from { opacity: 0; } }
 /* loading notes wait half a second before showing (fast loads stay calm) */
 .load-late { animation: fade-in .3s ease-out .5s backwards; }

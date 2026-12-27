@@ -15,13 +15,14 @@ import { fxOn, motionLevel } from "@/components/motion/MotionDirector";
 import { HeroScene } from "@/components/motion/HeroScene";
 import { JsonLd } from "./JsonLd";
 import { abs } from "@/lib/seo";
-import { DragToy, StickerArt } from "@/components/home/Stickers";
 import { useContent } from "@/lib/useContent";
 import { seedHeroes } from "@/lib/cms/seed/content";
 import { useSettings } from "@/lib/site";
 import { buildNav } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 import type { HeroDoc } from "@/lib/cms/types";
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
+import type { CrewId, CrewPose } from "@/lib/presbyMascots";
 import { HeroWorld } from "@/components/three/HeroWorld";
 import { HeroClouds, HeroDoodles, HeroKidsGroup } from "./HeroKids";
 import { ACCENTS, accentVars, heroTheme, type HeroTheme } from "@/lib/heroTheme";
@@ -48,7 +49,7 @@ function useCrumbs(extra?: string) {
   return crumbs;
 }
 
-const PAGE_LABEL: Record<string, string> = { safeguarding: "Safeguarding", accessibility: "Accessibility", privacy: "Privacy", terms: "Terms of use" };
+const PAGE_LABEL: Record<string, string> = { safeguarding: "Safeguarding", accessibility: "Accessibility", privacy: "Privacy", terms: "Terms of use", cookies: "Cookies" };
 
 /** Older saved layouts map onto the new ones. */
 export function heroStyle(raw: string | undefined, hasImage: boolean) {
@@ -59,20 +60,8 @@ export function heroStyle(raw: string | undefined, hasImage: boolean) {
   return hasImage ? "poster" : "plain";
 }
 
-/** A draggable sticker placed absolutely in the hero art. */
-function Sticker({ kind, className }: { kind: "sun" | "star" | "heart" | "spark" | "rainbow"; className?: string }) {
-  return (
-    <div className={cn("absolute z-20", className)}>
-      <DragToy className="h-full w-full"><StickerArt kind={kind === "spark" ? "star" : kind} className="h-full w-full" /></DragToy>
-    </div>
-  );
-}
-
-
-
-/** A page's interactive 3D world with its still sticker picture as the fallback (reduced motion, no WebGL, 3D off). */
+/** A page's interactive 3D world; its still picture shows first, and stays when 3D can't run. */
 export function HeroWorldArt({ page, className, hint }: { page: string; className?: string; hint?: "pill" | "compact" }) {
-  const theme = heroTheme(page);
   const heroes = useContent("heroes");
   const doc: Partial<HeroDoc> | undefined = heroes?.find((h) => h.id === page) ?? seedHeroes.find((h) => h.id === page);
   return (
@@ -85,12 +74,6 @@ export function HeroWorldArt({ page, className, hint }: { page: string; classNam
         phones={doc?.worldPhones === "still" ? "still" : "3d"}
         scale={doc?.worldScale ? Math.max(0.6, Math.min(1.3, doc.worldScale / 100)) : 1}
         className="h-full w-full"
-        fallback={
-          <div className="relative h-full w-full">
-            <Sticker kind={theme.sticker} className="cm-bob left-[22%] top-[18%] h-[56%] w-[56%]" />
-            <Sticker kind="sun" className="cm-spin-slow right-[8%] top-[4%] h-[18%] w-[18%]" />
-          </div>
-        }
       />
     </div>
   );
@@ -347,5 +330,56 @@ export function PageHero({
         </div>
       </Container>
     </HeroFrame>
+  );
+}
+
+/**
+ * The short hero for working pages (checkout, order tracking) and for pages that can't be found: same ground, crumbs, type and
+ * wave as every other page, with one of the mascots beside the words and the page's own content close underneath.
+ */
+export function SmallHero({ page, crumbs, eyebrow, title, intro, mascot, pose = "main", children }: {
+  page: string;
+  crumbs?: Array<{ href: string; label: string }>;
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  mascot: CrewId;
+  pose?: CrewPose;
+  children?: React.ReactNode;
+}) {
+  const theme = heroTheme(page);
+  return (
+    <HeroFrame page={page} layout="plain" style="small" shapes={false}>
+      <Container className="relative pb-14 pt-5 sm:pb-24 sm:pt-7">
+        {crumbs?.length ? <HeroCrumbs crumbs={crumbs} /> : null}
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:gap-10 md:min-h-[250px]">
+          <div data-hero-copy className="relative z-10 min-w-0 max-w-2xl">
+            {eyebrow ? <div data-ph style={ix(1)}><Eyebrow tone={ACCENTS[theme.accent].tone}>{eyebrow}</Eyebrow></div> : null}
+            <h1 className="hero-title-sm mt-3 font-display font-extrabold text-balance"><SplitWords hero text={title} mark="squiggle" /></h1>
+            {intro ? <p data-ph style={ix(2)} className="mt-4 max-w-[34rem] text-base leading-7 text-ink/70 sm:text-lg sm:leading-8">{intro}</p> : null}
+          </div>
+          <div data-hero-art className="lg:mr-16"><PresbyMascot id={mascot} pose={pose} size={300} alt="" move="bob" eager className="!h-[150px] sm:!h-[230px] md:!h-[270px]" /></div>
+        </div>
+        {children ? <div data-ph style={ix(4)} className="relative z-10 mt-5 flex flex-wrap gap-3">{children}</div> : null}
+      </Container>
+    </HeroFrame>
+  );
+}
+
+/** A page's hero while its content is on the way: the real ground, crumbs and height, so nothing jumps when it arrives. */
+export function HeroLoading({ page, label = "Loading…" }: { page: string; label?: string }) {
+  return (
+    <div className="min-h-[100svh]">
+      <HeroFrame page={page} layout="side" style="loading" shapes={false}>
+        <Container className="relative pb-14 pt-5 sm:pb-36 sm:pt-7 md:pb-28">
+          <div className="mt-15 grid items-center gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:min-h-[420px]">
+            <div role="status" aria-busy="true">
+              <span className="sr-only">{label}</span>
+              <div aria-hidden className="grid animate-pulse gap-4"><span className="h-12 w-4/5 rounded-2xl bg-ink/10" /><span className="h-5 w-full max-w-md rounded-full bg-ink/10" /><span className="h-5 w-3/5 rounded-full bg-ink/10" /></div>
+            </div>
+          </div>
+        </Container>
+      </HeroFrame>
+    </div>
   );
 }

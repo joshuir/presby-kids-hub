@@ -14,10 +14,11 @@ import { ACCENTS, heroTheme } from "@/lib/heroTheme";
  * Full motion only, CMS → Site settings → "Fade between pages" ≠ no. Never blocks navigation: if anything
  * goes wrong the link still works and the curtain always lifts (2 s safety timer).
  */
-const KEY: Record<string, string> = { "": "home", about: "about", classes: "classes", events: "events", blog: "blog", gallery: "gallery", games: "games", contact: "contact", collection: "collection", shop: "collection", safeguarding: "safeguarding", accessibility: "accessibility", privacy: "privacy", terms: "terms", cookies: "cookies", resources: "resources" };
+const KEY: Record<string, string> = { "": "home", about: "about", classes: "classes", events: "events", blog: "blog", gallery: "gallery", games: "games", contact: "contact", collection: "collection", shop: "collection", safeguarding: "safeguarding", accessibility: "accessibility", privacy: "privacy", terms: "terms", cookies: "cookies", resources: "resources", mascots: "mascots" };
 const pageOf = (path: string) => {
   const seg = path.replace(/^\/+/, "").split("/");
   if (seg[0] === "gallery" && seg[1] === "resources") return "resources";
+  if (seg[0] === "games" && seg[1] === "videos") return "videos";
   if (seg[0] === "classes" && seg[1] === "lesson") return "lesson";
   if (seg[0] === "classes" && seg[1] === "view") return "class-view";
   return KEY[seg[0] ?? ""] ?? "default";

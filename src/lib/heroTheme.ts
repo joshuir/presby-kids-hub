@@ -32,6 +32,9 @@ const THEMES: Record<string, HeroTheme> = {
   videos: { accent: "coral", motif: "stars", sticker: "star", density: 0.9, word: "Watch" },
   contact: { accent: "coral", motif: "hearts", sticker: "heart", density: 0.8, word: "Hello" },
   collection: { accent: "sun", motif: "hearts", sticker: "heart", density: 0.8, word: "Wear" },
+  checkout: { accent: "sun", motif: "hearts", sticker: "heart", density: 0.4 },
+  order: { accent: "sun", motif: "hearts", sticker: "heart", density: 0.4 },
+  missing: { accent: "coral", motif: "bubbles", sticker: "star", density: 0.4 },
   // policy pages stay calm: fewer shapes, no extra stickers
   safeguarding: { accent: "blue", motif: "bubbles", sticker: "heart", density: 0.4, word: "Safe" },
   accessibility: { accent: "blue", motif: "bubbles", sticker: "star", density: 0.4, word: "Welcome" },

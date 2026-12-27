@@ -1,6 +1,6 @@
 "use client";
 
-import { PresbyMascot } from "@/components/mascots/PresbyMascot";
+import { SmallHero } from "@/components/site/PageHero";
 import { EmojiField } from "@/components/ui/EmojiPicker";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
@@ -40,6 +40,8 @@ function Step({ n, title, done, children }: { n: number; title: string; done?: b
     </section>
   );
 }
+
+const CRUMBS = [{ href: "/collection/", label: "Clothing" }, { href: "", label: "Checkout" }];
 
 export function CheckoutPage() {
   const router = useRouter();
@@ -132,12 +134,9 @@ export function CheckoutPage() {
 
   if (hydrated && !count && !pending) {
     return (
-      <Container className="py-24 text-center">
-        <PresbyMascot id="squirrel" pose="surprised" size={200} alt="" className="mx-auto" />
-        <h1 className="mt-4 font-display text-4xl font-extrabold">Your bag is empty</h1>
-        <p className="mt-2 text-ink/60">Pick something from the collection first.</p>
-        <Link href="/collection/#shop" className="btn btn-primary mt-6">Browse the collection</Link>
-      </Container>
+      <SmallHero page="checkout" crumbs={CRUMBS} mascot="squirrel" pose="surprised" eyebrow="Checkout" title="Your bag is *empty*" intro="Pick something from the collection first.">
+        <Link href="/collection/#shop" className="btn btn-primary">Browse the collection</Link>
+      </SmallHero>
     );
   }
 
@@ -172,12 +171,13 @@ export function CheckoutPage() {
   );
 
   return (
-    <div className="bg-paper/60 pb-20">
-      <Container className="pt-8">
-        <Link href="/collection/#shop" className="inline-flex items-center gap-2 text-sm font-bold text-ink/60 hover:text-blueBrand-600"><ArrowLeft className="h-4 w-4" aria-hidden /> Back to the shop</Link>
-        <h1 className="mt-3 font-display text-4xl font-extrabold sm:text-5xl">Checkout</h1>
+    <div className="pb-20">
+      <SmallHero page="checkout" crumbs={CRUMBS} mascot="squirrel" pose="happy" eyebrow="Clothing" title="Checkout" intro="Your details, delivery or collection, then payment.">
+        <Link href="/collection/#shop" className="btn btn-ghost"><ArrowLeft className="h-4 w-4" aria-hidden /> Back to the shop</Link>
+      </SmallHero>
+      <Container className="pt-6">
         {cfg.mode === "test" ? (
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sun-soft px-3.5 py-1.5 text-sm font-bold text-[#7A5200]">Test mode — no real money is taken</p>
+          <p className="inline-flex items-center gap-2 rounded-full bg-sun-soft px-3.5 py-1.5 text-sm font-bold text-[#7A5200]">Test mode: no real money is taken</p>
         ) : null}
 
         {/* mobile summary toggle */}

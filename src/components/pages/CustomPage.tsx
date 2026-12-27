@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { PageHero } from "@/components/site/PageHero";
-import { Container } from "@/components/site/Container";
-import { Loading } from "@/components/site/LoadState";
+import { HeroLoading, PageHero, SmallHero } from "@/components/site/PageHero";
 import { ContentBlock } from "@/components/blocks/ContentBlock";
 import { useContent } from "@/lib/useContent";
 import { useSettings } from "@/lib/site";
@@ -24,14 +22,12 @@ export function CustomPage() {
     if (page.seoDescription) document.querySelector('meta[name="description"]')?.setAttribute("content", page.seoDescription);
   }, [page, s.siteName]);
 
-  if (!pages) return <Loading label="Loading…" />;
+  if (!pages) return <HeroLoading page="default" />;
   if (!page)
     return (
-      <Container className="py-24 text-center">
-        <h1 className="font-display text-4xl font-extrabold">Page not found</h1>
-        <p className="mt-2 text-ink/60">This page may have been moved or unpublished.</p>
-        <Link href="/" className="btn btn-primary mt-6">Go to the home page</Link>
-      </Container>
+      <SmallHero page="missing" mascot="fish" pose="surprised" title="We can’t find that *page*" intro="It may have been moved or unpublished.">
+        <Link href="/" className="btn btn-primary">Go to the homepage</Link>
+      </SmallHero>
     );
   return (
     <div data-custom-page={page.slug}>

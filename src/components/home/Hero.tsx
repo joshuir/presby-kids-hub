@@ -7,7 +7,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motionLevel, deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { ShieldCheck, Users } from "lucide-react";
 import { Container } from "@/components/site/Container";
-import { HeroArt } from "@/components/art/Illustrations";
 import { parts, useSettings, useCopy } from "@/lib/site";
 import { useContent } from "@/lib/useContent";
 import { resolveHeroLayout } from "@/lib/heroLayout";
@@ -216,7 +215,7 @@ export function Hero() {
             {show("image") ? (
               <div {...place("image", "relative")}>
                 {/* 17 Dec 2026: the hero picture is now an interactive 3D world (Noah's ark, rainbow, dove) */}
-                <HeroWorld world="home" hint="compact" className="aspect-[46/42] w-full" fallback={<HeroArt className="w-full drop-shadow-[0_24px_40px_rgba(11,21,48,.15)]" />} />
+                <HeroWorld world="home" hint="compact" className="aspect-[46/42] w-full" />
               </div>
             ) : null}
             {show("logo") ? (
