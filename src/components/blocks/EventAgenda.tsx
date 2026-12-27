@@ -1,5 +1,6 @@
 "use client";
 
+import { CrewNote } from "@/components/mascots/CrewNote";
 import { initialsOf } from "@/lib/emoji";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, CalendarDays, Check, ChevronRight, Clock, FileDown, FileText, Film, Image as ImageIcon, Link2, MapPin, Mic2, Share2, Ticket, Users, X } from "lucide-react";
@@ -142,7 +143,7 @@ export function EventAgenda({ events }: { events: EventDoc[] }) {
         ))}
       </div>
 
-      {!list.length ? <p className="card mt-6 p-6 text-lg text-ink/60">{tab === "upcoming" ? "No events coming up yet — check back soon." : "No past events yet."}</p> : null}
+      {!list.length ? <CrewNote id="crow" pose="sitting" className="card mt-6 p-5 text-lg text-ink/65">{tab === "upcoming" ? "No events coming up yet — check back soon." : "No past events yet."}</CrewNote> : null}
 
       <ol className="mt-6 grid gap-8">
         {groups.map((g) => (

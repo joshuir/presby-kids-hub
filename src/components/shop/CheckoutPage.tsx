@@ -1,5 +1,6 @@
 "use client";
 
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
 import { EmojiField } from "@/components/ui/EmojiPicker";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
@@ -132,7 +133,7 @@ export function CheckoutPage() {
   if (hydrated && !count && !pending) {
     return (
       <Container className="py-24 text-center">
-        <ShoppingBag className="mx-auto h-12 w-12 text-ink/40" aria-hidden />
+        <PresbyMascot id="squirrel" pose="surprised" size={200} alt="" className="mx-auto" />
         <h1 className="mt-4 font-display text-4xl font-extrabold">Your bag is empty</h1>
         <p className="mt-2 text-ink/60">Pick something from the collection first.</p>
         <Link href="/collection/#shop" className="btn btn-primary mt-6">Browse the collection</Link>

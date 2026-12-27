@@ -1,5 +1,6 @@
 "use client";
 
+import { CrewNote } from "@/components/mascots/CrewNote";
 import { clip } from "@/lib/emoji";
 import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
@@ -37,10 +38,10 @@ export function SupaForm({
 
   if (state === "sent") {
     return (
-      <div className="mt-5 rounded-2xl bg-emerald-50 p-5 text-sm text-emerald-900 ring-1 ring-emerald-200" role="status">
+      <CrewNote id="bear" pose="happy" role="status" className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
         <div className="text-base font-bold">Thank you!</div>
         {successText}
-      </div>
+      </CrewNote>
     );
   }
 

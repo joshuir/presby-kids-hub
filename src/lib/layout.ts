@@ -12,6 +12,7 @@ export const PAGE_SECTIONS: Record<string, { label: string; path: string; sectio
       { id: "classes", label: "Classes" },
       { id: "events", label: "Upcoming events & calendar" },
       { id: "lesson", label: "Featured Bible lesson" },
+      { id: "mascots", label: "Our mascots (all twelve)" },
       { id: "kids", label: "Kids Zone (games & clothing)" },
       { id: "feed", label: "Latest blog posts" },
       { id: "gallery", label: "Gallery rail" },

@@ -238,6 +238,11 @@ Bear, lion, fish, crocodile, lamb, bee, whale, giraffe, crow, kangaroo, squirrel
   (all open), then the older 3D friends (colours, outfits, XP unlocks). Saved as `player.crew` (or `cm_crew` before there is a
   player); mood → picture in `CREW_MOOD` (`games/Mascot.tsx`). Also in the CMS profile as avatars (saving waits for the
   community migration, which now accepts these paths).
+- **Where they are** (Jacq, 27 Dec: "add it to the website, all the mascots"): homepage "Our mascots" line-up of all twelve
+  (`CrewLineup`, section id `mascots`, words in Site text, order/visibility in Page layouts) · games badges (`BADGE_CREW`, all 12) ·
+  leaderboard pictures · lamb = games welcome · lion = default coach for videos and memory verses · kangaroo = every loading note ·
+  crow = no events · squirrel = empty bag · bear = form sent · bee = newsletter · giraffe = homepage questions · fish = page not
+  found (`app/not-found.tsx`). `CrewNote` = a message with a mascot beside it.
 
 ## Hero worlds: pick up and drop
 
@@ -289,8 +294,8 @@ and service time from the CMS; Join in / Plan ahead are skipped when there is no
   use `initialsOf`, `clip` or `graphemes` from `emoji.ts`.
 - Windows (Chrome, Edge) has no flag emoji: `html[data-flags="font"]` (set by BOOT) uses `public/fonts/flags.woff2` (Twemoji,
   CC BY 4.0), downloaded only when a flag is on the page.
-- **The live database must allow it:** `supabase/migrations/20261227_cm_emoji_everywhere.sql` (replaces the never-applied 20261218
-  one). Until it is applied the server accepts only 8 emoji; the site undoes the others and says so.
+- **Live database updated 27 Dec 2026** with `supabase/migrations/20261227_cm_emoji_everywhere.sql` (Jacq approved): any single emoji
+  is accepted, text is refused.
 
 ## Back to top and icons
 
@@ -380,3 +385,4 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 | 2026-12-27 | **Emoji fix, mascot redesign, website walkthrough.** Emoji: cause = live `cm_react` accepted 8 fixed emoji, so 8 of the 16 quick reactions and every searched one were refused; also plain "❤" didn't match, a 16-character limit cut emoji, one tap at a time was silently dropped, and a one-emoji comment was "too short". New keyword picker everywhere people write; migration `20261227_cm_emoji_everywhere.sql` (**pending Jacq's approval**), tested on local Postgres with 1,771 cases. Mascots: all 19 re-sculpted with textures, painted animated faces, follow-through on ears and tails, a habit each; stills for loading / no 3D; heroes use the same characters. Phone: rebuilt as a guided walkthrough of the website. Also: the games' welcome uses the lamb's CMS name (was "Pip", then "Lumi"), CMS lists no longer run off phone screens. Verified: emoji 33/33 × 3 runs at 390/820/1440 incl. all 1,506 picker buttons and CMS editor → blog; walkthrough 20/20 presses on target at 320/390/768/1024/1440; 10 pages × 5 widths clean; no-3D fallback; lint/types/build clean. Chromium only. |
 | 2026-12-27 | **Emoji everywhere, second round.** Emoji button added to the remaining text fields (contact, checkout notes, mascot outfit, profile, all plain CMS fields); number and phone searches; initials, shortened text, the typed hero word, menu shuffle, calendar badges and footer wordmark no longer cut an emoji in half; flags drawn on Windows. Migration refined: phone numbers written in number emoji are flagged for moderators, taken-back reactions no longer use up the 24 kinds per post. **Still pending Jacq's approval: applying `20261227_cm_emoji_everywhere.sql` to the live database.** Verified: emoji 33/33, fields and content 45/45 (11 kinds incl. joined, skin tone, flag, number emoji) at 390/820/1440, CMS editor → blog at 390/1440, 10 pages × 5 widths clean, 1,773 validation cases on local Postgres; lint/types/build clean. Chromium only. |
 | 2026-12-27 | **12 Children's Service mascots.** Each animal cut out of Jacq's sheet on its own, CAHN marks and green kit removed, La Bethel crest and blue kit on; a matching 3D model of each (fur, face, outfit) rendered as front/side/back, happy/excited/thinking/surprised and walking/running/dancing/jumping/sitting/waving: 12 × 14 transparent pictures plus avatars. New `/mascots/` page, picker in the games setup, avatars in the CMS profile, `PresbyMascot` / `PresbyAvatar` components. Checked: 168 pictures (transparent, whole, one animal, one size), identity 144/144 against each front view, choosing / saving / playing 32/32 at 320–1440, 11 pages × 5 widths clean, lint / types / build clean. Chromium only. |
+| 2026-12-27 | **Live: emoji update and the twelve mascots; mascots across the site.** Jacq approved: `cm_emoji_everywhere` applied to the live database (checked: 13 emoji kinds accepted, text refused) and PR #2 merged into `about-merge` (live at presby-redesign.vercel.app). Then the twelve placed site-wide (list under "The 12 Children's Service mascots"), new not-found page, games bar no longer runs off phones with a big score. Checked: places 46/46 at 320/390/768/1024/1440, picker and games 32/32, 11 pages × 5 widths clean, lint / types / build clean. Chromium only. |

@@ -27,6 +27,14 @@ export const CREW_POSES = {
 } as const;
 export type CrewPose = keyof typeof CREW_POSES;
 
+/** which mascot, doing what, is on each games badge */
+export const BADGE_CREW: Record<string, [CrewId, CrewPose]> = {
+  "first-round": ["lamb", "walking"], perfect: ["bee", "happy"], combo5: ["lion", "excited"], combo10: ["kangaroo", "jumping"],
+  streak3: ["bear", "waving"], streak7: ["whale", "dancing"], "ot-explorer": ["crocodile", "happy"], "nt-explorer": ["fish", "running"],
+  xp500: ["giraffe", "thinking"], xp1500: ["lion", "jumping"], expert: ["crow", "excited"], "all-stories": ["butterfly", "dancing"],
+  "unit-champion": ["squirrel", "excited"], "path-finisher": ["kangaroo", "running"],
+};
+
 export const crew = (id?: string | null) => CREW.find((c) => c.id === id);
 export const isCrew = (id?: string | null): id is CrewId => !!crew(id);
 /** a 640×800 picture (2:2.5) with a transparent background */

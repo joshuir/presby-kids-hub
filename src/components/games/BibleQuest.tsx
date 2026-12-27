@@ -1,9 +1,9 @@
 "use client";
 
 import { clip } from "@/lib/emoji";
-import { CREW, crew } from "@/lib/presbyMascots";
+import { BADGE_CREW, CREW, crew } from "@/lib/presbyMascots";
 import { playerCrew } from "@/lib/playerCrew";
-import { PresbyAvatar } from "@/components/mascots/PresbyMascot";
+import { PresbyAvatar, PresbyMascot } from "@/components/mascots/PresbyMascot";
 import { deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { allowLeaderboard } from "@/lib/switches";
@@ -814,14 +814,14 @@ export function BibleQuest() {
                 ["badges", "Badges", Trophy],
               ] as const
             ).filter(([k]) => k !== "leaderboard" || allowLeaderboard(site)).map(([k, l, I]) => (
-              <button key={k} type="button" role="tab" aria-label={l} aria-selected={tab === k} onClick={() => setTab(k)} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-extrabold sm:px-4", tab === k ? "bg-ink text-white" : "text-ink/60")}>
-                <I className="h-4 w-4" aria-hidden /> <span className={k === "learn" || k === "arcade" ? "" : "hidden sm:inline"}>{l}</span>
+              <button key={k} type="button" role="tab" aria-label={l} aria-selected={tab === k} onClick={() => setTab(k)} className={cn("inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-sm font-extrabold sm:px-4", tab === k ? "bg-ink text-white" : "text-ink/60")}>
+                <I className="h-4 w-4" aria-hidden /> <span className={tab === k ? "hidden min-[460px]:inline" : "hidden sm:inline"}>{l}</span>
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3 text-sm font-extrabold">
+          <div className="flex shrink-0 items-center gap-2 text-sm font-extrabold sm:gap-3">
             <span className="flex items-center gap-1 text-[#FF9600]" title="Day streak"><Flame className="h-5 w-5 fill-current" aria-hidden />{player.streak}</span>
-            <span className="flex items-center gap-1 text-[#1CB0F6]" title="Total XP"><Zap className="h-5 w-5 fill-current" aria-hidden />{player.xp}</span>
+            <span className="flex items-center gap-1 text-[#1CB0F6]" title="Total XP"><Zap className="h-5 w-5 fill-current" aria-hidden />{player.xp < 10000 ? player.xp : `${Math.floor(player.xp / 100) / 10}k`}</span>
           </div>
         </div>
         {error ? <p className="mb-4 rounded-2xl bg-[#FFDFE0] p-3 text-sm font-bold text-[#B91C1C]">{error}</p> : null}
@@ -838,7 +838,7 @@ export function BibleQuest() {
               {leaders.slice(0, 30).map((l, i) => (
                 <li key={l.id} className={cn("flex items-center gap-3 rounded-2xl p-2.5", l.id === player.id ? "bg-sky-soft ring-2 ring-blueBrand-400" : "bg-paper")}>
                   <span className={cn("w-7 text-center font-display text-lg font-extrabold", i < 3 ? "text-[#E5A300]" : "text-ink/45")}>{i + 1}</span>
-                  <span className="grid h-10 w-10 place-items-center rounded-full text-xl" style={{ background: l.mascotColor || "#FFE7A8" }}>{l.mascot}</span>
+                  {CREW.some((c) => c.emoji === l.mascot) ? <PresbyAvatar id={CREW.find((c) => c.emoji === l.mascot)!.id} size={40} /> : <span className="grid h-10 w-10 place-items-center rounded-full text-xl" style={{ background: l.mascotColor || "#FFE7A8" }}>{l.mascot}</span>}
                   <span className="min-w-0 flex-1 truncate font-bold">{nickname(l.name)}{l.id === player.id ? " (you)" : ""}</span>
                   <span className="text-sm font-extrabold text-ink/60">{l.xp} XP</span>
                 </li>
@@ -856,7 +856,10 @@ export function BibleQuest() {
                 const got = player.achievements.includes(a.id);
                 return (
                   <li key={a.id} className={cn("rounded-2xl p-4 text-center", got ? "bg-sun-soft" : "bg-paper opacity-60")}>
-                    <div className={cn("text-4xl", !got && "grayscale")} aria-hidden>{a.icon}</div>
+                    <div className={cn("relative mx-auto w-fit", !got && "grayscale")} aria-hidden>
+                      {BADGE_CREW[a.id] ? <PresbyMascot id={BADGE_CREW[a.id][0]} pose={BADGE_CREW[a.id][1]} size={104} alt="" /> : null}
+                      <span className="absolute -bottom-1 -right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-xl shadow-sm">{a.icon}</span>
+                    </div>
                     <div className="mt-2 font-bold">{a.label}</div>
                     <div className="text-xs text-ink/55">{a.desc}</div>
                     <div className="sr-only">{got ? "Earned" : "Not earned yet"}</div>
