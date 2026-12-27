@@ -225,6 +225,12 @@ html:is([data-motion="off"], [data-hero-intro="off"]) :is([data-hw], [data-ph], 
   /* a transform turns the card into the frame for fixed children, so a panel opened inside a card would jump under the finger */
   :is(.card, [data-card]):has([role="dialog"], .fixed):active { transform: none; }
 }
+/* the 12 Children's Service mascots: a gentle idle where one stands on its own */
+@keyframes crew-bob { 50% { transform: translateY(-3%) rotate(.6deg); } }
+@keyframes crew-hop { 0%, 60%, 100% { transform: none; } 72% { transform: translateY(-9%) scale(.98, 1.03); } 86% { transform: scale(1.03, .97); } }
+.crew-bob { animation: crew-bob 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.crew-hop { animation: crew-hop 1.5s ease-in-out infinite; transform-origin: 50% 100%; }
+html:not([data-motion="full"]) :is(.crew-bob, .crew-hop) { animation: none; }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---- CMS theme switches (set on <html> by ThemeStyle) ---- */

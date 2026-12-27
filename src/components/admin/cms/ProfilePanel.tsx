@@ -1,6 +1,8 @@
 "use client";
 
 import { EmojiPicker } from "@/components/ui/EmojiPicker";
+import { PresbyAvatar } from "@/components/mascots/PresbyMascot";
+import { CREW, crewAvatar } from "@/lib/presbyMascots";
 import { useRef, useState } from "react";
 import { Camera, Loader2, Smile } from "lucide-react";
 import { checkUpload, firstEmoji, notReady, saveProfile, uploadMedia } from "@/lib/cms/client";
@@ -72,6 +74,16 @@ export function ProfilePanel({ notify, name: startName, avatar: startAvatar }: {
         </div>
       </div>
 
+      <div className="mt-4" role="group" aria-label="Use a mascot">
+        <span className="text-sm font-semibold text-slate-700">Or use a mascot</span>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {CREW.map((c) => (
+            <button key={c.id} type="button" aria-label={c.label} title={c.label} aria-pressed={avatar === crewAvatar(c.id)} onClick={() => setAvatar(crewAvatar(c.id))} className={cn("rounded-full ring-2 ring-offset-2", avatar === crewAvatar(c.id) ? "ring-blue-600" : "ring-transparent hover:ring-slate-300")}>
+              <PresbyAvatar id={c.id} size={44} />
+            </button>
+          ))}
+        </div>
+      </div>
       {avatar.startsWith("emoji:") ? (
         <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3">
           <div className="flex flex-wrap items-center gap-1.5">

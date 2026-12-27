@@ -40,6 +40,8 @@ export type Player = {
   mascotColor: string;
   /** belly / detail colour from the colour picker (empty = the mascot's own) */
   mascotAccent?: string;
+  /** one of the 12 Children's Service mascots (src/lib/presbyMascots.ts); empty = a classic 3D mascot */
+  crew?: string;
   accessory: string;
   /** emoji picked with the device's own keyboard, worn or held by the mascot */
   outfit?: { hat?: string; face?: string; neck?: string; hand?: string };

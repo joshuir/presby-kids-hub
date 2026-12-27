@@ -64,6 +64,7 @@ begin
   if length(nm) < 1 or length(nm) > 60 then raise exception 'Please enter a display name (up to 60 characters).'; end if;
   if length(av) > 400 or (av <> '' and not (
        av like 'https://mqmqgjynkocnvfwwhrof.supabase.co/storage/v1/object/public/media/%'
+       or av ~ '^/presby-mascots/([a-z]{3,12})/\1-avatar\.webp$'
        or av ~ '^emoji:[^|]{1,16}\|#[0-9A-Fa-f]{6}$')) then
     raise exception 'Choose an uploaded photo or one of the avatars.';
   end if;

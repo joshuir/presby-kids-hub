@@ -1,6 +1,9 @@
 "use client";
 
 import { clip } from "@/lib/emoji";
+import { CREW, crew } from "@/lib/presbyMascots";
+import { playerCrew } from "@/lib/playerCrew";
+import { PresbyAvatar } from "@/components/mascots/PresbyMascot";
 import { deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { allowLeaderboard } from "@/lib/switches";
@@ -68,6 +71,9 @@ const nickname = (n: string) => clip((n || "Player").trim().split(/\s+/)[0], 14)
 function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; initial: Player; onDone: (p: Player) => void; onCancel?: () => void }) {
   const [name, setName] = useState(initial.name);
   const [m, setM] = useState(mascots.find((x) => x.id === initial.mascotId) ?? mascots[0]);
+  // new players start with one of the 12; players from before keep the 3D mascot they chose
+  const [crewId, setCrewId] = useState<string>(() => (initial.name ? initial.crew ?? "" : playerCrew() ?? "lamb"));
+  const friend = crew(crewId);
   const [color, setColor] = useState(initial.mascotColor || m?.color || "#F59E0B");
   const [acc, setAcc] = useState(initial.accessory);
   const [allMascots, setAllMascots] = useState(false);
@@ -88,14 +94,23 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
       <div className="card p-6 sm:p-8">
         <h2 className="font-display text-3xl font-extrabold">{initial.name ? "Change your mascot" : "Choose your mascot"}</h2>
         <p className="mt-1 text-ink/60">Pick a nickname (not your full name) and a friend to cheer you on.</p>
-        <div className="mt-6 flex justify-center">{m ? <Mascot emoji={m.emoji} color={color} accent={accent} outfit={outfit} accessory={acc} mood="wave" size={150} interactive say={name ? `Hi ${name}! I'm ${m.name.split(" ")[0]}.` : `Hi there! I'm ${m.name.split(" ")[0]}.`} /> : null}</div>
+        <div className="mt-6 flex justify-center">{m ? <Mascot crew={crewId} emoji={m.emoji} color={color} accent={accent} outfit={outfit} accessory={acc} mood="wave" size={150} interactive say={`Hi ${name || "there"}! ${friend ? "Let's play together." : `I'm ${m.name.split(" ")[0]}.`}`} /> : null}</div>
         <label className="mt-6 grid gap-1.5 text-sm font-bold">
           Your name
           <input aria-label="Your name" value={name} maxLength={20} onChange={(e) => setName(e.target.value.replace(/[<>]/g, ""))} placeholder="e.g. Kofi (or leave blank)" className="h-12 w-full min-w-0 rounded-2xl bg-paper px-4 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
         </label>
         <div className="mt-5"><AgePicker value={age} onChange={setAge} /></div>
-        <div className="mt-5 flex items-baseline justify-between gap-3" ref={mascotHead}>
-          <span className="text-sm font-bold">Mascot</span>
+        <div className="mt-5 text-sm font-bold" id="crew-label">Mascot</div>
+        <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6" role="group" aria-labelledby="crew-label" data-crew-grid>
+          {CREW.map((c) => (
+            <button key={c.id} type="button" aria-pressed={crewId === c.id} onClick={() => setCrewId(c.id)} className={cn("grid min-w-0 justify-items-center gap-1 rounded-2xl p-1.5 text-[11px] font-bold transition", crewId === c.id ? "bg-blueBrand-600 text-white shadow-[0_4px_0_#173EA8]" : "bg-paper hover:bg-sky-soft")}>
+              <PresbyAvatar id={c.id} size={60} />
+              <span className="max-w-full truncate">{c.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-6 flex items-baseline justify-between gap-3" ref={mascotHead}>
+          <span className="text-sm font-bold">Or a 3D friend to dress up</span>
           <span className="text-xs font-semibold tabular-nums text-ink/50">{mascots.filter((x) => x.unlockXp <= initial.xp).length} of {mascots.length} unlocked</span>
         </div>
         {/* Collapsed: 2 rows on phones (8), 1 row from sm (6); the chosen mascot is always among them. */}
@@ -110,19 +125,20 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
                 aria-label={locked ? `${x.name} (unlocks at ${x.unlockXp} XP)` : x.name}
                 disabled={locked}
                 onClick={() => {
+                  setCrewId("");
                   setM(x);
                   setColor(x.color);
                 }}
                 className={cn(
                   "relative grid aspect-square place-items-center rounded-2xl transition",
-                  m?.id === x.id ? "bg-blueBrand-600 shadow-[0_4px_0_#173EA8]" : "bg-paper hover:bg-sky-soft",
+                  !crewId && m?.id === x.id ? "bg-blueBrand-600 shadow-[0_4px_0_#173EA8]" : "bg-paper hover:bg-sky-soft",
                   locked && "opacity-40 grayscale",
                   !allMascots && i >= 6 && "sm:hidden",
                   !allMascots && i >= 8 && "hidden",
                   allMascots && i >= 6 && "animate-[fade-in_.3s_ease_backwards]",
                 )}
               >
-                <Buddy kind={(x as { kind?: Parameters<typeof Buddy>[0]["kind"] }).kind ?? "lion"} color={x.color} accent={(x as { accent?: string }).accent} size={76} look={false} title={x.name} {...mascot3dProps(x)} mood={m?.id === x.id ? "happy" : "idle"} />
+                <Buddy kind={(x as { kind?: Parameters<typeof Buddy>[0]["kind"] }).kind ?? "lion"} color={x.color} accent={(x as { accent?: string }).accent} size={76} look={false} title={x.name} {...mascot3dProps(x)} mood={!crewId && m?.id === x.id ? "happy" : "idle"} />
                 {locked ? <span className="absolute bottom-1 rounded-full bg-white/90 px-1.5 text-[10px] font-extrabold text-ink">{x.unlockXp} XP</span> : null}
               </button>
             );
@@ -152,25 +168,30 @@ function Setup({ mascots, initial, onDone, onCancel }: { mascots: GameMascot[]; 
             )}
           </button>
         ) : null}
-        <div className="mt-5">
-          <MascotStudio color={color} accent={accent} outfit={outfit} swatches={m ? [m.color, ...MASCOT_COLORS.filter((c) => c.toLowerCase() !== m.color.toLowerCase())] : MASCOT_COLORS} onColor={setColor} onAccent={setAccent} onOutfit={setOutfit} />
-        </div>
-        <div className="mt-5 text-sm font-bold">Ready-made hats</div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {ACCESSORIES.map((a) => (
-            <button key={a.id} type="button" aria-pressed={acc === a.id} onClick={() => setAcc(a.id)} className={cn("h-11 min-w-11 rounded-xl px-3 text-xl font-bold", acc === a.id ? "bg-ink text-white" : "bg-paper")}>
-              {a.glyph || <span className="text-xs">None</span>}
-            </button>
-          ))}
-        </div>
+        {/* colours, outfits and hats belong to the 3D friends; the twelve wear their kit */}
+        {crewId ? null : (
+          <>
+            <div className="mt-5">
+              <MascotStudio color={color} accent={accent} outfit={outfit} swatches={m ? [m.color, ...MASCOT_COLORS.filter((c) => c.toLowerCase() !== m.color.toLowerCase())] : MASCOT_COLORS} onColor={setColor} onAccent={setAccent} onOutfit={setOutfit} />
+            </div>
+            <div className="mt-5 text-sm font-bold">Ready-made hats</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {ACCESSORIES.map((a) => (
+                <button key={a.id} type="button" aria-pressed={acc === a.id} onClick={() => setAcc(a.id)} className={cn("h-11 min-w-11 rounded-xl px-3 text-xl font-bold", acc === a.id ? "bg-ink text-white" : "bg-paper")}>
+                  {a.glyph || <span className="text-xs">None</span>}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <div className="mt-7 flex flex-wrap gap-3">
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => {
               const pick = m ?? mascots[0];
-              const nick = name.trim() || `${pick ? pick.name.split(" ")[0] : "Bible"} Explorer ${Math.floor(10 + Math.random() * 90)}`;
-              onDone({ ...initial, name: nick, mascotId: pick?.id ?? "", mascotEmoji: pick?.emoji ?? "🦁", mascotColor: color, mascotAccent: accent, outfit, accessory: acc, ageGroup: age ?? initial.ageGroup ?? "explorers" });
+              const nick = name.trim() || `${friend ? friend.label : pick ? pick.name.split(" ")[0] : "Bible"} Explorer ${Math.floor(10 + Math.random() * 90)}`;
+              onDone({ ...initial, name: nick, mascotId: pick?.id ?? "", crew: crewId, mascotEmoji: friend?.emoji ?? pick?.emoji ?? "🦁", mascotColor: friend?.color ?? color, mascotAccent: accent, outfit, accessory: acc, ageGroup: age ?? initial.ageGroup ?? "explorers" });
             }}
           >
             {initial.name ? "Save" : "Let’s play!"}
@@ -258,7 +279,7 @@ function PathView({ units, player, onStart }: { units: UnitDoc[]; player: Player
                 <li key={n.id} className="relative" style={{ transform: `translateX(${OFFSETS[(i + ui * 3) % OFFSETS.length]}px)` }}>
                   {isCurrent ? (
                     <div className={cn("pointer-events-none absolute top-1/2 z-10 -translate-y-1/2", OFFSETS[(i + ui * 3) % OFFSETS.length] > 0 ? "right-[calc(100%+14px)]" : "left-[calc(100%+14px)]")} aria-hidden>
-                      <Mascot emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} mood="wave" size={70} />
+                      <Mascot crew={player.crew} emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} mood="wave" size={70} />
                     </div>
                   ) : null}
                   {isCurrent ? (
@@ -302,14 +323,14 @@ function ResultMascot({ player, passed }: { player: Player; passed: boolean }) {
   const doc = useMascotDoc(player.mascotEmoji);
   return (
     <Mascot
-      emoji={player.mascotEmoji}
+      crew={player.crew} emoji={player.mascotEmoji}
       color={player.mascotColor}
       accent={player.mascotAccent}
       outfit={player.outfit}
       accessory={player.accessory}
       mood={passed ? "cheer" : "sad"}
       size={130}
-      say={passed ? doc?.catchphrase || "Well done!" : "Let's try again together!"}
+      say={passed ? (!player.crew && doc?.catchphrase) || "Well done!" : "Let's try again together!"}
     />
   );
 }
@@ -408,7 +429,7 @@ function Lesson({ player, unit, kind, questions, onExit, onFinish }: { player: P
         <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: unit.color }}>{unit.icon} {q.story} · {q.ref}</div>
         <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{q.prompt}</h2>
         <div className="mt-5">
-          <Mascot emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} mood={mood} size={96} interactive say={say ?? (q.type === "choice" ? q.question : q.type === "truefalse" ? `${q.question} — “${q.claim}”` : `“${q.question} — ${q.claim}”`)} />
+          <Mascot crew={player.crew} emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} mood={mood} size={96} interactive say={say ?? (q.type === "choice" ? q.question : q.type === "truefalse" ? `${q.question} — “${q.claim}”` : `“${q.question} — ${q.claim}”`)} />
         </div>
         <div className={cn("mt-6 grid gap-3", q.type === "truefalse" ? "grid-cols-2" : "sm:grid-cols-2")} role="radiogroup" aria-label="Answers">
           {q.choices.map((c, i) => {
@@ -850,7 +871,7 @@ export function BibleQuest() {
       <aside className="grid gap-4 lg:sticky lg:top-28">
         <div className="card p-5">
           <div className="flex items-center gap-3">
-            <Mascot emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} size={64} />
+            <Mascot crew={player.crew} emoji={player.mascotEmoji} color={player.mascotColor} accent={player.mascotAccent} outfit={player.outfit} accessory={player.accessory} size={64} />
             <div className="min-w-0">
               <div className="truncate font-display text-xl font-extrabold">{player.name}</div>
               <div className="text-sm font-bold text-ink/55">Level {lv.level}{myRank >= 0 ? ` · #${myRank + 1}` : ""}</div>

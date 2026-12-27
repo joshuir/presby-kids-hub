@@ -11,7 +11,7 @@ import { buildMascot } from "./mascot/build";
 
 export type WorldKey =
   | "home" | "about" | "classes" | "class-view" | "lesson" | "events" | "blog" | "gallery" | "resources"
-  | "games" | "contact" | "collection" | "safeguarding" | "accessibility" | "privacy" | "terms" | "cookies" | "default";
+  | "games" | "mascots" | "contact" | "collection" | "safeguarding" | "accessibility" | "privacy" | "terms" | "cookies" | "default";
 
 export type Built = { root: T3.Group; parts: T3.Object3D[]; tick?: (t: number) => void; caption: string };
 
@@ -694,6 +694,7 @@ const BASES = {
   gallery: "frames",
   resources: "books",
   games: "trophy",
+  mascots: "party",
   videos: "frames",
   contact: "plane",
   collection: "tee",

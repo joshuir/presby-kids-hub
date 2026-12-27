@@ -4,6 +4,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { BibleQuest } from "@/components/games/BibleQuest";
 import { PageLayout } from "@/components/site/PageLayout";
 import Link from "next/link";
+import { PresbyAvatar } from "@/components/mascots/PresbyMascot";
 import { ArrowRight, PlayCircle } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -27,6 +28,14 @@ export default function GamesPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-lg font-extrabold">Watch &amp; learn</span>
                     <span className="block text-sm text-ink/60">Bible videos with a quiz about each one — right answers earn XP here too.</span>
+                  </span>
+                  <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
+                </Link>
+                <Link href="/mascots/" className="card mb-6 flex min-h-16 items-center gap-4 p-4 transition hover:-translate-y-0.5 sm:p-5">
+                  <span className="flex shrink-0 -space-x-4" aria-hidden="true">{(["lion", "lamb", "whale"] as const).map((m) => <PresbyAvatar key={m} id={m} size={48} className="ring-2 ring-white" />)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-lg font-extrabold">Our mascots</span>
+                    <span className="block text-sm text-ink/60">Meet all twelve and choose yours.</span>
                   </span>
                   <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
                 </Link>

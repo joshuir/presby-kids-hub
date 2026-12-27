@@ -8,6 +8,8 @@ import { AnimatePresence, motion, useMotionValue, useSpring, type TargetAndTrans
 import { useContent } from "@/lib/useContent";
 import { useMotionLevel } from "@/components/motion/MotionDirector";
 import type { MascotDoc, MascotKind } from "@/lib/cms/types";
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
+import { isCrew, type CrewPose } from "@/lib/presbyMascots";
 import { cn } from "@/lib/cn";
 
 export type Mood = "idle" | "happy" | "sad" | "cheer" | "think" | "wave";
@@ -721,6 +723,9 @@ export function useMascotDoc(emoji?: string, kind?: MascotKind): MascotDoc | und
 
 const IMG_KEY: Record<Mood, keyof MascotDoc> = { idle: "imageIdle", happy: "imageHappy", sad: "imageSad", cheer: "imageCheer", think: "imageThink", wave: "imageHappy" };
 
+/** which picture of a Children's Service mascot goes with each mood */
+const CREW_MOOD: Record<Mood, CrewPose> = { idle: "main", happy: "happy", sad: "surprised", cheer: "jumping", think: "thinking", wave: "waving" };
+
 /** The player's mascot with mood reactions and an optional speech bubble. */
 export function Mascot({
   emoji,
@@ -735,7 +740,10 @@ export function Mascot({
   className,
   bubbleClassName,
   interactive,
+  crew,
 }: {
+  /** one of the 12 Children's Service mascots: shown instead of the emoji's 3D mascot */
+  crew?: string;
   /** pick up / drop / spin (3D) */
   interactive?: boolean;
   emoji?: string;
@@ -758,7 +766,11 @@ export function Mascot({
   const level = useMotionLevel();
   return (
     <div className={cn("flex items-end gap-2", className)}>
-      {img || fallbackImg ? (
+      {isCrew(crew) ? (
+        <motion.div key={mood} animate={level !== "full" ? undefined : BODY[mood]} style={{ height: size * 1.15, transformOrigin: "50% 100%" }} className="shrink-0">
+          <PresbyMascot id={crew} pose={CREW_MOOD[mood]} size={size * 1.15} eager />
+        </motion.div>
+      ) : img || fallbackImg ? (
         <motion.div key={mood} animate={level !== "full" ? undefined : BODY[mood]} style={{ width: size, height: size, transformOrigin: "50% 100%" }} className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img || fallbackImg} alt={doc?.name ?? "mascot"} className="h-full w-full object-contain" />
