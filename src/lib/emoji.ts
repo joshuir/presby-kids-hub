@@ -17,6 +17,22 @@ export function graphemes(text: string): string[] {
   return typeof Intl !== "undefined" && "Segmenter" in Intl ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((x) => x.segment) : Array.from(text);
 }
 
+/** The first n characters as people count them, so an emoji at the cut is never left as half a symbol (�). */
+export function clip(text: string, n: number): string {
+  if (text.length <= n) return text;
+  let out = "";
+  for (const g of graphemes(text)) {
+    if (out.length + g.length > n) break;
+    out += g;
+  }
+  return out;
+}
+
+/** Initials for a round badge; a word that starts with an emoji shows that emoji whole. */
+export function initialsOf(name: string, n = 2): string {
+  return name.split(/\s+/).filter(Boolean).slice(0, n).map((w) => graphemes(w)[0]?.toUpperCase() ?? "").join("");
+}
+
 const isEmoji = (g: string) => (/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g) && !/[A-Za-z0-9<>]/.test(g)) || /^[0-9#*]\uFE0F?\u20E3$/.test(g);
 
 /** Some keyboards send "❤" without its colour marker: the same emoji must always be stored the same way. */
@@ -46,6 +62,8 @@ const COMMON = new Set(["🙏", "❤️", "🙌", "👏", "😊", "🥰", "😂"
 export function searchEmoji(rows: EmojiRow[], query: string, max = 64): string[] {
   const words = query.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean);
   if (!words.length) return [];
+  // numbers find the number emoji, in the order they were typed ("024" → 0️⃣ 2️⃣ 4️⃣)
+  if (/^[\d\s]+$/.test(query)) return [...new Set(query.replace(/\D/g, ""))].map((d) => `${d}\uFE0F\u20E3`);
   const hits: { e: string; score: number; i: number }[] = [];
   rows.forEach(([e, w], i) => {
     const has = w.split(" ");

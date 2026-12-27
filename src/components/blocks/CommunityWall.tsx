@@ -1,5 +1,6 @@
 "use client";
 
+import { clip, initialsOf } from "@/lib/emoji";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Clock, Heart, Loader2, Pencil, Send, Share2, ShieldCheck, Trash2, X } from "lucide-react";
 import {
@@ -197,7 +198,7 @@ function Post({ p, own, onChanged, likes = 0, liked = false, onLike }: { p: Comm
   const share = async () => {
     const url = `${location.origin}/blog/#${p.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: "From the Kids' wall", text: p.body.slice(0, 120), url });
+      if (navigator.share) await navigator.share({ title: "From the Kids' wall", text: clip(p.body, 120), url });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);
@@ -211,7 +212,7 @@ function Post({ p, own, onChanged, likes = 0, liked = false, onLike }: { p: Comm
   return (
     <article id={p.id} className={cn("card scroll-mt-32 p-4 sm:p-5", !approved && "border-2 border-dashed border-ink/15 bg-paper/60")}>
       <header className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-soft font-display font-extrabold text-blueBrand-700" aria-hidden="true">{(p.name || "?").slice(0, 1).toUpperCase()}</span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-soft font-display font-extrabold text-blueBrand-700" aria-hidden="true">{initialsOf(p.name || "?", 1)}</span>
         <div className="min-w-0 flex-1">
           <p className="font-bold">{p.name}{own ? <span className="ml-1.5 rounded-full bg-blueBrand-50 px-2 py-0.5 text-[11px] font-extrabold text-blueBrand-700">You</span> : null}</p>
           <p className="text-xs text-ink/50">{[p.className, when(p.createdAt), p.edited ? "edited" : ""].filter(Boolean).join(" · ")}</p>

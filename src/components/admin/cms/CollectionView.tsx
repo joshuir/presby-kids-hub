@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsOf } from "@/lib/emoji";
 import { DEFAULT_RESOURCE_CATEGORIES } from "@/lib/resources";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarClock, Copy, ExternalLink, GripVertical, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
@@ -514,7 +515,7 @@ export function CollectionView({ col, openId, startNew, onConsumed }: { col: Col
                       {th ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={sized(th, 80, 80)} alt="" className="h-full w-full object-cover" loading="lazy" />
-                      ) : gl ? gl : <span className="text-xs font-bold text-slate-400">{titleOf(col, d).slice(0, 1).toUpperCase()}</span>}
+                      ) : gl ? gl : <span className="text-xs font-bold text-slate-400">{initialsOf(titleOf(col, d), 1)}</span>}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-slate-900">{titleOf(col, d)}</span>

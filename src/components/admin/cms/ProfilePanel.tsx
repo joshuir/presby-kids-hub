@@ -1,5 +1,6 @@
 "use client";
 
+import { EmojiPicker } from "@/components/ui/EmojiPicker";
 import { useRef, useState } from "react";
 import { Camera, Loader2, Smile } from "lucide-react";
 import { checkUpload, firstEmoji, notReady, saveProfile, uploadMedia } from "@/lib/cms/client";
@@ -92,6 +93,7 @@ export function ProfilePanel({ notify, name: startName, avatar: startAvatar }: {
               }}
             />
           </div>
+          <EmojiPicker onPick={(e) => { setEmoji(e); pickEmoji(e, colour); }} />
           <p className="text-xs text-slate-500">{emojiHint()}</p>
           <div className="flex flex-wrap gap-2">
             {COLOURS.map((c) => (

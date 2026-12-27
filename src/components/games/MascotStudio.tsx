@@ -1,5 +1,6 @@
 "use client";
 
+import { EmojiTool } from "@/components/ui/EmojiPicker";
 import { useEffect, useRef, useState } from "react";
 import { Eraser, Glasses, Hand, Palette, Shirt, Sparkles } from "lucide-react";
 import { firstEmoji } from "@/lib/cms/client";
@@ -139,6 +140,7 @@ export function MascotStudio({
               </button>
             </div>
           </label>
+          <EmojiTool target={input} value="" onChange={(t) => { const em = firstEmoji(t); if (em) { put(slot, em); setErr(""); } }} label="Search all emoji" className="mt-1" />
           <p id="studio-hint" className={cn("mt-1.5 text-xs", err ? "font-bold text-[#C2410C]" : "text-ink/55")} role={err ? "alert" : undefined}>{err || hint}</p>
           <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Quick ideas">
             {current.ideas.map((e) => (

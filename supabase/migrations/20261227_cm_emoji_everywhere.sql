@@ -30,8 +30,8 @@ begin
   if not kh_private.cm_valid_emoji(e) then raise exception 'Invalid reaction'; end if;
   if delta not in (-1, 1) then raise exception 'Invalid change'; end if;
   if delta = 1
-     and not exists (select 1 from kh_private.cm_reactions where post_id = pid and emoji = e)
-     and (select count(*) from kh_private.cm_reactions where post_id = pid) >= 24 then
+     and not exists (select 1 from kh_private.cm_reactions where post_id = pid and emoji = e and count > 0)
+     and (select count(*) from kh_private.cm_reactions c where c.post_id = pid and c.count > 0) >= 24 then
     raise exception 'This post already has lots of different reactions — pick one of those.';
   end if;
   if (select count(*) from kh_private.cm_reaction_log where created_at > now() - interval '1 minute') > 300 then
@@ -45,7 +45,7 @@ begin
   return n;
 end $function$;
 
--- the same function as before, except the length rule
+-- the same function as before, except the length rule and number emoji
 create or replace function public.cm_comment_add(pid text, nm text, txt text, cid text)
  returns text
  language plpgsql
@@ -58,7 +58,8 @@ declare
 begin
   if not kh_private.cm_valid_post(pid) then raise exception 'Invalid post'; end if;
   nm := btrim(coalesce(nm, '')); txt := btrim(coalesce(txt, ''));
-  low := lower(txt || ' ' || nm);
+  -- number emoji count as digits, so a phone number spelled 0️⃣2️⃣4️⃣… is still flagged for the moderator
+  low := regexp_replace(lower(txt || ' ' || nm), '[\uFE0F\u20E3]', '', 'g');
   if length(nm) < 1 or length(nm) > 40 then raise exception 'Please enter a name (up to 40 characters).'; end if;
   if (length(txt) < 2 and not kh_private.cm_valid_emoji(txt)) or length(txt) > 600 then raise exception 'Comments must be between 2 and 600 characters.'; end if;
   if cid is null or length(cid) < 8 or length(cid) > 64 then raise exception 'Invalid request'; end if;

@@ -1,5 +1,6 @@
 "use client";
 
+import { clip } from "@/lib/emoji";
 import { useSettings } from "@/lib/site";
 import { EmojiPicker } from "@/components/ui/EmojiPicker";
 import { allowComments, allowReactions } from "@/lib/switches";
@@ -173,7 +174,7 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
   const share = async () => {
     const url = `${location.origin}/blog/#${post.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: "Children's Ministry", text: post.body.slice(0, 120), url });
+      if (navigator.share) await navigator.share({ title: "Children's Ministry", text: clip(post.body, 120), url });
       else {
         await navigator.clipboard.writeText(url);
         setNote("Link copied");

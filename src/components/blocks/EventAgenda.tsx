@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsOf } from "@/lib/emoji";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, CalendarDays, Check, ChevronRight, Clock, FileDown, FileText, Film, Image as ImageIcon, Link2, MapPin, Mic2, Share2, Ticket, Users, X } from "lucide-react";
 import type { EventDoc } from "@/lib/cms/types";
@@ -42,7 +43,7 @@ export function Flyer({ e, size, className }: { e: EventDoc; size: number; class
           // eslint-disable-next-line @next/next/no-img-element
           <img src={sized(pic, size * 2, size * 2)} alt="" loading="lazy" width={size} height={size} className={cn("h-full w-full", !e.image && e.logo ? "object-contain p-3" : "object-cover")} />
         ) : (
-          <span className="grid h-full w-full place-items-center font-display font-extrabold" style={{ background: `${ring}22`, color: ring, fontSize: size / 3 }}>{e.title.slice(0, 1)}</span>
+          <span className="grid h-full w-full place-items-center font-display font-extrabold" style={{ background: `${ring}22`, color: ring, fontSize: size / 3 }}>{initialsOf(e.title, 1)}</span>
         )}
       </span>
     </span>
@@ -71,7 +72,7 @@ function Face({ p, size = "h-10 w-10 text-sm", ring = "" }: { p: PersonEntry; si
         // eslint-disable-next-line @next/next/no-img-element
         <img src={sized(photo, 160, 160)} alt="" loading="lazy" className="h-full w-full object-cover" />
       ) : (
-        name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")
+        initialsOf(name)
       )}
     </span>
   );

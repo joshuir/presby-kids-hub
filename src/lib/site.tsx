@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsOf } from "@/lib/emoji";
 import { createContext, useContext, useEffect, useState } from "react";
 import { getPublic, sameContent } from "@/lib/cms/client";
 import { BUILD_SETTINGS } from "@/lib/cms/snapshot";
@@ -86,11 +87,4 @@ export function telLink(num: string) {
   return `tel:${num.replace(/[^\d+]/g, "")}`;
 }
 
-export function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
-}
+export const initials = (name: string) => initialsOf(name);

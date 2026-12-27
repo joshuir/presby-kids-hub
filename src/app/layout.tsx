@@ -48,7 +48,7 @@ const BOOT = `(function(){try{var d=document.documentElement,c=${JSON.stringify(
   level: (BUILD_SETTINGS as { animationLevel?: string }).animationLevel || "full",
   rmm: (BUILD_SETTINGS as { reduceMotionMode?: string }).reduceMotionMode || "full",
   fx3d: (BUILD_SETTINGS as { fx3d?: string }).fx3d !== "no",
-})};var l=c.level==="off"?"off":c.level==="reduced"?"reduced":"full";if(l!=="off"&&c.rmm!=="full"&&matchMedia("(prefers-reduced-motion: reduce)").matches)l=c.rmm==="off"?"off":"reduced";d.setAttribute("data-motion",l);var sd=navigator.connection&&navigator.connection.saveData;d.setAttribute("data-3d",l==="full"&&c.fx3d&&!sd&&!!window.WebGLRenderingContext?"1":"0")}catch(e){}})();`;
+})};var l=c.level==="off"?"off":c.level==="reduced"?"reduced":"full";if(l!=="off"&&c.rmm!=="full"&&matchMedia("(prefers-reduced-motion: reduce)").matches)l=c.rmm==="off"?"off":"reduced";d.setAttribute("data-motion",l);if(/Windows/.test(navigator.userAgent)&&!/Firefox/.test(navigator.userAgent))d.setAttribute("data-flags","font");var sd=navigator.connection&&navigator.connection.saveData;d.setAttribute("data-3d",l==="full"&&c.fx3d&&!sd&&!!window.WebGLRenderingContext?"1":"0")}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

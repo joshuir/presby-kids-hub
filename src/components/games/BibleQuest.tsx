@@ -1,5 +1,6 @@
 "use client";
 
+import { clip } from "@/lib/emoji";
 import { deviceWantsLessMotion } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { allowLeaderboard } from "@/lib/switches";
@@ -60,7 +61,7 @@ function save(p: Player) {
 }
 
 /** Show only a first word on the public board, so a full name typed by mistake never appears. */
-const nickname = (n: string) => (n || "Player").trim().split(/\s+/)[0].slice(0, 14);
+const nickname = (n: string) => clip((n || "Player").trim().split(/\s+/)[0], 14);
 
 /* ------------------------------------------------------------------ setup */
 

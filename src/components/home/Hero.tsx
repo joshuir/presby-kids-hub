@@ -1,5 +1,6 @@
 "use client";
 
+import { graphemes } from "@/lib/emoji";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -32,7 +33,7 @@ function TypedWord({ words: raw, mode = "type", speed = 1, hold = false, startEm
   const words = (raw ?? []).map((w) => String(w).trim()).filter(Boolean);
   const key = words.join("|");
   const [i, setI] = useState(0);
-  const [n, setN] = useState(startEmpty ? 0 : words[0]?.length ?? 0);
+  const [n, setN] = useState(startEmpty ? 0 : graphemes(words[0] ?? "").length);
   const first = useRef(false);
   const [del, setDel] = useState(false);
   const reduced = useSyncExternalStore(subscribeRM, () => deviceWantsLessMotion(), () => false);
@@ -45,7 +46,7 @@ function TypedWord({ words: raw, mode = "type", speed = 1, hold = false, startEm
   useEffect(() => {
     if (effective !== "type" || hold) return;
     const list = key.split("|");
-    const w = list[i % list.length] ?? "";
+    const w = graphemes(list[i % list.length] ?? "");
     if (!first.current && !del && n === w.length) {
       first.current = true;
       onFirst?.();
@@ -78,7 +79,7 @@ function TypedWord({ words: raw, mode = "type", speed = 1, hold = false, startEm
     <span className="text-blueBrand-600" data-typed={effective}>
       {effective === "type" ? (
         <>
-          <span aria-hidden>{hold ? "" : w.slice(0, n)}</span>
+          <span aria-hidden>{hold ? "" : graphemes(w).slice(0, n).join("")}</span>
           {hold ? null : <span aria-hidden className="ml-0.5 inline-block w-[3px] animate-pulse bg-blueBrand-600 align-[-0.05em]" style={{ height: "0.85em", visibility: noCaret ? "hidden" : undefined }} />}
         </>
       ) : (

@@ -155,7 +155,7 @@ function nameOf(rows: EmojiRow[] | null, e: string) {
  * The "Add emoji" button for a text box. Remembers where the cursor was before the picker took over, puts the emoji
  * there, and leaves the cursor just after it, so several can be added in a row.
  */
-export function EmojiTool({ target, value, onChange, max, className, label = "Add emoji" }: { target: RefObject<HTMLTextAreaElement | HTMLInputElement | null>; value: string; onChange: (v: string) => void; max?: number; className?: string; label?: string }) {
+export function EmojiTool({ target, value, onChange, max, className, label = "Add emoji", icon = false }: { target: RefObject<HTMLTextAreaElement | HTMLInputElement | null>; value: string; onChange: (v: string) => void; max?: number; className?: string; label?: string; /** just the smiley, for the end of a one-line box; put it and the box in a `flex flex-wrap` row */ icon?: boolean }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const caret = useRef<[number, number] | null>(null);
@@ -199,12 +199,23 @@ export function EmojiTool({ target, value, onChange, max, className, label = "Ad
     if (caret.current) el?.setSelectionRange(...caret.current);
   };
   return (
-    <div className={className}>
-      <button type="button" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))} className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-bold transition", open ? "bg-sky-soft text-blueBrand-700" : "text-ink/70 hover:bg-paper")}>
-        <Smile className="h-5 w-5" aria-hidden /> {label}
+    <div className={icon ? "contents" : className}>
+      <button type="button" aria-label={icon ? label : undefined} title={icon ? label : undefined} aria-expanded={open} onClick={() => (open ? close() : setOpen(true))} className={cn("inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-bold transition", icon ? "h-11 w-11 shrink-0" : "min-h-11 px-3", open ? "bg-sky-soft text-blueBrand-700" : "text-ink/70 hover:bg-paper")}>
+        <Smile className="h-5 w-5" aria-hidden /> {icon ? null : label}
       </button>
-      {open ? <EmojiPicker className="mt-1" onPick={add} onClose={close} /> : null}
-      {note ? <p role="alert" className="mt-1 text-xs font-bold text-[#C2410C]">{note}</p> : null}
+      {open ? <EmojiPicker className={icon ? "basis-full" : "mt-1"} onPick={add} onClose={close} /> : null}
+      {note ? <p role="alert" className="mt-1 basis-full text-xs font-bold text-[#C2410C]">{note}</p> : null}
     </div>
+  );
+}
+
+/** A one-line or several-line box with the emoji button built in. For any plain text field on the site or in the CMS. */
+export function EmojiField({ value, onChange, rows, max, className, ...rest }: { value: string; onChange: (v: string) => void; rows?: number; max?: number; className?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement> & React.TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value" | "rows" | "className">) {
+  const box = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  return (
+    <span className="flex flex-wrap items-center gap-1">
+      {rows ? <textarea ref={box} {...rest} rows={rows} maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} className={cn(className, "min-w-0 flex-1")} /> : <input ref={box} type="text" {...rest} maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} className={cn(className, "min-w-0 flex-1")} />}
+      <EmojiTool icon target={box} value={value} onChange={onChange} max={max} />
+    </span>
   );
 }
