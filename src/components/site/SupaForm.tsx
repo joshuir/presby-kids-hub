@@ -1,5 +1,6 @@
 "use client";
 
+import { clip } from "@/lib/emoji";
 import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -53,7 +54,7 @@ export function SupaForm({
         if (fd.get("website")) return; // spam trap
         const data: Record<string, string> = {};
         fd.forEach((v, k) => {
-          if (k !== "website") data[k] = String(v).slice(0, 4000);
+          if (k !== "website") data[k] = clip(String(v), 4000);
         });
         setState("sending");
         try {

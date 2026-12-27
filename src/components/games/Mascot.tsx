@@ -2,11 +2,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Mascot3D, type Mascot3DSettings } from "@/components/three/mascot/Mascot3D";
+import { isStarter } from "@/components/three/mascot/palette";
 import { useSettings } from "@/lib/site";
 import { AnimatePresence, motion, useMotionValue, useSpring, type TargetAndTransition } from "framer-motion";
 import { useContent } from "@/lib/useContent";
 import { useMotionLevel } from "@/components/motion/MotionDirector";
 import type { MascotDoc, MascotKind } from "@/lib/cms/types";
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
+import { isCrew, type CrewPose } from "@/lib/presbyMascots";
 import { cn } from "@/lib/cn";
 
 export type Mood = "idle" | "happy" | "sad" | "cheer" | "think" | "wave";
@@ -116,9 +119,20 @@ export function mascot3dProps(doc?: Partial<MascotDoc> | null): Pick<BuddyProps,
   };
 }
 
+const STILL: Record<Mood, string> = { idle: "idle", happy: "happy", cheer: "happy", wave: "wave", think: "think", sad: "sad" };
+
+/** A picture of the 3D character (made with scripts/mascot-stills), shown while 3D loads and on devices without it. */
+function BuddyStill({ kind, mood = "idle", size = 120, title }: { kind: MascotKind; mood?: Mood; size?: number; title?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/mascots/${kind}-${STILL[mood]}.webp`} alt={title ?? ""} width={size} height={size} draggable={false} className="block h-auto max-w-full select-none object-contain" style={{ width: size, aspectRatio: "1 / 1" }} />
+  );
+}
+
 /**
  * A mascot. A live 3D character (Three.js + GSAP, `three/mascot/`) when the site's 3D mascots are on and the device
- * can run them; otherwise — and while the 3D loads — the 2D drawing below.
+ * can run them; otherwise — and while the 3D loads — a still picture of the same character. A child's own colours and
+ * outfit can't be in a ready-made picture, so on devices without 3D those fall back to the recolourable drawing.
  */
 export function Buddy(p: BuddyProps) {
   const s = useSettings();
@@ -131,7 +145,9 @@ export function Buddy(p: BuddyProps) {
     setSaveData(!!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
   }, []);
   const on3d = !p.flat && s.mascot3d !== "off" && level === "full" && !saveData && !(phone && s.mascot3dPhones === "2d");
-  const svg = <BuddySvg {...p} kind={p.kind === "parrot" ? "bird" : p.kind} />;
+  const dressed = !!(p.outfit && Object.values(p.outfit).some(Boolean)) || (!!p.accessory && p.accessory !== "none");
+  const plain = isStarter(p.kind, p.color, p.accent) && !dressed;
+  const svg = plain ? <BuddyStill kind={p.kind} mood={p.mood} size={p.size} title={p.title} /> : <BuddySvg {...p} kind={p.kind === "parrot" ? "bird" : p.kind} />;
   if (!on3d) return svg;
   return (
     <Mascot3D
@@ -147,6 +163,7 @@ export function Buddy(p: BuddyProps) {
       settings={{ quality: (s.mascot3dQuality as Mascot3DSettings["quality"]) || "auto", ...p.motion3d }}
       label={p.title}
       fallback={svg}
+      hideFallback={!plain}
     />
   );
 }
@@ -706,6 +723,9 @@ export function useMascotDoc(emoji?: string, kind?: MascotKind): MascotDoc | und
 
 const IMG_KEY: Record<Mood, keyof MascotDoc> = { idle: "imageIdle", happy: "imageHappy", sad: "imageSad", cheer: "imageCheer", think: "imageThink", wave: "imageHappy" };
 
+/** which picture of a Children's Service mascot goes with each mood */
+const CREW_MOOD: Record<Mood, CrewPose> = { idle: "main", happy: "happy", sad: "surprised", cheer: "jumping", think: "thinking", wave: "waving" };
+
 /** The player's mascot with mood reactions and an optional speech bubble. */
 export function Mascot({
   emoji,
@@ -720,7 +740,10 @@ export function Mascot({
   className,
   bubbleClassName,
   interactive,
+  crew,
 }: {
+  /** one of the 12 Children's Service mascots: shown instead of the emoji's 3D mascot */
+  crew?: string;
   /** pick up / drop / spin (3D) */
   interactive?: boolean;
   emoji?: string;
@@ -743,7 +766,11 @@ export function Mascot({
   const level = useMotionLevel();
   return (
     <div className={cn("flex items-end gap-2", className)}>
-      {img || fallbackImg ? (
+      {isCrew(crew) ? (
+        <motion.div key={mood} animate={level !== "full" ? undefined : BODY[mood]} style={{ height: size * 1.15, transformOrigin: "50% 100%" }} className="shrink-0">
+          <PresbyMascot id={crew} pose={CREW_MOOD[mood]} size={size * 1.15} eager />
+        </motion.div>
+      ) : img || fallbackImg ? (
         <motion.div key={mood} animate={level !== "full" ? undefined : BODY[mood]} style={{ width: size, height: size, transformOrigin: "50% 100%" }} className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img || fallbackImg} alt={doc?.name ?? "mascot"} className="h-full w-full object-contain" />

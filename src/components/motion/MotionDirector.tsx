@@ -1,5 +1,6 @@
 "use client";
 
+import { graphemes } from "@/lib/emoji";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -448,13 +449,13 @@ function PointerFx({ spotlight, scramble }: { spotlight: boolean; scramble: bool
       const final = el.dataset.text ?? el.textContent ?? "";
       el.dataset.text = final;
       el.style.minWidth = `${el.offsetWidth}px`;
+      const chars = graphemes(final);
       const start = performance.now();
       const step = (now: number) => {
         const p = Math.min(1, (now - start) / 380);
-        const keep = Math.floor(final.length * p);
-        el.textContent = final
-          .split("")
-          .map((ch, i) => (i < keep || ch === " " ? ch : SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0]))
+        const keep = Math.floor(chars.length * p);
+        el.textContent = chars
+          .map((ch, i) => (i < keep || !/[\p{L}\p{N}]/u.test(ch) ? ch : SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0]))
           .join("");
         if (p < 1) running.set(el, requestAnimationFrame(step));
         else { el.textContent = final; el.style.minWidth = ""; running.delete(el); done.set(el, performance.now()); }

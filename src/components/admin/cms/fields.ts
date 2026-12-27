@@ -1,3 +1,4 @@
+import { clip } from "@/lib/emoji";
 import type { CollectionName } from "@/lib/cms/types";
 
 export type FieldType =
@@ -472,7 +473,7 @@ export function titleOf(col: CollectionName, d: Record<string, unknown>) {
   if (col === "settings") return "Site settings & page text";
   if (col === "milestones") return `${d.kind === "achievement" ? `🏆 ${d.stat ?? ""}` : d.year ?? ""} — ${d.title ?? ""}`;
   if (col === "heroes") return `${d.page || d.id}: ${String(d.title ?? "").replace(/\*/g, "")}`;
-  if (col === "posts") return String(d.body ?? "").slice(0, 60) || "New post";
+  if (col === "posts") return clip(String(d.body ?? ""), 60) || "New post";
   if (col === "blocks") return String(d.title ?? d.heading ?? "Untitled block");
   return String(d.title ?? d.name ?? d.question ?? d.id ?? "Untitled");
 }

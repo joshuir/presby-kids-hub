@@ -1,5 +1,6 @@
 "use client";
 
+import { EmojiField } from "@/components/ui/EmojiPicker";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -254,10 +255,10 @@ export function CheckoutPage() {
                   </label>
                 </div>
               )}
-              <label className="mt-4 block">
-                <span className="mb-1 block text-sm font-bold">Notes for the ministry <span className="font-normal text-ink/50">(optional)</span></span>
-                <input className={input} maxLength={300} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. it's a birthday present — please wrap it" />
-              </label>
+              <div className="mt-4">
+                <label htmlFor="co-notes" className="mb-1 block text-sm font-bold">Notes for the ministry <span className="font-normal text-ink/50">(optional)</span></label>
+                <EmojiField id="co-notes" className={input} max={300} value={notes} onChange={setNotes} placeholder="e.g. it's a birthday present, please wrap it" />
+              </div>
             </Step>
 
             <Step n={3} title="Payment">

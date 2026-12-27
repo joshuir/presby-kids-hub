@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { clip, initialsOf } from "@/lib/emoji";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Clock, Heart, Loader2, Pencil, Send, Share2, ShieldCheck, Trash2, X } from "lucide-react";
 import {
   addCommunityPost, communityPosts, deleteCommunityPost, editCommunityPost, getReactionTotals, myCommunityPosts, notReady, react, type CommunityPost,
 } from "@/lib/cms/client";
 import { useContent } from "@/lib/useContent";
+import { EmojiTool } from "@/components/ui/EmojiPicker";
 import { cn } from "@/lib/cn";
 
 const LIKED = "cm-wall-liked";
@@ -94,6 +96,7 @@ function Composer({ classes, onPosted }: { classes: string[]; onPosted: () => vo
   const [cls, setCls] = useState("");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   useEffect(() => {
     try {
@@ -145,8 +148,9 @@ function Composer({ classes, onPosted }: { classes: string[]; onPosted: () => vo
       </div>
       <label className="mt-2 grid gap-1 text-sm font-bold">
         Your message
-        <textarea value={text} maxLength={1000} required minLength={2} rows={3} onChange={(e) => setText(e.target.value)} placeholder="Today I learned that…" className="rounded-2xl bg-paper px-4 py-3 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+        <textarea ref={box} value={text} maxLength={1000} required minLength={2} rows={3} onChange={(e) => setText(e.target.value)} placeholder="Today I learned that…" className="rounded-2xl bg-paper px-4 py-3 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
       </label>
+      <EmojiTool target={box} value={text} onChange={setText} max={1000} className="mt-1" />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy || text.trim().length < 2 || !name.trim()} className="btn btn-primary disabled:opacity-50">
           {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />} Send to a teacher
@@ -160,6 +164,7 @@ function Composer({ classes, onPosted }: { classes: string[]; onPosted: () => vo
 
 function Post({ p, own, onChanged, likes = 0, liked = false, onLike }: { p: CommunityPost; own: boolean; onChanged: () => void; likes?: number; liked?: boolean; onLike?: () => void }) {
   const [edit, setEdit] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(p.body);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -193,7 +198,7 @@ function Post({ p, own, onChanged, likes = 0, liked = false, onLike }: { p: Comm
   const share = async () => {
     const url = `${location.origin}/blog/#${p.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: "From the Kids' wall", text: p.body.slice(0, 120), url });
+      if (navigator.share) await navigator.share({ title: "From the Kids' wall", text: clip(p.body, 120), url });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);
@@ -207,7 +212,7 @@ function Post({ p, own, onChanged, likes = 0, liked = false, onLike }: { p: Comm
   return (
     <article id={p.id} className={cn("card scroll-mt-32 p-4 sm:p-5", !approved && "border-2 border-dashed border-ink/15 bg-paper/60")}>
       <header className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-soft font-display font-extrabold text-blueBrand-700" aria-hidden="true">{(p.name || "?").slice(0, 1).toUpperCase()}</span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-soft font-display font-extrabold text-blueBrand-700" aria-hidden="true">{initialsOf(p.name || "?", 1)}</span>
         <div className="min-w-0 flex-1">
           <p className="font-bold">{p.name}{own ? <span className="ml-1.5 rounded-full bg-blueBrand-50 px-2 py-0.5 text-[11px] font-extrabold text-blueBrand-700">You</span> : null}</p>
           <p className="text-xs text-ink/50">{[p.className, when(p.createdAt), p.edited ? "edited" : ""].filter(Boolean).join(" · ")}</p>
@@ -221,7 +226,8 @@ function Post({ p, own, onChanged, likes = 0, liked = false, onLike }: { p: Comm
       {edit ? (
         <div className="mt-3">
           <label className="sr-only" htmlFor={`e-${p.id}`}>Edit your post</label>
-          <textarea id={`e-${p.id}`} value={text} maxLength={1000} rows={3} onChange={(e) => setText(e.target.value)} className="w-full rounded-2xl bg-paper px-4 py-3 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+          <textarea ref={box} id={`e-${p.id}`} value={text} maxLength={1000} rows={3} onChange={(e) => setText(e.target.value)} className="w-full rounded-2xl bg-paper px-4 py-3 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+          <EmojiTool target={box} value={text} onChange={setText} max={1000} />
           <p className="mt-1 text-xs text-ink/50">After you save, a teacher reads it again before it shows.</p>
           <div className="mt-2 flex gap-2">
             <button type="button" disabled={busy || text.trim().length < 2} onClick={save} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blueBrand-600 px-4 text-sm font-bold text-white disabled:opacity-50"><Check size={16} aria-hidden="true" /> Save</button>

@@ -193,12 +193,19 @@ Jacq, 17 Dec: "remove all existing image-based hero designs and replace them wit
 ## 3D mascots (Three.js + GSAP, live everywhere)
 
 Jacq, 21 Dec 2026: "Three.js only", "everything live 3D", colour detection "AI (Claude)".
-- `src/components/three/mascot/build.ts` — `buildMascot(THREE, kind, {color, accent, small})`: procedural toon rig for all
-  19 kinds (parrot added). Joints have `idle` (per-frame) and `act` (GSAP) groups: hips, chest, head, shoulders + elbows
-  (`armL/foreL`), hands (fingers with thumb, paws with toe beans, wings, fins), legs and feet (paws, hooves, long
-  kangaroo feet, bird toes, webbed), tails attached at their root (`along()`), ears, blinking eyes, pupils, brows,
-  four mouths (smile/open/sad/o), anchors for outfits (`top/face/neck`, hand items on `handR`). `emojiSprite`,
-  `accessoryMesh`. Visual check: bundle a grid with esbuild (`/tmp/m3/entry.ts` pattern) and screenshot in Chromium.
+- **Redesigned 27 Dec 2026** (Jacq: "unfinished, inconsistent, visually awkward"). Shapes are sculpted, not stacked balls:
+  - `sculpt.ts` — blobs that melt together (signed distance fields) → one smooth mesh; markings stored as distances so edges
+    stay crisp; soft contact shadows baked in. Shapes don't depend on colour and are cached and shared.
+  - `characters.ts` — one design per kind (`DESIGNS`): proportions, face, ears, tail, texture and a `trait`. Shared identity:
+    big low-set eyes, blush, plush skin, blue Sunday-school scarf with a yellow heart (yellow scarf on blue friends; a badge
+    on whale, fish and bee).
+  - `look.ts` — skin and eye shaders. Mouth, brows and blush are painted on the skin from numbers (`rig.face`), so GSAP
+    glides between expressions; eyelids, winks and tummy line work are drawn in the shader too.
+  - `build.ts` — hangs the parts on joints (`idle` per frame, `act` for GSAP), measures where eyes, hats and scarf go.
+  - `signature.ts` — one habit per character (Leo roars, Ollie nudges his glasses, Tobi hides…), played now and then and on tap.
+  - `palette.ts` — kinds, colours, `isStarter`; refined shades replace the starter colours only while they are unchanged in the CMS.
+  - Still pictures `public/mascots/<kind>-<mood>.webp` are made by `scripts/mascot-stills/run.mjs`: **re-run it after changing a
+    character.** The heroes' lamb (games) and dove (home) are the same characters (`friend()` in worlds.ts).
 - `stage.ts` — ONE shared WebGLRenderer draws every mascot tile (viewport + scissor, then `drawImage` into each tile's
   own 2D canvas), so 19 live tiles cost one WebGL context. Per-tile fps (interactive 40, big 30, tiles 20, 60 while
   touched), IntersectionObserver culling, renderer disposed 4 s after the last tile, context loss → drawings.
@@ -209,12 +216,28 @@ Jacq, 21 Dec 2026: "Three.js only", "everything live 3D", colour detection "AI (
   keyboard ←/→ spin, Enter/Space react, Esc reset. Framing measured from the model's box. A CMS `.glb` (`model3d`)
   replaces the built-in rig (animations named idle/happy/… are played per mood).
 - `Buddy` (games/Mascot.tsx) chooses 3D vs the SVG drawing (`BuddySvg`): 3D when Settings → "Mascots in live 3D" ≠ off,
-  motion level full, no Save-Data, and not a phone with "3D mascots on phones" = 2d. The drawing shows until the first
-  3D frame and stays if WebGL fails. `mascot3dProps(doc)` passes the CMS per-mascot settings.
+  motion level full, no Save-Data, and not a phone with "3D mascots on phones" = 2d. The still picture shows until the first
+  3D frame and stays if WebGL fails (own colours or outfits without 3D: the recolourable SVG drawing). `mascot3dProps(doc)` passes the CMS per-mascot settings.
 - CMS: mascot editor has a live preview (game size / picker tile, every mood, 3D next to the drawing) and fields
   3D liveliness, drag on/off, size %, own model (.glb). Site settings: mascot3d, mascot3dPhones, mascot3dQuality, mascotDrag.
 - GLB uploads: client checks the `glTF` magic bytes and sends `model/gltf-binary`; the media bucket must allow that type —
   migration `20261221_cm_media_glb.sql` (**pending Jacq's approval**).
+
+## The 12 Children's Service mascots (pictures)
+
+Jacq, 27 Dec 2026: 12 animals from his mascot sheet, each separate and reusable, CAHN attire removed, Children's Service attire on.
+Bear, lion, fish, crocodile, lamb, bee, whale, giraffe, crow, kangaroo, squirrel, butterfly.
+- `src/lib/presbyMascots.ts` — the list (`CREW`), the 14 pictures per animal (`CREW_POSES`), `crewSrc(id, pose)`, `crewAvatar(id)`.
+  Files: `public/presby-mascots/<id>/<id>-<pose>.webp` (640×800, transparent) and `<id>-avatar.webp` (256×256).
+- `<PresbyMascot id pose size move />` and `<PresbyAvatar id size />` (`src/components/mascots/PresbyMascot.tsx`): use these anywhere.
+- `main` = the original illustration, cut out and re-dressed. Every other picture is rendered from that animal's own 3D model
+  (Blender), built to match; it is a close likeness, not the same drawing. Kit: white tee with the **La Bethel crest** (Site
+  settings logo, original artwork, never redrawn or upscaled), blue / yellow / red trim, trainers. No CAHN mark or green kit.
+- Made by `scripts/presby-mascots/` (README there). Full-size PNGs and `.glb` models are not in the repo; Jacq has the folders.
+- `/mascots/` — choose an animal, see all its pictures, "Make this my mascot". Games: the setup screen offers the 12 first
+  (all open), then the older 3D friends (colours, outfits, XP unlocks). Saved as `player.crew` (or `cm_crew` before there is a
+  player); mood → picture in `CREW_MOOD` (`games/Mascot.tsx`). Also in the CMS profile as avatars (saving waits for the
+  community migration, which now accepts these paths).
 
 ## Hero worlds: pick up and drop
 
@@ -239,23 +262,35 @@ Page heroes): `world3d` on/off, `worldGrab` yes/no, `worldPhones` 3d/still, `wor
   **Pending:** deploy `cm-ai-product` + Jacq adds the ANTHROPIC_API_KEY secret.
 - Audit fixtures: live.json has Polly the Parrot, the hoodie on sale (Christmas offer) and the crewneck Sold.
 
-## App preview (PhoneMockup)
+## Website walkthrough on a phone (PhoneMockup)
 
-**18 Dec (Jacq): no buttons under the phone** (chapter buttons and Play/Pause removed); the tour runs by itself, a tap inside
-the phone pauses it and it resumes after 8 quiet seconds; only a short caption sits underneath. `data-no-drift` keeps the
-site-wide photo drift out of the phone. Every screen is filled (lesson: "Talk about it" card; activity/prayer: memory verse;
-home: next event).
+Rebuilt 27 Dec 2026: the phone shows **the website itself** (header, menu, pages, address bar), used on the homepage / About
+app promo (`tone="dark"`) and the blog sidebar (`compact`). Five chapters: Find your way (home → menu → Classes), Learn (class →
+verse lights up word by word → tick the activity), Play (quiz, mascot cheers, +10 XP), Join in (blog → React → type "pray" → 🙏),
+Plan ahead (event → Add to calendar, a heart lands on the day → logo home). Real lessons, classes, posts, events, hero words
+and service time from the CMS; Join in / Plan ahead are skipped when there is no post / upcoming event.
+- `phone/useGuide.ts` — the hand: `go` (arc, eased by distance), `tap` (hover ring → press → ripple → act), `swipe` (drags the
+  page, with momentum), `type`. A chapter is a script of these. Targets are `data-tap="…"`, measured live in unscaled units;
+  wide targets are pressed towards the right so their words stay readable. CSS: `.pm-ui [data-near]` / `[data-down]`.
+- Jacq, 18 Dec: **no buttons under the phone** (only chapter dots and a caption); a tap inside hands over to the visitor and the
+  tour returns after 8 quiet seconds; `data-no-drift`; one design size (290px) scaled to fit. Demo only, nothing is saved or sent.
+- Each press fires `pm:tap` on `.pm-ui` with the point, so a test can compare it with `elementFromPoint`.
 
-`src/components/blocks/PhoneMockup.tsx` — a working mini version of the family app, used on the homepage / About app promo
-(`tone="dark"`) and the blog sidebar (`compact`). Home: this Sunday's lesson (verse "audio" with animated bars), activity and
-prayer screens. Feed: love a post (heart burst, double-tap on the photo), comments sheet explaining moderation. Games: a
-3-question Bible quiz with XP bar, streak and the lamb mascot (think / cheer / sad). Events: list → event screen → "Add to
-calendar" toast. A guided tour (finger cursor with tap ripple + caption) walks through each journey while the phone is on screen;
-any tap inside the phone hands control to the visitor. One design size (290px) everywhere, scaled to fit, so content, screens
-and tour are identical on every device (blog sidebar shows it at all sizes, max 250px). The finger: `point()` scrolls the target
-into the scrollable `[data-pane]`, measures it with the scale = screen drawn width / `offsetWidth` (the 10px bezel made the old
-maths point ~7% too low), and puts the fingertip (svg 11,3) on the centre; re-measured just before each tap. Test: `tour.js`
-(env W, R, RM) checks the element under the fingertip at every tap. Demo only — nothing is saved or sent.
+## Emoji
+
+- `src/lib/emoji.ts` — `firstEmoji` (whole graphemes; adds the missing colour marker so "❤" is stored as "❤️"), `searchEmoji`,
+  `insertAt`. Data: `src/lib/emoji-data.json` (1,751, child-appropriate, church words added), made by `scripts/make-emoji.py`.
+- `src/components/ui/EmojiPicker.tsx` — search by word or browse; `EmojiTool` = the "Add emoji" button for a text box (inserts at
+  the cursor). Used in reactions, comments, Kids' wall and every long text field in the CMS.
+- `EmojiField` = a one-line or multi-line box with the smiley built in; now on the contact message, checkout notes, mascot outfit,
+  profile avatar and every plain text field in the CMS (addresses, links, colours, keys and dates stay plain). Typing digits
+  finds number emoji; "phone" finds ☎️ 📱 📞. Phone numbers may carry an emoji: `telLink` / `waLink` keep only the digits.
+- **Never cut text with `w[0]`, `charAt`, `split("")` or `slice(0, n)`** when a person wrote it (half an emoji shows as �):
+  use `initialsOf`, `clip` or `graphemes` from `emoji.ts`.
+- Windows (Chrome, Edge) has no flag emoji: `html[data-flags="font"]` (set by BOOT) uses `public/fonts/flags.woff2` (Twemoji,
+  CC BY 4.0), downloaded only when a flag is on the page.
+- **The live database must allow it:** `supabase/migrations/20261227_cm_emoji_everywhere.sql` (replaces the never-applied 20261218
+  one). Until it is applied the server accepts only 8 emoji; the site undoes the others and says so.
 
 ## Back to top and icons
 
@@ -269,12 +304,7 @@ maths point ~7% too low), and puts the fingertip (svg 11,3) on the centre; re-me
 - Footer (`SiteFooter.tsx`): visit banner → grid of brand (logo, tagline, service-time chip, socials) · Explore · Help &
   policies (incl. Cookie settings) · Contact, one `FooterHeading` style (small caps + accent bar), 44px rows; phones show
   Explore and Help side by side; bottom line © + Staff login; the wordmark stays.
-- Reactions (`PostCard.tsx`): 16 quick reactions + a dashed "+" (in the reaction row and in the picker) that opens an emoji
-  field; focusing it brings up the device keyboard and a per-device hint says where the emoji key / panel is (iOS, Android,
-  Mac Ctrl+Cmd+Space, Windows Win+.). `firstEmoji()` (client.ts) keeps the first emoji grapheme and refuses text. Server:
-  `supabase/migrations/20261218_cm_react_any_emoji.sql` (any single emoji, max 24 kinds per post) — **not yet applied**
-  (auto mode blocked it; needs Jacq's OK). Until then the live server accepts only the old 8 and the site rolls back others
-  with "Couldn't add that one — try a quick reaction".
+- Reactions (`PostCard.tsx`): 16 quick reactions + "+" for the emoji search (see Emoji). A reaction that isn't saved is undone and the reason shown.
 - Vercel toolbar turned off for previews and production (project setting `enablePreviewFeedback/enableProductionFeedback` =
   false, 18 Dec) and `vercel.live` removed from the CSP.
 - Icons: Lucide only, drawn chunkier and rounder site-wide (`svg.lucide { stroke-width: 2.25 }` in globals.css). Emoji and text
@@ -347,3 +377,6 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 | 2026-12-19 | **Comment panel fix, collection text alignment, 6 more mascots.** Blog comments on phones could not be closed: the bottom sheet was rendered inside the post card, and the card's touch press effect (`.card:active { transform: scale(.985) }`) made the card the frame for the fixed sheet, so pressing "Close" moved the sheet ~290px up and the tap/click landed elsewhere (measured: X at y 358 → 67 on press; no click fired). Fix: `CommentSheet` renders in a portal on `document.body`, stable close handler (ref), focus returns to the Comment button, 44px close; CSS guard `:is(.card,[data-card]):has([role=dialog], .fixed):active { transform: none }`; comment inputs 16px on phones (no iOS zoom). The blog sidebar phone mock-up no longer opens its own comments sheet during the auto tour (`compact`). Verified at 390: X tap, backdrop tap, mouse click and Escape all close; reopens only on Comment; nothing reappears in 15 s; 1440 inline panel toggles and stays closed. Collection: showcase garment, colour tags, name, price and arrows share one centre line on phones (tags become a centred row of 44px pills under the garment; strings and vertical labels from sm), balanced 2-line product name; toolbar on phones = full-width search ("Search the collection", 16px) then Filters · Sort · Shuffle; cards = category eyebrow → 2-line name → price → colours pinned to the bottom. Mascots: giraffe (ossicones, flicking ears, spots), kangaroo (tall ears, tail, pouch with a bobbing joey), monkey (heart face, round ears, curling tail), zebra (stripes, swaying mane), crocodile (snout with nostrils and little teeth, back ridge, swishing tail), crow (grey beak, tuft, tail, wings) in `Mascot.tsx`; seed + live CMS (18 mascots; unlocks 0/0/100/250/350/500 XP). Bear already existed (Bo the Bear, 300 XP), so it wasn't duplicated. Audit 320/390/768/1024/1440 on /blog, /games, /collection: no issues apart from the intended hover Quick add panel. |
 | 2026-12-19 | **Mascot picker: Show all / Show less.** The setup screen's mascot grid (18 mascots) now starts collapsed — 2 rows on phones (8), 1 row from sm (6) — with a full-width 44px "Show all 18 mascots (n more)" / "Show less" toggle (`aria-expanded`, `aria-controls="mascot-grid"`), an "x of 18 unlocked" count beside the heading, newly shown tiles fade in, and collapsing scrolls the heading back into view if it was off-screen. A chosen mascot from further down moves into the last always-visible slot so it never disappears. Verified 390: 8 ↔ 18 tiles, grid 151 ↔ 390px; 1440: 6 ↔ 18, 95 ↔ 300px; lint/types/build clean. |
 | 2026-12-21 | **3D mascots, interactive heroes, smart clothing.** Every mascot is now a live Three.js character animated with GSAP (new `three/mascot/`: procedural rig with elbows, fingers/paws/wings, feet, attached tails, blinking, moods, pointer-following; one shared renderer for all tiles). New mascot Polly the Parrot (seed + live CMS, 150 XP; 19 mascots). Big mascots can be picked up, dropped, spun and tapped; keyboard alternatives. Hero worlds: pieces can be picked up, moved and dropped (touch: sideways drag; vertical scrolls), drift home after 9 s; per-page CMS controls (3D on/off, grab, phones, size). Clothing: availability (Available / On sale / Sold), sale price + original, promo labels and auto −% labels, Sold ribbon (ordering closed), colour families for the filter, in-browser dominant-colour detection on upload, AI colour + category suggestions (edge function source). CMS: mascot live 3D preview with moods and 3D settings, site-wide 3D mascot settings, GLB model upload. Verified: 19 mascots rendered front/side (anatomy, tails attached, swimmers framed); games picker 19/19 live tiles at 390 and 1440, pick-up/drop; hero piece pick-up on About; shop labels (sale, −18%, Christmas offer, Sold); CMS mascots/products/heroes/settings 0 page errors; audit 320–1440 on 8 routes: only the known calendar cells at 320 and the intended hover Quick add; lint/types/build clean. **Pending approval:** migrations `20261221_cm_media_glb.sql`, `20261221_cm_order_sold.sql` (plus the earlier three), deploy `cm-ai-product` and `cm-ai-questions`, ANTHROPIC_API_KEY secret (Jacq). |
+| 2026-12-27 | **Emoji fix, mascot redesign, website walkthrough.** Emoji: cause = live `cm_react` accepted 8 fixed emoji, so 8 of the 16 quick reactions and every searched one were refused; also plain "❤" didn't match, a 16-character limit cut emoji, one tap at a time was silently dropped, and a one-emoji comment was "too short". New keyword picker everywhere people write; migration `20261227_cm_emoji_everywhere.sql` (**pending Jacq's approval**), tested on local Postgres with 1,771 cases. Mascots: all 19 re-sculpted with textures, painted animated faces, follow-through on ears and tails, a habit each; stills for loading / no 3D; heroes use the same characters. Phone: rebuilt as a guided walkthrough of the website. Also: the games' welcome uses the lamb's CMS name (was "Pip", then "Lumi"), CMS lists no longer run off phone screens. Verified: emoji 33/33 × 3 runs at 390/820/1440 incl. all 1,506 picker buttons and CMS editor → blog; walkthrough 20/20 presses on target at 320/390/768/1024/1440; 10 pages × 5 widths clean; no-3D fallback; lint/types/build clean. Chromium only. |
+| 2026-12-27 | **Emoji everywhere, second round.** Emoji button added to the remaining text fields (contact, checkout notes, mascot outfit, profile, all plain CMS fields); number and phone searches; initials, shortened text, the typed hero word, menu shuffle, calendar badges and footer wordmark no longer cut an emoji in half; flags drawn on Windows. Migration refined: phone numbers written in number emoji are flagged for moderators, taken-back reactions no longer use up the 24 kinds per post. **Still pending Jacq's approval: applying `20261227_cm_emoji_everywhere.sql` to the live database.** Verified: emoji 33/33, fields and content 45/45 (11 kinds incl. joined, skin tone, flag, number emoji) at 390/820/1440, CMS editor → blog at 390/1440, 10 pages × 5 widths clean, 1,773 validation cases on local Postgres; lint/types/build clean. Chromium only. |
+| 2026-12-27 | **12 Children's Service mascots.** Each animal cut out of Jacq's sheet on its own, CAHN marks and green kit removed, La Bethel crest and blue kit on; a matching 3D model of each (fur, face, outfit) rendered as front/side/back, happy/excited/thinking/surprised and walking/running/dancing/jumping/sitting/waving: 12 × 14 transparent pictures plus avatars. New `/mascots/` page, picker in the games setup, avatars in the CMS profile, `PresbyMascot` / `PresbyAvatar` components. Checked: 168 pictures (transparent, whole, one animal, one size), identity 144/144 against each front view, choosing / saving / playing 32/32 at 320–1440, 11 pages × 5 widths clean, lint / types / build clean. Chromium only. |

@@ -42,7 +42,7 @@ export function socialUrl(network: string, raw: string): string | null {
   let v = (raw ?? "").trim();
   if (!v) return null;
   const info = networkInfo(network);
-  if (info.key === "whatsapp" && /^\+?[\d\s()-]{7,}$/.test(v)) return `https://wa.me/${v.replace(/\D/g, "")}`;
+  if (info.key === "whatsapp" && /^[^\p{L}]*\+?[\d\s()-]{7,}[^\p{L}]*$/u.test(v)) return `https://wa.me/${v.replace(/\D/g, "")}`;
   if (/^mailto:/i.test(v)) return /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(v) ? v : null;
   if (/^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(v)) return `mailto:${v}`;
   if (/^tel:\+?[\d]{6,}$/i.test(v)) return v;

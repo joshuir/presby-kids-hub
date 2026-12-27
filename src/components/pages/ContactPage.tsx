@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { EmojiTool } from "@/components/ui/EmojiPicker";
+import { Suspense, useRef, useState } from "react";
 import { ArrowUpRight, Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { PageHero } from "@/components/site/PageHero";
@@ -39,7 +40,8 @@ function ContactIcon({ kind }: { kind: "call" | "whatsapp" | "email" | "visit" }
 export function ContactPage() {
   const s = useSettings();
   const t = useCopy();
-  const [len, setLen] = useState(0);
+  const [msg, setMsg] = useState("");
+  const msgBox = useRef<HTMLTextAreaElement>(null);
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.mapQuery || s.address)}`;
   const cards = [
     { kind: "call" as const, label: t("contact.cards.call"), value: s.phone, action: t("contact.cards.callAction"), href: telLink(s.phone) },
@@ -110,11 +112,16 @@ export function ContactPage() {
                     {t("contact.form.subjects").split("|").map((o) => o.trim()).filter(Boolean).map((o) => <option key={o}>{o}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1.5 text-sm font-bold sm:col-span-2">
-                  Message *
-                  <textarea name="message" required rows={5} maxLength={2000} onChange={(e) => setLen(e.target.value.length)} className={input} />
-                  <span className="text-right text-xs font-semibold text-ink/45">{len}/2000</span>
-                </label>
+                <div className="sm:col-span-2">
+                  <label className="grid gap-1.5 text-sm font-bold">
+                    Message *
+                    <textarea ref={msgBox} name="message" required rows={5} maxLength={2000} value={msg} onChange={(e) => setMsg(e.target.value)} className={input} />
+                  </label>
+                  <div className="mt-1 flex items-start justify-between gap-3">
+                    <EmojiTool target={msgBox} value={msg} onChange={setMsg} max={2000} className="min-w-0 flex-1" />
+                    <span className="pt-1 text-xs font-semibold tabular-nums text-ink/60">{msg.length}/2000</span>
+                  </div>
+                </div>
                 <p className="text-sm text-ink/70 sm:col-span-2">We use these details only to reply to you. Read our <a className="font-bold text-blueBrand-700 underline decoration-2 underline-offset-2 hover:text-blueBrand-800" href="/privacy/">privacy policy</a>.</p>
                 <div className="sm:col-span-2"><button className="btn btn-primary">{t("contact.form.button")}</button></div>
               </SupaForm>

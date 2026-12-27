@@ -34,11 +34,11 @@ function writeProgress(p: Progress) {
     /* storage full or blocked: progress just isn't kept */
   }
 }
-type Me = { emoji: string; color: string; accent?: string; outfit?: Outfit; accessory?: string; name?: string; ageGroup?: string };
+type Me = { crew?: string; emoji: string; color: string; accent?: string; outfit?: Outfit; accessory?: string; name?: string; ageGroup?: string };
 function readMe(): Me | null {
   try {
     const p = JSON.parse(localStorage.getItem(PLAYER_KEY) ?? "null");
-    if (p?.mascotEmoji) return { emoji: p.mascotEmoji, color: p.mascotColor, accent: p.mascotAccent || undefined, outfit: p.outfit, accessory: p.accessory, name: p.name, ageGroup: p.ageGroup };
+    if (p?.mascotEmoji) return { crew: p.crew, emoji: p.mascotEmoji, color: p.mascotColor, accent: p.mascotAccent || undefined, outfit: p.outfit, accessory: p.accessory, name: p.name, ageGroup: p.ageGroup };
   } catch {}
   return null;
 }
@@ -294,7 +294,7 @@ function VideoQuiz({ pool, me, onFinish, onAgain }: { pool: QuestionDoc[]; me: M
   };
 
   const mascot = (mood: Mood, say: string) => (
-    <Mascot emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accent={me?.accent} outfit={me?.outfit} accessory={me?.accessory} mood={mood} size={96} interactive say={say} bubbleClassName="max-w-[220px] sm:max-w-[320px]" />
+    <Mascot crew={me?.crew} emoji={me?.emoji ?? "🦁"} color={me?.color ?? "#F59E0B"} accent={me?.accent} outfit={me?.outfit} accessory={me?.accessory} mood={mood} size={96} interactive say={say} bubbleClassName="max-w-[220px] sm:max-w-[320px]" />
   );
 
   if (result) {

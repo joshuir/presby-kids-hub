@@ -1,8 +1,10 @@
 "use client";
 
+import { clip, initialsOf } from "@/lib/emoji";
 import { VideoQuizEditor } from "./VideoQuizEditor";
 import { TimeWheel } from "@/components/ui/TimeWheel";
 import { useRef, useState } from "react";
+import { EmojiField, EmojiTool } from "@/components/ui/EmojiPicker";
 import { cn } from "@/lib/cn";
 import type { Field } from "./fields";
 import { uploadMedia, uploadVault, vaultLink } from "@/lib/cms/client";
@@ -86,6 +88,21 @@ function UploadButton({
   );
 }
 
+/** Long text with an emoji button; the emoji lands where the cursor was. */
+function TextArea({ label, help, value, onChange, onBlur, required }: { label: React.ReactNode; help: React.ReactNode; value: string; onChange: (t: string) => void; onBlur?: (t: string) => void; required?: boolean }) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  return (
+    <div className="block">
+      <label className="block">
+        {label}
+        <textarea ref={box} className={cn(input, "min-h-24")} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur ? (e) => onBlur(e.target.value) : undefined} required={required} />
+      </label>
+      <EmojiTool target={box} value={value} onChange={onChange} />
+      {help}
+    </div>
+  );
+}
+
 function isVideo(url: string) {
   return /youtu|vimeo|\.(mp4|webm|mov)(\?|$)/i.test(url);
 }
@@ -121,6 +138,16 @@ export function FieldEditor({
         </div>
       );
     case "text":
+      // addresses, colours and codes stay plain
+      if (!/url|slug|e-?mail|link|colou?r|query|currency|verification|key$|id$|^(page|date)$/i.test(field.key))
+        return (
+          <div className="block">
+            <label htmlFor={`f-${field.key}`} className="block">{label}</label>
+            <EmojiField id={`f-${field.key}`} className={input} value={String(v ?? "")} onChange={(t) => set(field.key, t)} required={field.required} />
+            {help}
+          </div>
+        );
+    // falls through
     case "date":
       return (
         <label className="block">
@@ -147,11 +174,7 @@ export function FieldEditor({
       );
     case "textarea":
       return (
-        <label className="block">
-          {label}
-          <textarea className={cn(input, "min-h-24")} value={String(v ?? "")} onChange={(e) => set(field.key, e.target.value)} required={field.required} />
-          {help}
-        </label>
+        <TextArea label={label} help={help} value={String(v ?? "")} onChange={(t) => set(field.key, t)} required={field.required} />
       );
     case "select":
       return (
@@ -270,7 +293,7 @@ export function FieldEditor({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={pp.photo} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    (pp.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("")
+                    initialsOf(pp.name || "?")
                   )}
                 </span>
                 <input className={cn(input, "min-w-[8rem] flex-1")} value={pp.name} placeholder="Name" aria-label={`Person ${i + 1} name`} onChange={(e) => update(list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
@@ -344,15 +367,13 @@ export function FieldEditor({
       );
     case "lines":
       return (
-        <label className="block">
-          {label}
-          <textarea
-            className={cn(input, "min-h-24")}
-            value={Array.isArray(v) ? (v as string[]).join("\n") : ""}
-            onChange={(e) => set(field.key, e.target.value.split("\n"))}
-            onBlur={(e) => set(field.key, e.target.value.split("\n").map((s) => s.trim()).filter(Boolean))}
-          />
-        </label>
+        <TextArea
+          label={label}
+          help={help}
+          value={Array.isArray(v) ? (v as string[]).join("\n") : ""}
+          onChange={(t) => set(field.key, t.split("\n"))}
+          onBlur={(t) => set(field.key, t.split("\n").map((s) => s.trim()).filter(Boolean))}
+        />
       );
     case "category": {
       const opts = lookups[field.source ?? ""] ?? [];
@@ -360,7 +381,7 @@ export function FieldEditor({
       return (
         <label className="block">
           {label}
-          <input className={input} list={listId} value={String(v ?? "")} onChange={(e) => set(field.key, e.target.value.slice(0, 40))} />
+          <input className={input} list={listId} value={String(v ?? "")} onChange={(e) => set(field.key, clip(e.target.value, 40))} />
           <datalist id={listId}>{opts.map((o) => <option key={o.id} value={o.name} />)}</datalist>
           {help}
         </label>

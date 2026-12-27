@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsOf } from "@/lib/emoji";
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { EventDoc } from "@/lib/cms/types";
@@ -100,7 +101,7 @@ export function MonthCalendar({
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={sized(pic, 100, 100)} alt="" className="h-full w-full object-cover" />
                             ) : (
-                              <span className="grid h-full w-full place-items-center text-xs font-extrabold">{e.title[0]}</span>
+                              <span className="grid h-full w-full place-items-center text-xs font-extrabold">{initialsOf(e.title, 1)}</span>
                             )}
                           </span>
                         );

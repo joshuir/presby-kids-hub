@@ -64,6 +64,7 @@ begin
   if length(nm) < 1 or length(nm) > 60 then raise exception 'Please enter a display name (up to 60 characters).'; end if;
   if length(av) > 400 or (av <> '' and not (
        av like 'https://mqmqgjynkocnvfwwhrof.supabase.co/storage/v1/object/public/media/%'
+       or av ~ '^/presby-mascots/([a-z]{3,12})/\1-avatar\.webp$'
        or av ~ '^emoji:[^|]{1,16}\|#[0-9A-Fa-f]{6}$')) then
     raise exception 'Choose an uploaded photo or one of the avatars.';
   end if;
@@ -83,7 +84,7 @@ returns text language plpgsql security definer set search_path = '' as $function
 declare p text; f text;
 begin
   txt := btrim(coalesce(txt, ''));
-  if length(txt) < 2 or length(txt) > 600 then raise exception 'Comments must be between 2 and 600 characters.'; end if;
+  if (length(txt) < 2 and not kh_private.cm_valid_emoji(txt)) or length(txt) > 600 then raise exception 'Comments must be between 2 and 600 characters.'; end if;
   if cli is null or length(cli) < 8 or length(cli) > 64 then raise exception 'Invalid request'; end if;
   p := kh_private.cm_personal(txt);
   if p is not null then raise exception 'Please don''t share %. Teachers keep everyone safe here.', p; end if;
@@ -155,7 +156,7 @@ returns jsonb language plpgsql security definer set search_path = '' as $functio
 declare h text; uid uuid := auth.uid(); per text; f text; rec kh_private.cm_posts;
 begin
   txt := btrim(coalesce(txt, '')); nm := btrim(coalesce(nm, '')); cls := nullif(btrim(coalesce(cls, '')), '');
-  if length(txt) < 2 or length(txt) > 1000 then raise exception 'Posts must be between 2 and 1000 characters.'; end if;
+  if (length(txt) < 2 and not kh_private.cm_valid_emoji(txt)) or length(txt) > 1000 then raise exception 'Posts must be between 2 and 1000 characters.'; end if;
   if kind = 'parent' then
     if uid is null or not exists (select 1 from kh_private.parents where user_id = uid) then
       raise exception 'Please sign in to your parent account first.' using errcode = '42501';
@@ -190,7 +191,7 @@ returns jsonb language plpgsql security definer set search_path = '' as $functio
 declare per text; f text; rec kh_private.cm_posts; h text := kh_private.cm_owner(tok); uid uuid := auth.uid();
 begin
   txt := btrim(coalesce(txt, ''));
-  if length(txt) < 2 or length(txt) > 1000 then raise exception 'Posts must be between 2 and 1000 characters.'; end if;
+  if (length(txt) < 2 and not kh_private.cm_valid_emoji(txt)) or length(txt) > 1000 then raise exception 'Posts must be between 2 and 1000 characters.'; end if;
   per := kh_private.cm_personal(txt);
   if per is not null then raise exception 'Please don''t share %. Teachers keep everyone safe here.', per; end if;
   f := kh_private.cm_language(txt);

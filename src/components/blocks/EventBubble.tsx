@@ -1,5 +1,6 @@
 "use client";
 
+import { initialsOf } from "@/lib/emoji";
 import type { EventDoc } from "@/lib/cms/types";
 import { fmtTime } from "@/lib/format";
 import { sized } from "@/lib/img";
@@ -29,7 +30,7 @@ export function EventBubble({ e, size = 150, onClick, active, className }: { e: 
             <img src={sized(pic, size * 2, size * 2)} alt="" loading="lazy" className={cn("h-full w-full transition duration-700 group-hover:scale-110", e.logo ? "object-contain p-4" : "object-cover")} />
           ) : (
             <span className="grid h-full w-full place-items-center font-display text-4xl font-extrabold" style={{ background: `${ring}22`, color: ring }}>
-              {e.title.slice(0, 1)}
+              {initialsOf(e.title, 1)}
             </span>
           )}
         </span>

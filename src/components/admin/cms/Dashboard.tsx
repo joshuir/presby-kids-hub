@@ -1,5 +1,6 @@
 "use client";
 
+import { clip } from "@/lib/emoji";
 import { useEffect, useState } from "react";
 import { ArrowRight, Blocks, CalendarDays, CheckCircle2, Circle, FileText, Image as ImageIcon, LayoutTemplate, Mail, MessageSquare, Newspaper, Palette, Plus, ShoppingBag } from "lucide-react";
 import type { CollectionName } from "@/lib/cms/types";
@@ -32,7 +33,7 @@ export function Dashboard({ name, go, allowed }: { name: string; go: (tab: CmsTa
             if (c === "posts") put("posts", docs.filter((d) => d.status === "published").length);
             if (c === "events") put("events", docs.filter((d) => d.status === "published" && String(d.date) >= new Date().toISOString().slice(0, 10)).length);
             if (!saved) return [] as Recent[]; // starter content, never edited
-            return docs.filter((d) => d.updatedAt).map((d) => ({ col: c, id: String(d.id), title: String(d.title ?? d.name ?? d.question ?? String(d.body ?? "").slice(0, 50) ?? d.id).replace(/\*/g, ""), updatedAt: String(d.updatedAt) }));
+            return docs.filter((d) => d.updatedAt).map((d) => ({ col: c, id: String(d.id), title: String(d.title ?? d.name ?? d.question ?? clip(String(d.body ?? ""), 50) ?? d.id).replace(/\*/g, ""), updatedAt: String(d.updatedAt) }));
           })
           .catch(() => [] as Recent[]),
       ),

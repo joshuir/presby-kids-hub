@@ -1,5 +1,6 @@
 "use client";
 
+import { graphemes } from "@/lib/emoji";
 import { pageOn } from "@/lib/switches";
 import "@fontsource/poppins/800.css";
 
@@ -89,7 +90,7 @@ function Wordmark({ text, palette, effect, font, color }: { text: string; palett
         className="inline-block pb-[0.06em] font-extrabold leading-[1.1] tracking-[-0.045em]"
         style={{ fontFamily: `"${font}", var(--font-heading), sans-serif`, fontWeight: 800, fontSize: size ? `${size}px` : "15vw", visibility: size ? "visible" : "hidden" }}
       >
-        {[...text].map((ch, i) => (
+        {graphemes(text).map((ch, i) => (
           <span key={i} data-i={i} className="cm-wm-letter inline-block">{ch === " " ? "\u00A0" : ch}</span>
         ))}
       </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmojiField } from "@/components/ui/EmojiPicker";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, MessageSquareReply, Trash2, X } from "lucide-react";
 import { adminComments, adminSetComment, type AdminComment } from "@/lib/cms/client";
@@ -77,16 +78,10 @@ export function CommentsPanel({ notify }: { notify: (msg: string, kind?: "ok" | 
               </p>
             ) : null}
             <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6">{c.body}</p>
-            <label className="mt-3 block">
-              <span className="flex items-center gap-1 text-xs font-bold text-ink/50"><MessageSquareReply className="h-3.5 w-3.5" aria-hidden /> Reply from the ministry (optional)</span>
-              <textarea
-                rows={2}
-                maxLength={600}
-                value={replies[c.id] ?? c.reply ?? ""}
-                onChange={(e) => setReplies((r) => ({ ...r, [c.id]: e.target.value }))}
-                className="mt-1 w-full rounded-xl bg-paper px-3 py-2 text-sm outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500"
-              />
-            </label>
+            <div className="mt-3">
+              <label htmlFor={`reply-${c.id}`} className="block"><span className="flex items-center gap-1 text-xs font-bold text-ink/50"><MessageSquareReply className="h-3.5 w-3.5" aria-hidden /> Reply from the ministry (optional)</span></label>
+              <EmojiField id={`reply-${c.id}`} rows={2} max={600} value={replies[c.id] ?? c.reply ?? ""} onChange={(t) => setReplies((r) => ({ ...r, [c.id]: t }))} className="mt-1 w-full rounded-xl bg-paper px-3 py-2 text-sm outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+            </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" disabled={busy === c.id} onClick={() => act(c, "approved")} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
                 <Check className="h-4 w-4" aria-hidden /> {c.status === "approved" ? "Save reply" : "Approve"}

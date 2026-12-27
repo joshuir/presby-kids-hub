@@ -3,6 +3,7 @@
 :root {
   --font-sans: "Nunito Sans Variable";
   --font-heading: "Bricolage Grotesque Variable";
+  --font-flags: ui-sans-serif;
   --background: var(--color-cream);
   --foreground: var(--color-ink);
   /* corner radius scale for cards (CMS: Theme → Corners) */
@@ -54,15 +55,20 @@
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 html, body { overflow-x: clip; }
 
+/* Windows has no flag emoji (Chrome and Edge show "GH" instead of 🇬🇭): there, and only there, flags come from this
+   font. It is downloaded only when a flag is on the page. Twemoji artwork, CC BY 4.0. */
+@font-face { font-family: "CM Flags"; src: url("/fonts/flags.woff2") format("woff2"); unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; font-display: swap; }
+html[data-flags="font"] { --font-flags: "CM Flags"; }
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans), var(--font-flags), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, .font-display {
-  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-heading), var(--font-flags), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
 
@@ -219,6 +225,12 @@ html:is([data-motion="off"], [data-hero-intro="off"]) :is([data-hw], [data-ph], 
   /* a transform turns the card into the frame for fixed children, so a panel opened inside a card would jump under the finger */
   :is(.card, [data-card]):has([role="dialog"], .fixed):active { transform: none; }
 }
+/* the 12 Children's Service mascots: a gentle idle where one stands on its own */
+@keyframes crew-bob { 50% { transform: translateY(-3%) rotate(.6deg); } }
+@keyframes crew-hop { 0%, 60%, 100% { transform: none; } 72% { transform: translateY(-9%) scale(.98, 1.03); } 86% { transform: scale(1.03, .97); } }
+.crew-bob { animation: crew-bob 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.crew-hop { animation: crew-hop 1.5s ease-in-out infinite; transform-origin: 50% 100%; }
+html:not([data-motion="full"]) :is(.crew-bob, .crew-hop) { animation: none; }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---- CMS theme switches (set on <html> by ThemeStyle) ---- */
@@ -321,6 +333,13 @@ svg.lucide { stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; 
 .pm-wave { animation: pm-wave .7s ease-in-out infinite; transform-origin: center; }
 @keyframes pm-tap { from { scale: .3; opacity: .9; } to { scale: 1.5; opacity: 0; } }
 .pm-tap { animation: pm-tap .55s ease-out forwards; }
+/* what the hand is about to touch lifts to meet it; what it presses dips with it */
+.pm-ui [data-tap] { transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s, background-color .24s, color .24s; }
+.pm-ui [data-tap][data-near] { box-shadow: 0 0 0 3px rgb(37 99 235 / .32), 0 8px 18px -8px rgb(11 21 48 / .35); transform: translateY(-1px); }
+.pm-ui nav [data-tap][data-near] { background-color: #fff; }
+.pm-ui [data-tap][data-down], .pm-ui [data-tap]:active { transform: scale(.955); box-shadow: 0 0 0 4px rgb(37 99 235 / .22); }
+@keyframes pm-caret { 50% { opacity: 0; } }
+.pm-caret { animation: pm-caret 1s steps(1) infinite; }
 /* the one-off "drag or tap me" cue under a 3D world: the hand waves */
 @keyframes cue-wave { 0%, 100% { rotate: 0deg; } 20% { rotate: -18deg; } 40% { rotate: 12deg; } 60% { rotate: -8deg; } }
 .hero-cue-hand { transform-origin: 60% 90%; animation: cue-wave 1.6s ease-in-out 1.2s infinite; }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type * as T3 from "three";
-import type { Rig, Kind } from "./build";
+import type { Face, Rig, Kind } from "./build";
 import { addTile, canUseWebGL, loadThree, onStageLost, removeTile, type Tile } from "./stage";
 import { cn } from "@/lib/cn";
 
@@ -35,16 +35,22 @@ type Props = {
   label?: string;
   /** drawn until the 3D picture is ready (and kept if 3D can't run) */
   fallback: ReactNode;
+  /** keep the fallback out of sight while loading (it differs from the 3D picture); it still shows if 3D can't run */
+  hideFallback?: boolean;
   className?: string;
 };
 
 type Gsap = typeof import("gsap").gsap;
 
+let queue: Promise<void> = Promise.resolve();
+/** wait for the mascots ahead in the queue, plus a breath for the browser */
+const turn = () => (queue = queue.then(() => new Promise((r) => setTimeout(r, 0))));
+
 /**
  * A live 3D mascot. Loads three + gsap lazily, builds the character, registers it as a tile on the shared stage and
  * fades in over the 2D drawing once its first frame is ready (no picture swap if 3D can't run: the drawing stays).
  */
-export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood = "idle", size, interactive, model, settings, label, fallback, className }: Props) {
+export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood = "idle", size, interactive, model, settings, label, fallback, hideFallback, className }: Props) {
   const host = useRef<HTMLSpanElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
@@ -66,7 +72,20 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
     let cleanup = () => {};
 
     (async () => {
-      const [THREE, gmod, build] = await Promise.all([loadThree(), import("gsap"), import("./build")]);
+      // nothing is loaded or sculpted until the mascot is about to scroll into view
+      await new Promise<void>((go) => {
+        const near = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting && alive) return;
+          near.disconnect();
+          go();
+        }, { rootMargin: "300px" });
+        near.observe(el);
+        cleanup = () => near.disconnect();
+      });
+      if (!alive) return;
+      const [THREE, gmod, build, sig] = await Promise.all([loadThree(), import("gsap"), import("./build"), import("./signature")]);
+      // a picker full of mascots is sculpted one at a time, so the page never freezes
+      await turn();
       if (!alive) return;
       const gsap: Gsap = gmod.gsap;
       const calm = settings?.motion === "calm";
@@ -117,6 +136,8 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
         rig = build.buildMascot(THREE, kind, { color, accent, small: size < 90 });
         stageRoot.add(rig.root);
         height = rig.height;
+        if (JSON.parse(outfitKey).neck && rig.scarf) rig.scarf.visible = false;
+        if (JSON.parse(outfitKey).face && rig.specs) rig.specs.visible = false;
       }
       const root = custom?.root ?? rig!.root;
       const scl = Math.max(0.6, Math.min(1.4, settings?.scale ?? 1));
@@ -150,14 +171,20 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
       const bw = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
       const bh = box.max.y - Math.min(0, box.min.y);
       const cy = (box.max.y + Math.min(0, box.min.y)) / 2;
+      let aimY = 0;
       const frame = () => {
         const h = Math.max(height * scl * 0.85, bh, bw * 1.08);
-        const dist = (h * (interactive ? 1.32 : size < 90 ? 1.12 : 1.22)) / 2 / Math.tan(((camera.fov / 2) * Math.PI) / 180);
-        camera.position.set(0, cy + h * 0.04, dist);
-        camera.lookAt(0, cy - h * 0.02, 0);
+        const dist = (h * (size < 90 ? 1.12 : 1.42)) / 2 / Math.tan(((camera.fov / 2) * Math.PI) / 180);
+        // big mascots stand a little low in the frame, so there is air above them to jump into
+        const aim = cy + (size < 90 ? 0 : h * 0.09);
+        camera.position.set(0, aim + h * 0.05, dist);
+        camera.lookAt(0, aim, 0);
+        aimY = aim;
         camera.updateProjectionMatrix();
       };
       frame();
+      // free space above the head at the character's own scale
+      const headroom = (aimY + Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.position.z * 0.97 - box.max.y) / scl - height * 0.12;
       const halfW = Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.position.z;
 
       // ---- shared state ----
@@ -165,15 +192,22 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
       const st = {
         blinkAt: 1 + Math.random() * 3,
         blink: 0,
-        spin: 0.32, // a friendly three-quarter view
+        spin: 0.32 + (rig?.turn ?? 0), // a friendly three-quarter view
         spinV: 0,
-        spinHome: 0.32,
+        spinHome: 0.32 + (rig?.turn ?? 0),
+        t0: performance.now() / 1000,
+        habitAt: 5 + Math.random() * 7,
+        // follow-through: ears and tails trail behind the body
+        lastY: 0,
+        sway: 0,
+        swayV: 0,
         idleSince: 0,
         dragging: false as false | "move" | "spin",
         lift: 0,
         twitchAt: 3 + Math.random() * 4,
       };
       root.rotation.y = st.spin;
+      if (rig) rig.hips.idle.userData.y0 = rig.hips.idle.position.y;
 
       // ---- moods and reactions (GSAP on the `act` groups) ----
       const acts = (): T3.Object3D[] =>
@@ -188,29 +222,31 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
           gsap.to(a.scale, { x: 1, y: 1, z: 1, duration: d, ease: "power2.out" });
         }
       };
-      const mouth = (m: "smile" | "open" | "sad" | "o") => {
-        if (!rig) return;
-        for (const k of ["smile", "open", "sad", "o"] as const) rig.mouths[k].visible = k === m;
+      // ---- faces: GSAP glides between expressions, so a smile grows instead of being swapped in ----
+      const LOOKS: Record<"smile" | "open" | "joy" | "sad" | "o" | "think", Partial<Face>> = {
+        smile: { mw: 1, curve: 1, open: 0, browL: 0, browR: 0, browY: 0, lid: 0, joy: 0, droop: 0, wink: 0, blush: 0.6 },
+        open: { mw: 1.2, curve: 1, open: 0.85, browL: 0.1, browR: 0.1, browY: 0.03, lid: 0, joy: 0, droop: 0, wink: 0, blush: 0.85 },
+        joy: { mw: 1.25, curve: 1, open: 1, browL: 0.1, browR: 0.1, browY: 0.035, lid: 1, joy: 1, droop: 0, wink: 0, blush: 0.95 },
+        sad: { mw: 0.75, curve: -0.8, open: 0, browL: -0.38, browR: -0.38, browY: 0.015, lid: 0.12, joy: 0, droop: 0.75, wink: 0, blush: 0.35 },
+        o: { mw: 0.5, curve: 0, open: 0.62, browL: 0, browR: 0, browY: 0.045, lid: 0, joy: 0, droop: 0, wink: 0, blush: 0.6 },
+        think: { mw: 0.55, curve: 0.25, open: 0, browL: 0.22, browR: -0.12, browY: 0.02, lid: 0.14, joy: 0, droop: 0, wink: 0, blush: 0.5 },
       };
-      const brows = (l: number, r: number, y = 0) => {
-        if (!rig) return;
-        gsap.to(rig.browL.rotation, { z: Math.PI / 2 + l, duration: 0.25 });
-        gsap.to(rig.browR.rotation, { z: Math.PI / 2 - r, duration: 0.25 });
-        gsap.to([rig.browL.position, rig.browR.position], { y: `+=${y}`, duration: 0.25, overwrite: false });
+      const express = (m: keyof typeof LOOKS, d = 0.22) => {
+        if (rig) gsap.to(rig.face, { ...LOOKS[m], duration: d, ease: "power2.out", overwrite: "auto" });
       };
-      const browBaseY = rig ? rig.browL.position.y : 0;
-      const resetBrows = () => {
+      let habit: ReturnType<typeof sig.signature> | null = null;
+      const playHabit = () => {
         if (!rig) return;
-        gsap.to(rig.browL.rotation, { z: Math.PI / 2, duration: 0.25 });
-        gsap.to(rig.browR.rotation, { z: Math.PI / 2, duration: 0.25 });
-        gsap.to([rig.browL.position, rig.browR.position], { y: browBaseY, duration: 0.25 });
+        habit?.kill();
+        settle(0.15);
+        habit = sig.signature(gsap, rig, kind).delay(0.15);
       };
       const arm = (s: "L" | "R", z: number, x = 0, fore = 0, d = 0.35) => {
         if (!rig) return;
         const sh = s === "L" ? rig.armL.act : rig.armR.act;
         const fo = s === "L" ? rig.foreL.act : rig.foreR.act;
         const k = s === "L" ? -1 : 1;
-        gsap.to(sh.rotation, { z: k * z, x, duration: d, ease: "back.out(1.6)" });
+        gsap.to(sh.rotation, { z: k * (z - rig.armRest), x, duration: d, ease: "back.out(1.6)" });
         gsap.to(fo.rotation, { z: k * fore, duration: d, ease: "power2.out" });
       };
       const playClip = (name: string) => {
@@ -221,13 +257,15 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
         custom.mixer.clipAction(c).reset().play();
         return true;
       };
-      const jump = (h = 0.45, n = 1) => {
+      const jump = (want = 0.45, n = 1) => {
+        // never out of its own frame, however tall the character
+        const h = Math.min(want, Math.max(0.02, headroom));
         const target = rig ? rig.hips.act : custom!.root;
         const tl = gsap.timeline();
         for (let i = 0; i < n; i++) {
           tl.to(target.scale, { y: 0.86, x: 1.08, z: 1.08, duration: 0.1, ease: "power1.in" })
             .to(target.position, { y: h, duration: 0.26, ease: "power2.out" }, ">")
-            .to(target.scale, { y: 1.08, x: 0.95, z: 0.95, duration: 0.18 }, "<")
+            .to(target.scale, { y: 1.05, x: 0.965, z: 0.965, duration: 0.18 }, "<")
             .to(target.position, { y: 0, duration: 0.24, ease: "power2.in" })
             .to(target.scale, { y: 0.9, x: 1.06, z: 1.06, duration: 0.08 })
             .to(target.scale, { y: 1, x: 1, z: 1, duration: 0.25, ease: "elastic.out(1,0.5)" });
@@ -235,66 +273,76 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
         return tl;
       };
       const applyMood = (m: Mood3D) => {
+        habit?.kill();
         settle(0.25);
-        resetBrows();
         if (custom) {
           if (!playClip(m) && (m === "happy" || m === "cheer")) jump(0.4, m === "cheer" ? 2 : 1);
           return;
         }
         const r = rig!;
+        const flyer = r.form === "bird" || r.form === "insect";
+        const up = r.form === "swim" ? 1.5 : flyer ? 2.0 : 2.45;
         if (m === "idle") {
-          mouth("smile");
+          express("smile");
         } else if (m === "happy") {
-          mouth("open");
-          brows(-0.15, -0.15, 0.03);
-          arm("L", 2.3, 0, 0.6);
-          arm("R", 2.3, 0, 0.6);
-          jump(0.42).then(() => (moodRef.current === "happy" ? (arm("L", 0.4), arm("R", 0.4)) : null));
-          if (r.tail) gsap.fromTo(r.tail.act.rotation, { y: -0.5 }, { y: 0.5, duration: 0.15, repeat: 7, yoyo: true, ease: "sine.inOut" });
+          express("joy", 0.16);
+          arm("L", up, 0, 0.35);
+          arm("R", up, 0, 0.35);
+          jump(0.36).then(() => {
+            if (moodRef.current !== "happy") return;
+            arm("L", r.armRest + 0.25);
+            arm("R", r.armRest + 0.25);
+            express("open", 0.3);
+          });
+          if (r.tail) gsap.fromTo(r.tail.act.rotation, { y: -0.45 }, { y: 0.45, duration: 0.16, repeat: 7, yoyo: true, ease: "sine.inOut" });
         } else if (m === "cheer") {
-          mouth("open");
-          brows(-0.2, -0.2, 0.04);
-          arm("L", 2.7, 0, 0.3, 0.25);
-          arm("R", 2.7, 0, 0.3, 0.25);
-          gsap.fromTo([r.foreL.act.rotation, r.foreR.act.rotation], { z: -0.4 }, { z: 0.4, duration: 0.18, repeat: 9, yoyo: true });
-          jump(0.5, 2);
-          gsap.fromTo(r.hips.act.rotation, { y: 0 }, { y: Math.PI * 2, duration: 0.9, ease: "power2.inOut", delay: 0.1 });
+          express("joy", 0.14);
+          arm("L", up + 0.2, 0, 0.2, 0.22);
+          arm("R", up + 0.2, 0, 0.2, 0.22);
+          gsap.fromTo([r.foreL.act.rotation, r.foreR.act.rotation], { z: -0.35 }, { z: 0.35, duration: 0.16, repeat: 9, yoyo: true, ease: "sine.inOut" });
+          jump(0.42, 2);
+          gsap.fromTo(r.hips.act.rotation, { y: 0 }, { y: Math.PI * 2, duration: 0.95, ease: "power2.inOut", delay: 0.12 });
         } else if (m === "sad") {
-          mouth("sad");
-          brows(0.35, 0.35, -0.02);
-          gsap.to(r.head.act.rotation, { x: 0.28, z: 0.08, duration: 0.6, ease: "power2.out" });
-          gsap.to(r.chest.act.rotation, { x: 0.12, duration: 0.6 });
-          arm("L", -0.1, 0.2);
-          arm("R", -0.1, 0.2);
-          if (r.earL) gsap.to([r.earL.act.rotation, r.earR!.act.rotation], { x: 0.5, duration: 0.6 });
-          if (r.tail) gsap.to(r.tail.act.rotation, { x: 0.6, duration: 0.6 });
+          express("sad", 0.45);
+          gsap.to(r.head.act.rotation, { x: 0.2, z: 0.09, duration: 0.7, ease: "power2.out" });
+          gsap.to(r.chest.act.rotation, { x: 0.09, duration: 0.7, ease: "power2.out" });
+          gsap.to(r.hips.act.scale, { y: 0.965, x: 1.015, z: 1.015, duration: 0.7 });
+          arm("L", 0.12, -0.12);
+          arm("R", 0.12, -0.12);
+          if (r.earL) {
+            gsap.to(r.earL.act.rotation, { x: 0.35, z: 0.3, duration: 0.7, ease: "power2.out" });
+            gsap.to(r.earR!.act.rotation, { x: 0.35, z: -0.3, duration: 0.7, ease: "power2.out" });
+          }
+          if (r.tail) gsap.to(r.tail.act.rotation, { x: -0.3, duration: 0.7 });
         } else if (m === "think") {
-          mouth("o");
-          brows(-0.25, 0.15, 0.02);
-          gsap.to(r.head.act.rotation, { z: -0.22, x: -0.12, duration: 0.5, ease: "power2.out" });
-          // hand to chin
-          arm("R", 1.0, -0.9, 1.9, 0.5);
+          express("think", 0.35);
+          gsap.to(r.head.act.rotation, { z: -0.17, x: -0.06, duration: 0.55, ease: "back.out(1.4)" });
+          // hand to chin, elbow out; wings and fins just lift a little
+          if (r.form === "mammal" || r.form === "reptile") arm("R", 0.5, -1.5, -0.5, 0.5);
+          else arm("R", 0.95, -0.3, 0, 0.5);
         } else if (m === "wave") {
-          mouth("smile");
-          arm("R", 2.6, 0, 0, 0.3);
-          gsap.fromTo(r.foreR.act.rotation, { z: -0.5 }, { z: 0.5, duration: 0.22, repeat: 7, yoyo: true, ease: "sine.inOut", delay: 0.3 });
-          gsap.to(r.head.act.rotation, { z: 0.12, duration: 0.4 });
+          express("open", 0.25);
+          arm("R", up, 0, 0, 0.32);
+          gsap.fromTo(r.foreR.act.rotation, { z: -0.35 }, { z: 0.55, duration: 0.24, repeat: 7, yoyo: true, ease: "sine.inOut", delay: 0.3 });
+          if (flyer || r.form === "swim") gsap.to(r.armR.act.rotation, { x: 0.35, duration: 0.24, repeat: 7, yoyo: true, ease: "sine.inOut", delay: 0.3 });
+          gsap.to(r.head.act.rotation, { z: 0.11, duration: 0.45, ease: "back.out(1.6)" });
+          gsap.delayedCall(2.2, () => moodRef.current === "wave" && express("smile", 0.4));
         }
       };
       const reactions = [
-        () => jump(0.5),
+        () => (rig ? void playHabit() : void jump(0.5)),
         () => applyMood("wave"),
         () => {
           // a happy spin
           const tgt = rig ? rig.hips.act.rotation : custom!.root.rotation;
           gsap.fromTo(tgt, { y: 0 }, { y: Math.PI * 2, duration: 0.8, ease: "back.inOut(1.4)" });
-          mouth("open");
+          express("joy", 0.15);
           gsap.delayedCall(0.9, () => applyMood(moodRef.current));
         },
         () => {
           // giggle wobble
-          if (!rig) return jump(0.3);
-          mouth("open");
+          if (!rig) return void jump(0.3);
+          express("joy", 0.15);
           gsap.fromTo(rig.chest.act.rotation, { z: -0.12 }, { z: 0.12, duration: 0.09, repeat: 7, yoyo: true, onComplete: () => applyMood(moodRef.current) });
         },
       ];
@@ -332,37 +380,63 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
         look.y += (look.ty - look.y) * Math.min(1, dt * 6);
         if (rig) {
           const amp = calm ? 0.5 : 1;
-          rig.chest.idle.scale.set(1 + Math.sin(t * 2.2) * 0.012 * amp, 1 + Math.sin(t * 2.2) * 0.025 * amp, 1);
-          rig.hips.idle.position.y = st.lift + (st.lift ? Math.sin(t * 9) * 0.02 : Math.sin(t * 2.2) * 0.012 * amp);
-          rig.head.idle.rotation.y = look.x * 0.45;
-          rig.head.idle.rotation.x = -look.y * 0.25 + Math.sin(t * 1.3) * 0.02 * amp;
-          for (const p of rig.pupils) p.position.set(look.x * 0.045, look.y * 0.04, p.position.z);
-          // blink
+          const swim = rig.form === "swim";
+          rig.chest.idle.scale.set(1 + Math.sin(t * 2.2) * 0.01 * amp, 1 + Math.sin(t * 2.2) * 0.02 * amp, 1 + Math.sin(t * 2.2) * 0.012 * amp);
+          rig.hips.idle.position.y = rig.hips.idle.userData.y0 + st.lift + (st.lift ? Math.sin(t * 9) * 0.02 : Math.sin(t * (swim ? 1.7 : 2.2)) * (swim ? 0.045 : 0.008) * amp);
+          if (swim) rig.hips.idle.rotation.z = Math.sin(t * 1.1) * 0.05 * amp;
+          rig.head.idle.rotation.y = look.x * 0.4;
+          rig.head.idle.rotation.x = -look.y * 0.2 + Math.sin(t * 1.3) * 0.018 * amp;
+          rig.head.idle.rotation.z = Math.sin(t * 0.7) * 0.022 * amp;
+          // follow-through: a loose spring pulled by the body's up-and-down speed
+          const y = rig.hips.act.position.y + st.lift, vy = Math.max(-6, Math.min(6, (y - st.lastY) / Math.max(dt, 0.008)));
+          st.lastY = y;
+          st.swayV += (-vy * 0.12 - st.sway) * 90 * Math.min(dt, 0.04) - st.swayV * 9 * Math.min(dt, 0.04);
+          st.sway = Math.max(-0.7, Math.min(0.7, st.sway + st.swayV * Math.min(dt, 0.04)));
+          if (rig.earL) {
+            rig.earL.idle.rotation.x = rig.earR!.idle.rotation.x = -st.sway * 0.8;
+          }
+          // blink: both lids, quick down and a softer up
           if (t > st.blinkAt) {
-            st.blink = 0.16;
+            st.blink = 0.18;
             st.blinkAt = t + 2 + Math.random() * 3.5;
           }
           st.blink = Math.max(0, st.blink - dt);
-          const lid = st.blink > 0 ? Math.max(0.08, Math.abs(st.blink - 0.08) / 0.08) : 1;
-          for (const e of rig.eyes) e.scale.y = lid;
-          if (rig.tail) rig.tail.idle.rotation.y = Math.sin(t * (calm ? 2 : 3.2)) * 0.32 * amp;
+          const f = rig.face, lid = f.lid, b = st.blink;
+          f.lookX = look.x;
+          f.lookY = look.y;
+          if (b > 0 && f.joy < 0.5) f.lid = Math.max(lid, b > 0.12 ? (0.18 - b) / 0.06 : b / 0.12);
+          rig.sync();
+          f.lid = lid;
+          if (rig.tail) {
+            rig.tail.idle.rotation.y = Math.sin(t * (calm ? 1.8 : swim ? 4.2 : 2.6)) * (swim ? 0.3 : 0.2) * amp;
+            rig.tail.idle.rotation.x = st.sway * 0.7;
+          }
           // the odd ear twitch
           if (rig.earL && t > st.twitchAt) {
             st.twitchAt = t + 3 + Math.random() * 5;
             const ear = Math.random() < 0.5 ? rig.earL : rig.earR!;
-            gsap.fromTo(ear.idle.rotation, { z: 0 }, { z: (ear === rig.earL ? 0.3 : -0.3), duration: 0.08, yoyo: true, repeat: 3 });
+            gsap.fromTo(ear.idle.rotation, { z: 0 }, { z: (ear === rig.earL ? 0.22 : -0.22), duration: 0.08, yoyo: true, repeat: 3 });
           }
-          rig.armL.idle.rotation.z = -Math.sin(t * 2.2) * 0.04 * amp;
-          rig.armR.idle.rotation.z = Math.sin(t * 2.2) * 0.04 * amp;
+          // every now and then, a habit of its own (big mascots only; small tiles stay quiet)
+          if (size >= 90 && !calm && !st.dragging && moodRef.current === "idle" && t - st.t0 > st.habitAt) {
+            st.t0 = t;
+            st.habitAt = 9 + Math.random() * 8;
+            playHabit();
+          }
+          const arms = Math.sin(t * 2.2) * 0.035 * amp - st.sway * 0.35, fin = swim ? Math.sin(t * 3.4) * 0.22 * amp : 0;
+          rig.armL.idle.rotation.z = -(rig.armRest + arms + fin);
+          rig.armR.idle.rotation.z = rig.armRest + arms + fin;
           // dangling legs while held
           const swing = st.lift ? Math.sin(t * 8) * 0.35 : 0;
           rig.legL.idle.rotation.x = swing;
           rig.legR.idle.rotation.x = -swing;
-          // bee wings buzz, joey bobs
-          rig.root.traverse((o) => {
-            if (o.userData.buzz) o.rotation.y = Math.sin(t * 60) * 0.5 * o.userData.buzz;
-            if (o.userData.bob) o.position.y = 0.32 + Math.sin(t * 2.6) * 0.03;
-          });
+          for (const l of rig.live) {
+            if (l.tag === "buzz") l.o.rotation.y = l.side * (0.25 + Math.sin(t * 55) * 0.4);
+            else if (l.tag === "joey") l.o.position.y = l.y + Math.sin(t * 2.6) * 0.018 + st.sway * 0.12;
+            else if (l.tag === "ant") l.o.rotation.set(-st.sway + Math.sin(t * 2.4) * 0.05, 0, l.side * Math.sin(t * 1.9 + l.side) * 0.05);
+            else if (l.tag === "flutter") l.o.rotation.z = Math.sin(t * 5) * 0.1;
+            else if (l.tag === "spout") l.o.rotation.z = Math.sin(t * 2) * 0.05;
+          }
         } else if (custom) {
           custom.root.position.y = st.lift + Math.sin(t * 2.2) * 0.02;
         }
@@ -427,7 +501,7 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
           st.dragging = down.mode;
           if (down.mode === "move" && rig) {
             // picked up: arms up, surprised face, legs dangle
-            mouth("o");
+            express("o", 0.12);
             arm("L", 2.4, 0, 0.3, 0.2);
             arm("R", 2.4, 0, 0.3, 0.2);
           }
@@ -495,6 +569,8 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
         el.removeEventListener("pointerenter", enter);
         removeTile(tile);
         // stop only this mascot's tweens
+        habit?.kill();
+        if (rig) gsap.killTweensOf(rig.face);
         root.traverse((o) => gsap.killTweensOf([o.position, o.rotation, o.scale]));
         gsap.killTweensOf(st);
         for (const x of extras) x.traverse((o) => ((o as T3.Mesh).geometry?.dispose?.(), ((o as T3.Mesh).material as T3.Material | undefined)?.dispose?.()));
@@ -536,7 +612,7 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
         : {})}
     >
       {/* the 2D drawing stays until the 3D picture is ready, then they cross-fade (and it stays if 3D can't run) */}
-      <span className={cn("absolute inset-0 grid place-items-center transition-opacity duration-300 [&>*]:max-h-full [&>*]:max-w-full", ready && !dead ? "opacity-0" : "opacity-100")} aria-hidden={interactive ? true : undefined}>
+      <span className={cn("absolute inset-0 grid place-items-center transition-opacity duration-300 [&>*]:max-h-full [&>*]:max-w-full", !dead && (ready || hideFallback) ? "opacity-0" : "opacity-100")} aria-hidden={interactive ? true : undefined}>
         {fallback}
       </span>
       {!dead ? (
