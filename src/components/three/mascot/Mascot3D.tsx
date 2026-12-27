@@ -171,16 +171,20 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
       const bw = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
       const bh = box.max.y - Math.min(0, box.min.y);
       const cy = (box.max.y + Math.min(0, box.min.y)) / 2;
+      let aimY = 0;
       const frame = () => {
         const h = Math.max(height * scl * 0.85, bh, bw * 1.08);
-        const dist = (h * (interactive ? 1.36 : size < 90 ? 1.12 : 1.22)) / 2 / Math.tan(((camera.fov / 2) * Math.PI) / 180);
-        camera.position.set(0, cy + h * 0.04, dist);
-        camera.lookAt(0, cy - h * 0.02, 0);
+        const dist = (h * (size < 90 ? 1.12 : 1.42)) / 2 / Math.tan(((camera.fov / 2) * Math.PI) / 180);
+        // big mascots stand a little low in the frame, so there is air above them to jump into
+        const aim = cy + (size < 90 ? 0 : h * 0.09);
+        camera.position.set(0, aim + h * 0.05, dist);
+        camera.lookAt(0, aim, 0);
+        aimY = aim;
         camera.updateProjectionMatrix();
       };
       frame();
       // free space above the head at the character's own scale
-      const headroom = (camera.position.y + Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.position.z * 0.98 - box.max.y) / scl;
+      const headroom = (aimY + Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.position.z * 0.97 - box.max.y) / scl - height * 0.12;
       const halfW = Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.position.z;
 
       // ---- shared state ----
@@ -255,13 +259,13 @@ export function Mascot3D({ kind, color, accent, accessory = "none", outfit, mood
       };
       const jump = (want = 0.45, n = 1) => {
         // never out of its own frame, however tall the character
-        const h = Math.min(want, Math.max(0.08, headroom * 0.92));
+        const h = Math.min(want, Math.max(0.02, headroom));
         const target = rig ? rig.hips.act : custom!.root;
         const tl = gsap.timeline();
         for (let i = 0; i < n; i++) {
           tl.to(target.scale, { y: 0.86, x: 1.08, z: 1.08, duration: 0.1, ease: "power1.in" })
             .to(target.position, { y: h, duration: 0.26, ease: "power2.out" }, ">")
-            .to(target.scale, { y: 1.08, x: 0.95, z: 0.95, duration: 0.18 }, "<")
+            .to(target.scale, { y: 1.05, x: 0.965, z: 0.965, duration: 0.18 }, "<")
             .to(target.position, { y: 0, duration: 0.24, ease: "power2.in" })
             .to(target.scale, { y: 0.9, x: 1.06, z: 1.06, duration: 0.08 })
             .to(target.scale, { y: 1, x: 1, z: 1, duration: 0.25, ease: "elastic.out(1,0.5)" });
