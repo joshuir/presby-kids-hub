@@ -1,10 +1,11 @@
 "use client";
 
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUp, Check, Flame, Gift, Heart, RotateCcw, Sparkles, Target, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Buddy, useMascotDoc } from "./Mascot";
+import { useMascotDoc } from "./Mascot";
 import {
   AGE_GROUPS,
   DAILY_GOALS,
@@ -39,7 +40,7 @@ export function PipWelcome({ onDone }: { onDone: () => void }) {
       <div className="relative rounded-2xl bg-sky-soft px-5 py-3 font-bold text-ink after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-sky-soft">
         <span id="pip-hi">Hi! I’m {name} the lamb. Let’s learn about God’s Word together!</span>
       </div>
-      <div className="mt-4"><Buddy kind="lamb" color="#F8FAFC" accent="#FBCFE8" mood="wave" size={140} interactive title={full} /></div>
+      <div className="mt-4"><PresbyMascot id="lamb" pose="waving" size={190} alt={full} move="bob" eager /></div>
       <button type="button" onClick={onDone} className="btn btn-primary mt-5 w-full justify-center">Hi {name}!</button>
       <button type="button" onClick={onDone} className="mt-2 min-h-11 text-sm font-bold text-ink/55 underline underline-offset-4">Skip</button>
     </div>

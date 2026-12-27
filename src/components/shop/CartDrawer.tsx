@@ -1,9 +1,10 @@
 "use client";
 
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Minus, PartyPopper, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
+import { Minus, PartyPopper, Plus, Trash2, Truck, X } from "lucide-react";
 import { cart, formatMoney, useCart } from "@/lib/cart";
 import { useContent } from "@/lib/useContent";
 import { useSettings } from "@/lib/site";
@@ -127,7 +128,7 @@ function BagPanel({ onClose }: { onClose: () => void }) {
             ) : (
               <div className="grid flex-1 place-items-center p-8 text-center text-ink/55">
                 <div>
-                  <ShoppingBag className="mx-auto h-10 w-10" aria-hidden />
+                  <PresbyMascot id="squirrel" pose="surprised" size={170} alt="" className="mx-auto" />
                   <p className="mt-3 font-bold text-ink">Your bag is empty</p>
                   <Link href="/collection/#shop" onClick={() => setOpen(false)} className="btn btn-dark mt-4">Browse the collection</Link>
                 </div>

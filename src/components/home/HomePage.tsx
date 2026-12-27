@@ -1,8 +1,11 @@
 "use client";
 
+import { CrewNote } from "@/components/mascots/CrewNote";
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
+import { CrewLineup } from "@/components/mascots/CrewLineup";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, BookHeart, BookOpen, Gamepad2, HandHeart, Heart, Music, Quote, ShieldCheck, Shirt, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookHeart, BookOpen, Gamepad2, Heart, Music, Quote, ShieldCheck, Shirt, Sparkles, Users } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { Reveal, SectionHeading, Eyebrow } from "@/components/ui/Reveal";
 import { GroupArt } from "@/components/art/Illustrations";
@@ -202,7 +205,7 @@ export function HomePage() {
               {day ? new Date(day + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : monthEvents.length ? `In ${month.toLocaleDateString("en-GB", { month: "long" })}` : "Next up"}
             </div>
             {shown.map((e) => <EventCard key={e.id} e={e} />)}
-            {!shown.length ? <p className="card p-6 text-ink/55">{t("home.events.empty")}</p> : null}
+            {!shown.length ? <CrewNote id="crow" pose="sitting" size={92} className="card p-5 text-ink/65">{t("home.events.empty")}</CrewNote> : null}
             <Link href="/events/" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-blueBrand-700">Full calendar <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         </div>
@@ -239,6 +242,7 @@ export function HomePage() {
           </Container>
         </section>
       ) : null,
+    mascots: <CrewLineup />,
     kids: (
       <Container className="mt-24">
         <SectionHeading eyebrow={t("home.kids.eyebrow")} title={t("home.kids.title")} intro={t("home.kids.intro")} tone="mint" />
@@ -317,7 +321,7 @@ export function HomePage() {
         <div className="grid gap-8 [&>*]:min-w-0 lg:grid-cols-[1fr_1.6fr]">
           <div>
             <SectionHeading eyebrow={t("home.faqs.eyebrow")} title={t("home.faqs.title")} intro={t("home.faqs.intro")} />
-            <HandHeart className="mt-8 hidden h-24 w-24 text-blueBrand-200 lg:block" aria-hidden />
+            <PresbyMascot id="giraffe" pose="thinking" size={320} alt="" className="mt-6 hidden lg:block" />
           </div>
           <Faqs />
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CrewNote } from "@/components/mascots/CrewNote";
 import { JsonLd } from "@/components/site/JsonLd";
 import { SITE_URL } from "@/lib/seo";
 
@@ -101,14 +102,14 @@ export function EventsPage() {
               </h2>
               {right.map((e) => <EventCard key={e.id} e={e} />)}
               {!right.length ? (
-                <div className="card p-6 text-lg text-ink/60">
+                <CrewNote id="crow" pose="sitting" className="card p-5 text-lg text-ink/65">
                   Nothing on {day ? "that day" : "this month"}.{" "}
                   {upcomingList[0] ? (
                     <button type="button" className="font-bold text-blueBrand-700" onClick={() => jump(upcomingList[0].date)}>
                       Jump to the next event →
                     </button>
                   ) : null}
-                </div>
+                </CrewNote>
               ) : null}
             </div>
           </div>
@@ -122,7 +123,7 @@ export function EventsPage() {
                 <div className="mt-4 grid gap-4 md:grid-cols-2">{evs.map((e) => <EventCard key={e.id} e={e} />)}</div>
               </section>
             ))}
-            {!upcomingList.length ? <p className="card p-6 text-lg text-ink/60">{tx("events.upcoming.empty")}</p> : null}
+            {!upcomingList.length ? <CrewNote id="crow" pose="sitting" className="card p-5 text-lg text-ink/65">{tx("events.upcoming.empty")}</CrewNote> : null}
             {past.length ? (
               <section>
                 <h2 className="font-display text-3xl font-extrabold">{tx("events.past.title")}</h2>

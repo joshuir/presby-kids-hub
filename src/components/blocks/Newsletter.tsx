@@ -1,5 +1,6 @@
 "use client";
 
+import { PresbyMascot } from "@/components/mascots/PresbyMascot";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { useState } from "react";
@@ -16,9 +17,12 @@ export function Newsletter() {
   return (
     <Container className="mt-20">
       <div className="card grid grid-cols-[minmax(0,1fr)] items-center gap-6 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div className="min-w-0">
-          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{s.newsletterTitle}</h2>
-          <p className="mt-2 text-ink/65">{s.newsletterText}</p>
+        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+          <PresbyMascot id="bee" pose={state === "done" ? "jumping" : "waving"} size={128} alt="" className="shrink-0" />
+          <div className="min-w-0">
+            <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{s.newsletterTitle}</h2>
+            <p className="mt-2 text-ink/65">{s.newsletterText}</p>
+          </div>
         </div>
         {state === "done" ? (
           <p role="status" className="flex items-center gap-3 rounded-2xl bg-[#DCFCE7] p-4 font-bold text-[#15803D]">
