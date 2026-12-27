@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Clock, MessageCircle, Pencil, Send, ShieldCheck, Trash2, X } from "lucide-react";
 import { addComment, deleteComment, editComment, getComments, myComments, type CommentItem } from "@/lib/cms/client";
 import { initials, useSettings } from "@/lib/site";
+import { EmojiTool } from "@/components/ui/EmojiPicker";
 import { cn } from "@/lib/cn";
 
 function ago(iso: string) {
@@ -162,6 +163,7 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
                 <Send className="h-4 w-4" aria-hidden />
               </button>
             </div>
+            <EmojiTool target={taRef} value={text} onChange={setText} max={600} className="-mt-1" />
             <div className="flex justify-between text-xs text-ink/45">
               <span>{err ? <span role="alert" className="font-bold text-red-700">{err}</span> : "Comments are checked before they appear."}</span>
               <span>{text.length}/600</span>
@@ -179,6 +181,7 @@ function CommentThreadOn({ postId, onCount, autoFocus }: { postId: string; onCou
 function OwnTools({ id, body, editing, draft, setEditing, setDraft, onDone }: { id: number; body: string; editing: number | null; draft: string; setEditing: (n: number | null) => void; setDraft: (s: string) => void; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const box = useRef<HTMLTextAreaElement>(null);
   const go = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     setErr("");
@@ -196,7 +199,8 @@ function OwnTools({ id, body, editing, draft, setEditing, setDraft, onDone }: { 
     return (
       <div className="mt-2">
         <label className="sr-only" htmlFor={`ce-${id}`}>Edit your comment</label>
-        <textarea id={`ce-${id}`} value={draft} maxLength={600} rows={2} onChange={(e) => setDraft(e.target.value)} className="w-full rounded-xl bg-paper px-3 py-2 text-base sm:text-[15px] outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+        <textarea ref={box} id={`ce-${id}`} value={draft} maxLength={600} rows={2} onChange={(e) => setDraft(e.target.value)} className="w-full rounded-xl bg-paper px-3 py-2 text-base sm:text-[15px] outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500" />
+        <EmojiTool target={box} value={draft} onChange={setDraft} max={600} />
         <div className="mt-1 flex flex-wrap items-center gap-1">
           <button type="button" disabled={busy || draft.trim().length < 2} onClick={() => go(() => editComment(id, draft.trim()))} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-blueBrand-600 px-3 text-sm font-bold text-white disabled:opacity-50"><Check className="h-4 w-4" aria-hidden /> Save</button>
           <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-paper px-3 text-sm font-bold"><X className="h-4 w-4" aria-hidden /> Cancel</button>

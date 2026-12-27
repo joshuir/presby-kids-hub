@@ -321,6 +321,13 @@ svg.lucide { stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; 
 .pm-wave { animation: pm-wave .7s ease-in-out infinite; transform-origin: center; }
 @keyframes pm-tap { from { scale: .3; opacity: .9; } to { scale: 1.5; opacity: 0; } }
 .pm-tap { animation: pm-tap .55s ease-out forwards; }
+/* what the hand is about to touch lifts to meet it; what it presses dips with it */
+.pm-ui [data-tap] { transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s, background-color .24s, color .24s; }
+.pm-ui [data-tap][data-near] { box-shadow: 0 0 0 3px rgb(37 99 235 / .32), 0 8px 18px -8px rgb(11 21 48 / .35); transform: translateY(-1px); }
+.pm-ui nav [data-tap][data-near] { background-color: #fff; }
+.pm-ui [data-tap][data-down], .pm-ui [data-tap]:active { transform: scale(.955); box-shadow: 0 0 0 4px rgb(37 99 235 / .22); }
+@keyframes pm-caret { 50% { opacity: 0; } }
+.pm-caret { animation: pm-caret 1s steps(1) infinite; }
 /* the one-off "drag or tap me" cue under a 3D world: the hand waves */
 @keyframes cue-wave { 0%, 100% { rotate: 0deg; } 20% { rotate: -18deg; } 40% { rotate: 12deg; } 60% { rotate: -8deg; } }
 .hero-cue-hand { transform-origin: 60% 90%; animation: cue-wave 1.6s ease-in-out 1.2s infinite; }

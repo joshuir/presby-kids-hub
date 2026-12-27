@@ -365,7 +365,7 @@ export function CollectionView({ col, openId, startNew, onConsumed }: { col: Col
         <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ring-1", STATUS_STYLE[effectiveStatus(editing)])}>{effectiveStatus(editing)}</span>
       </div>
 
-      <div className="grid gap-4 p-4 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 md:grid-cols-2">
         {col === "leaderboard" ? (
           <>
             <label className="block"><span className="mb-1 block text-[13px] font-semibold text-slate-700">Player name</span><input className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" value={String(editing.name ?? "")} onChange={(e) => { setEditing({ ...editing, name: e.target.value }); setDirty(true); }} /></label>
@@ -433,13 +433,13 @@ export function CollectionView({ col, openId, startNew, onConsumed }: { col: Col
 
   /* ---------------- list ---------------- */
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader
         title={meta.title}
         intro={meta.intro}
         actions={col !== "leaderboard" ? <Btn tone="primary" data-testid="cms-new" onClick={() => { if (dirty && !confirm("Discard unsaved changes?")) return; setEditing(blank(col, col === "lessons" && extra ? { classId: extra } : {}) as Doc); setDirty(true); }}><Plus className="h-4 w-4" /> New {meta.noun}</Btn> : undefined}
       />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(340px,440px)_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(340px,440px)_1fr]">
         <div className={cn("rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)]", editing && "hidden xl:block")}>
           <div className="grid gap-2 border-b border-slate-200 p-3">
             <div className="relative">

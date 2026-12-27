@@ -3,6 +3,7 @@
 import { VideoQuizEditor } from "./VideoQuizEditor";
 import { TimeWheel } from "@/components/ui/TimeWheel";
 import { useRef, useState } from "react";
+import { EmojiTool } from "@/components/ui/EmojiPicker";
 import { cn } from "@/lib/cn";
 import type { Field } from "./fields";
 import { uploadMedia, uploadVault, vaultLink } from "@/lib/cms/client";
@@ -86,6 +87,21 @@ function UploadButton({
   );
 }
 
+/** Long text with an emoji button; the emoji lands where the cursor was. */
+function TextArea({ label, help, value, onChange, required }: { label: React.ReactNode; help: React.ReactNode; value: string; onChange: (t: string) => void; required?: boolean }) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  return (
+    <div className="block">
+      <label className="block">
+        {label}
+        <textarea ref={box} className={cn(input, "min-h-24")} value={value} onChange={(e) => onChange(e.target.value)} required={required} />
+      </label>
+      <EmojiTool target={box} value={value} onChange={onChange} />
+      {help}
+    </div>
+  );
+}
+
 function isVideo(url: string) {
   return /youtu|vimeo|\.(mp4|webm|mov)(\?|$)/i.test(url);
 }
@@ -147,11 +163,7 @@ export function FieldEditor({
       );
     case "textarea":
       return (
-        <label className="block">
-          {label}
-          <textarea className={cn(input, "min-h-24")} value={String(v ?? "")} onChange={(e) => set(field.key, e.target.value)} required={field.required} />
-          {help}
-        </label>
+        <TextArea label={label} help={help} value={String(v ?? "")} onChange={(t) => set(field.key, t)} required={field.required} />
       );
     case "select":
       return (

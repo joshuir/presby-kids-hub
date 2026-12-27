@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Mascot3D, type Mascot3DSettings } from "@/components/three/mascot/Mascot3D";
+import { isStarter } from "@/components/three/mascot/palette";
 import { useSettings } from "@/lib/site";
 import { AnimatePresence, motion, useMotionValue, useSpring, type TargetAndTransition } from "framer-motion";
 import { useContent } from "@/lib/useContent";
@@ -116,9 +117,20 @@ export function mascot3dProps(doc?: Partial<MascotDoc> | null): Pick<BuddyProps,
   };
 }
 
+const STILL: Record<Mood, string> = { idle: "idle", happy: "happy", cheer: "happy", wave: "wave", think: "think", sad: "sad" };
+
+/** A picture of the 3D character (made with scripts/mascot-stills), shown while 3D loads and on devices without it. */
+function BuddyStill({ kind, mood = "idle", size = 120, title }: { kind: MascotKind; mood?: Mood; size?: number; title?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/mascots/${kind}-${STILL[mood]}.webp`} alt={title ?? ""} width={size} height={size} draggable={false} className="block h-auto max-w-full select-none object-contain" style={{ width: size, aspectRatio: "1 / 1" }} />
+  );
+}
+
 /**
  * A mascot. A live 3D character (Three.js + GSAP, `three/mascot/`) when the site's 3D mascots are on and the device
- * can run them; otherwise — and while the 3D loads — the 2D drawing below.
+ * can run them; otherwise — and while the 3D loads — a still picture of the same character. A child's own colours and
+ * outfit can't be in a ready-made picture, so on devices without 3D those fall back to the recolourable drawing.
  */
 export function Buddy(p: BuddyProps) {
   const s = useSettings();
@@ -131,7 +143,9 @@ export function Buddy(p: BuddyProps) {
     setSaveData(!!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
   }, []);
   const on3d = !p.flat && s.mascot3d !== "off" && level === "full" && !saveData && !(phone && s.mascot3dPhones === "2d");
-  const svg = <BuddySvg {...p} kind={p.kind === "parrot" ? "bird" : p.kind} />;
+  const dressed = !!(p.outfit && Object.values(p.outfit).some(Boolean)) || (!!p.accessory && p.accessory !== "none");
+  const plain = isStarter(p.kind, p.color, p.accent) && !dressed;
+  const svg = plain ? <BuddyStill kind={p.kind} mood={p.mood} size={p.size} title={p.title} /> : <BuddySvg {...p} kind={p.kind === "parrot" ? "bird" : p.kind} />;
   if (!on3d) return svg;
   return (
     <Mascot3D
@@ -147,6 +161,7 @@ export function Buddy(p: BuddyProps) {
       settings={{ quality: (s.mascot3dQuality as Mascot3DSettings["quality"]) || "auto", ...p.motion3d }}
       label={p.title}
       fallback={svg}
+      hideFallback={!plain}
     />
   );
 }

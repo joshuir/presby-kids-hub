@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 
 const MOODS: Mood[] = ["idle", "happy", "cheer", "wave", "think", "sad"];
 
-/** Live preview of a mascot in the CMS editor: the 3D character with every mood, plus the 2D drawing shown while 3D loads. */
+/** Live preview of a mascot in the CMS editor: the 3D character with every mood, plus the still picture shown while 3D loads. */
 export function MascotPreview({ mascot }: { mascot: Partial<MascotDoc> }) {
   const [mood, setMood] = useState<Mood>("idle");
   const [size, setSize] = useState<"big" | "tile">("big");
@@ -32,7 +32,7 @@ export function MascotPreview({ mascot }: { mascot: Partial<MascotDoc> }) {
         </div>
         <div className="text-center">
           <Buddy kind={kind} color={color} accent={mascot.accent} mood={mood} size={size === "big" ? 120 : 58} flat look={false} />
-          <div className="mt-1 text-xs text-slate-500">Drawing (while loading / 3D off)</div>
+          <div className="mt-1 text-xs text-slate-500">Picture (while loading / 3D off)</div>
         </div>
       </div>
       <div className="mt-2 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Mood">

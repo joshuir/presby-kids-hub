@@ -1,7 +1,7 @@
 "use client";
 
 import { useSettings } from "@/lib/site";
-import { emojiHint } from "@/lib/emoji";
+import { EmojiPicker } from "@/components/ui/EmojiPicker";
 import { allowComments, allowReactions } from "@/lib/switches";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +13,7 @@ import { AddToCalendar } from "./EventCard";
 import { CommentSheet, CommentThread } from "./Comments";
 import { VideoEmbed } from "@/components/ui/VideoEmbed";
 import { AlbumArt } from "@/components/art/Illustrations";
-import { firstEmoji, getCommentCounts, getReactionTotals, react as sendReaction, REACTIONS, type Reaction } from "@/lib/cms/client";
+import { getCommentCounts, getReactionTotals, react as sendReaction, REACTIONS, type Reaction } from "@/lib/cms/client";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { sized } from "@/lib/img";
 import { cn } from "@/lib/cn";
@@ -34,7 +34,8 @@ function readMine(): Record<string, string[]> {
 function useReactions(post: PostDoc) {
   const [server, setServer] = useState<Record<string, number>>({});
   const [mine, setMine] = useState<string[]>([]);
-  const [pending, setPending] = useState<string | null>(null);
+  // emoji being saved right now: only a second tap on the same one waits
+  const busy = useRef(new Set<string>());
   useEffect(() => {
     let alive = true;
     getReactionTotals().then((all) => alive && setServer(all[post.id] ?? {}));
@@ -49,80 +50,54 @@ function useReactions(post: PostDoc) {
     const n = (post.reactions?.[e] ?? 0) + (server[e] ?? 0);
     if (n > 0) counts[e] = n;
   });
-  const toggle = async (e: Reaction): Promise<boolean> => {
-    if (pending) return true;
-    const on = mine.includes(e);
-    const nextMine = on ? mine.filter((x) => x !== e) : [...mine, e];
-    setMine(nextMine);
-    setServer((s) => ({ ...s, [e]: Math.max(0, (s[e] ?? 0) + (on ? -1 : 1)) }));
-    try {
+  /** Adds or takes back a reaction. Shows at once; if the server doesn't save it, it is undone and the reason returned. */
+  const toggle = async (e: Reaction): Promise<string> => {
+    if (busy.current.has(e)) return "";
+    busy.current.add(e);
+    const on = readMine()[post.id]?.includes(e) ?? false;
+    const keep = (add: boolean) => {
       const all = readMine();
-      all[post.id] = nextMine;
-      localStorage.setItem(MINE, JSON.stringify(all));
-    } catch {}
-    setPending(e);
+      const list = (all[post.id] ?? []).filter((x) => x !== e);
+      all[post.id] = add ? [...list, e] : list;
+      setMine(all[post.id]);
+      try {
+        localStorage.setItem(MINE, JSON.stringify(all));
+      } catch {}
+    };
+    const bump = (n: number) => setServer((s) => ({ ...s, [e]: Math.max(0, (s[e] ?? 0) + n) }));
+    keep(!on);
+    bump(on ? -1 : 1);
     try {
       const n = await sendReaction(post.id, e, on ? -1 : 1);
       setServer((s) => ({ ...s, [e]: n }));
+      return "";
     } catch (err) {
-      if (/Invalid reaction|lots of different/i.test(String((err as Error)?.message ?? err))) {
-        // the server refused this emoji: undo it here too, so nobody sees a count that isn't saved
-        setMine(mine);
-        setServer((s) => ({ ...s, [e]: Math.max(0, (s[e] ?? 0) + (on ? 1 : -1)) }));
-        try {
-          const all = readMine();
-          all[post.id] = mine;
-          localStorage.setItem(MINE, JSON.stringify(all));
-        } catch {}
-        setPending(null);
-        return false;
-      }
-      // other errors (offline): keep the optimistic count; it reconciles on next load
+      keep(on);
+      bump(on ? 1 : -1);
+      const m = String((err as Error)?.message ?? err);
+      return /lots of/i.test(m) ? m : /Invalid reaction/i.test(m) ? "That emoji couldn’t be added. Please try another one." : "That didn’t save. Check your connection and try again.";
     } finally {
-      setPending(null);
+      busy.current.delete(e);
     }
-    return true;
   };
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return { counts, mine, toggle, total };
 }
 
-/**
- * Reaction picker: 16 quick reactions and a "+" that opens a little emoji field. Focusing the field brings up
- * the device's own keyboard (phones/tablets: its emoji key; Mac/Windows: the hint shows the system emoji-panel
- * shortcut). No website can force the emoji layout itself, so the hint says which key to tap. The first emoji is used.
- */
+/** Reaction picker: 16 quick reactions, and a "+" that opens the searchable emoji list. */
 function ReactionPicker({ mine, onPick, onClose, startCustom = false }: { mine: string[]; onPick: (e: Reaction) => void; onClose: () => void; startCustom?: boolean }) {
   const [custom, setCustom] = useState(startCustom);
-  const [val, setVal] = useState("");
-  const [err, setErr] = useState("");
-  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
-  useEffect(() => {
-    if (!custom) return;
-    const el = input.current;
-    // focusing the field brings up the phone/tablet keyboard; on computers the hint gives the emoji-panel shortcut
-    el?.focus({ preventScroll: true });
-  }, [custom]);
-  const take = (text: string) => {
-    setVal(text);
-    const e = firstEmoji(text);
-    if (e) {
-      onPick(e);
-      setVal("");
-      setErr("");
-    } else if (text.trim()) setErr("That isn't an emoji — pick one from the emoji keyboard.");
-  };
   return (
     <motion.div
       initial={{ opacity: 0, y: 8, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8 }}
-      className="absolute bottom-full left-0 z-20 mb-2 w-[min(19rem,calc(100vw-2.5rem))] rounded-3xl bg-white p-2 shadow-card ring-1 ring-ink/10 sm:w-[26.5rem]"
+      className="absolute bottom-full left-0 z-20 mb-2 w-[min(20rem,calc(100vw-2.5rem))] rounded-3xl bg-white p-2 shadow-card ring-1 ring-ink/10 sm:w-[26.5rem]"
       role="group"
       aria-label="Choose a reaction"
     >
@@ -147,33 +122,14 @@ function ReactionPicker({ mine, onPick, onClose, startCustom = false }: { mine: 
           type="button"
           onClick={() => setCustom((c) => !c)}
           aria-expanded={custom}
-          aria-label="Add your own emoji"
-          title="Add your own emoji"
+          aria-label="Find another emoji"
+          title="Find another emoji"
           className={cn("grid h-11 w-11 place-items-center rounded-full border-2 border-dashed transition", custom ? "border-blueBrand-600 bg-sky-soft text-blueBrand-700" : "border-ink/25 text-ink/70 hover:border-blueBrand-600 hover:text-blueBrand-700")}
         >
           <Plus className="h-5 w-5" aria-hidden />
         </button>
       </div>
-      {custom ? (
-        <div className="mt-2 border-t border-ink/10 px-1 pt-2">
-          <label htmlFor="emoji-own" className="text-xs font-bold text-ink/60">Your own emoji</label>
-          <input
-            ref={input}
-            id="emoji-own"
-            value={val}
-            onChange={(e) => take(e.target.value)}
-            inputMode="text"
-            enterKeyHint="done"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            maxLength={16}
-            placeholder="😀"
-            className="mt-1 h-12 w-full rounded-2xl bg-paper px-4 text-2xl outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-blueBrand-500"
-          />
-          <p className={cn("mt-1.5 text-xs", err ? "font-bold text-[#C2410C]" : "text-ink/55")} role={err ? "alert" : undefined}>{err || emojiHint()}</p>
-        </div>
-      ) : null}
+      {custom ? <EmojiPicker className="mt-1 !p-1 !ring-0" onPick={onPick} /> : null}
     </motion.div>
   );
 }
@@ -205,10 +161,10 @@ export function PostCard({ post, author, event, compact, index = 0 }: { post: Po
       setBurst(e);
       setTimeout(() => setBurst(null), 700);
     }
-    void toggle(e).then((ok) => {
-      if (ok) return;
-      setNote("Couldn't add that one — try a quick reaction");
-      setTimeout(() => setNote(""), 2600);
+    void toggle(e).then((why) => {
+      if (!why) return;
+      setNote(why);
+      setTimeout(() => setNote(""), 3600);
     });
     setPicker(false);
     setOwn(false);

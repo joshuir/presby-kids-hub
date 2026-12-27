@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUp, Check, Flame, Gift, Heart, RotateCcw, Sparkles, Target, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Buddy } from "./Mascot";
+import { Buddy, useMascotDoc } from "./Mascot";
 import {
   AGE_GROUPS,
   DAILY_GOALS,
@@ -30,15 +30,17 @@ import {
 
 /* ------------------------------------------------------------------ Pip says hello */
 
-/** First visit: Pip the lamb says hello before the player picks a mascot. */
+/** First visit: the lamb says hello before the player picks a mascot, under the name it has in the content manager. */
 export function PipWelcome({ onDone }: { onDone: () => void }) {
+  const full = useMascotDoc(undefined, "lamb")?.name || "Lumi the Lamb";
+  const name = full.split(" ")[0];
   return (
     <div className="mx-auto grid max-w-md place-items-center rounded-[2rem] bg-white p-6 text-center shadow-soft ring-1 ring-ink/5 sm:p-8" role="dialog" aria-labelledby="pip-hi">
       <div className="relative rounded-2xl bg-sky-soft px-5 py-3 font-bold text-ink after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-sky-soft">
-        <span id="pip-hi">Hi! I’m Pip the lamb. Let’s learn about God’s Word together!</span>
+        <span id="pip-hi">Hi! I’m {name} the lamb. Let’s learn about God’s Word together!</span>
       </div>
-      <div className="mt-4"><Buddy kind="lamb" color="#F8F8F8" accent="#2563EB" mood="wave" size={140} interactive title="Pip the lamb" /></div>
-      <button type="button" onClick={onDone} className="btn btn-primary mt-5 w-full justify-center">Hi Pip!</button>
+      <div className="mt-4"><Buddy kind="lamb" color="#F8FAFC" accent="#FBCFE8" mood="wave" size={140} interactive title={full} /></div>
+      <button type="button" onClick={onDone} className="btn btn-primary mt-5 w-full justify-center">Hi {name}!</button>
       <button type="button" onClick={onDone} className="mt-2 min-h-11 text-sm font-bold text-ink/55 underline underline-offset-4">Skip</button>
     </div>
   );
