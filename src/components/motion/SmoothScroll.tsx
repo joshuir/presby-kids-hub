@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -60,6 +60,26 @@ export function SmoothScroll() {
       cleanup();
     };
   }, [on]);
+
+  // a page opened from a link starts at its hero. Back and Forward keep the place you were at; #links go to their section.
+  const back = useRef(false);
+  const prev = useRef(path);
+  useEffect(() => {
+    const pop = () => (back.current = true);
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+  useEffect(() => {
+    if (prev.current === path) return;
+    prev.current = path;
+    const popped = back.current;
+    back.current = false;
+    if (popped || window.location.hash || admin) return;
+    const lenis = (window as Window & { __lenis?: { scrollTo: (y: number, o: object) => void } }).__lenis;
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    ScrollTrigger.update();
+  }, [path, admin]);
 
   return null;
 }

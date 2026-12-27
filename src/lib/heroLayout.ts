@@ -34,7 +34,7 @@ export const DEFAULT_HERO_LAYOUT: HeroLayout = {
   photo3: { x: 89, y: 47, w: 10.5, z: 2 },
   sticker: { x: 90, y: 1, s: 1, z: 3 },
   // small labels that used to sit on top of the picture — off by default for a cleaner look
-  classes: { x: 86, y: 12, s: 1, z: 3, hidden: true },
+  classes: { x: 84, y: 60, s: 1, z: 3, hidden: true },
   teachers: { x: 70, y: 72, s: 1, z: 3, hidden: true },
 };
 
@@ -48,7 +48,9 @@ export function resolveHeroLayout(saved?: Partial<HeroLayout> | null): HeroLayou
   const out: HeroLayout = {};
   for (const el of HERO_ELEMENTS) {
     const d = DEFAULT_HERO_LAYOUT[el.id];
-    const s = (saved?.[el.id] ?? {}) as Partial<HeroBox>;
+    let s = (saved?.[el.id] ?? {}) as Partial<HeroBox>;
+    // the label's first default spot was under the sun sticker: a saved layout that never moved it gets the new spot
+    if (el.id === "classes" && s.x === 86 && s.y === 12) s = { ...s, x: d.x, y: d.y };
     out[el.id] = {
       x: num(s.x, d.x, -10, 100),
       y: num(s.y, d.y, -10, 100),

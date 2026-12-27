@@ -9,9 +9,8 @@ import { track } from "@/lib/analytics";
 import { SplitWords } from "@/components/motion/SplitWords";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpenText, Download, FileText, HandHeart, Image as ImageIcon, Lock, Music, Music2, Play, Printer, Sparkles, Target } from "lucide-react";
-import { HeroCrumbs, HeroFrame, HeroWorldArt } from "@/components/site/PageHero";
+import { HeroCrumbs, HeroFrame, HeroLoading, HeroWorldArt, SmallHero } from "@/components/site/PageHero";
 import { Container } from "@/components/site/Container";
-import { Loading } from "@/components/site/LoadState";
 import { VideoEmbed } from "@/components/ui/VideoEmbed";
 import { downloadUrl } from "@/lib/cms/client";
 import { classLessons, fmtDate } from "@/lib/format";
@@ -55,31 +54,27 @@ export function LessonPage() {
   const drafts = useAdminLessons(!!preview);
   const archive = useLessonArchive();
   const arch = Array.isArray(archive) ? archive : null;
-  if (!classes || !pub) return <Loading label="Loading lesson…" />;
+  if (!classes || !pub) return <HeroLoading page="lesson" label="Loading lesson…" />;
   const c = classes.find((x) => x.id === cid);
   const match = (x: LessonDoc) => x.classId === cid && (x.slug === slug || x.id === preview);
   const l = (drafts ?? pub).find(match) ?? arch?.find(match);
-  if (c && !l && (archive === "loading")) return <Loading label="Loading lesson…" />;
+  if (c && !l && (archive === "loading")) return <HeroLoading page="lesson" label="Loading lesson…" />;
   if (c && !l && (archive === "out" || archive === "denied")) {
     return (
-      <div data-testid="lesson-locked"><Container className="max-w-xl py-24 text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-sky-soft text-blueBrand-700"><Lock className="h-7 w-7" aria-hidden /></span>
-        <h1 className="mt-5 font-display text-4xl font-extrabold">This is a previous lesson</h1>
-        <p className="mt-3 text-lg text-ink/65">Earlier lessons are kept for teachers and ministry leaders. Families can always find this week&apos;s lesson on the class page.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <div data-testid="lesson-locked">
+        <SmallHero page="lesson" mascot="lion" pose="thinking" crumbs={[{ href: "/classes/", label: "Classes" }, { href: `/classes/view/?c=${c.id}`, label: c.name }, { href: "", label: "Previous lesson" }]} title="This is a *previous lesson*" intro="Earlier lessons are kept for teachers and ministry leaders. Families can always find this week’s lesson on the class page.">
           <Link href={`/classes/view/?c=${c.id}`} className="btn btn-primary">This week&apos;s lesson</Link>
           {archive === "out" ? <a href={`/admin/?next=${encodeURIComponent(`/classes/lesson/?c=${cid}&l=${slug}`)}`} className="btn btn-ghost">Teacher sign in</a> : null}
-        </div>
-        {archive === "denied" ? <p className="mt-4 text-sm text-ink/55">Your account doesn&apos;t have teacher access — ask the main admin.</p> : null}
-      </Container></div>
+        </SmallHero>
+        {archive === "denied" ? <Container><p className="text-sm text-ink/60">Your account doesn&apos;t have teacher access. Ask the main admin.</p></Container> : null}
+      </div>
     );
   }
   if (!c || !l) {
     return (
-      <Container className="py-24 text-center">
-        <h1 className="font-display text-4xl font-extrabold">Lesson not found</h1>
-        <Link href={c ? `/classes/view/?c=${c.id}` : "/classes/"} className="btn btn-primary mt-6">Back to the class</Link>
-      </Container>
+      <SmallHero page="missing" mascot="fish" pose="surprised" crumbs={[{ href: "/classes/", label: "Classes" }, { href: "", label: "Not found" }]} title="We can’t find that *lesson*" intro="It may have been moved, or the link may be old.">
+        <Link href={c ? `/classes/view/?c=${c.id}` : "/classes/"} className="btn btn-primary">{c ? "Back to the class" : "See all classes"}</Link>
+      </SmallHero>
     );
   }
   const { list } = classLessons(arch ?? pub, c.id);
@@ -108,7 +103,7 @@ export function LessonPage() {
                 </button>
               </div>
             </div>
-            <HeroWorldArt page="lesson" className="no-print mx-auto hidden aspect-square w-full max-w-[420px] md:block" />
+            <HeroWorldArt page="lesson" className="no-print mx-auto aspect-[1/0.9] w-full max-w-[260px] md:aspect-square md:max-w-[420px]" />
           </div>
         </Container>
       </HeroFrame>

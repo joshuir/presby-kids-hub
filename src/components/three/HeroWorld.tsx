@@ -9,6 +9,8 @@ import { fxOn, motionLevel } from "@/components/motion/MotionDirector";
 import { useSettings } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import type { Built } from "./worlds";
+import { heroStage, swayAt } from "./stage";
+import { worldStill } from "./worldMap";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 
@@ -20,20 +22,20 @@ if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
  *  - Scrolling: the world turns, sinks and its pieces drift apart; fast scrolling makes it wobble.
  *  - Idle: objects bob and turn gently.
  *  - Loaded after the page is idle; paused off screen and on hidden tabs; context disposed on unmount.
- *  - Reduced motion: no idle motion (only what the visitor drives). Motion off, no WebGL, Save-Data or
- *    CMS "3D shapes" = no: the static `fallback` (sticker art on the disc) shows instead.
+ *  - The picture of the world (worldMap.ts) is on the page from the first paint. The live 3D fades in on top of it in the
+ *    same pose once it is drawing, so there is never an empty hero: if the 3D file doesn't arrive, WebGL is missing, the
+ *    phone takes the graphics context away, motion is off, Save-Data is on or the CMS says no 3D, the picture stays.
  */
-export function HeroWorld({ world, fallback, className, label, hint = "pill", off = false, grab = true, phones = "3d", scale = 1 }: {
+export function HeroWorld({ world, className, label, hint = "pill", off = false, grab = true, phones = "3d", scale = 1 }: {
   world: string;
   /** CMS: this page's 3D world switched off */
   off?: boolean;
   /** CMS: visitors may pick up, move and drop pieces */
   grab?: boolean;
-  /** CMS: "still" keeps phones on the sticker picture */
+  /** CMS: "still" keeps phones on the still picture */
   phones?: "3d" | "still";
   /** CMS: world size */
   scale?: number;
-  fallback: React.ReactNode;
   className?: string;
   label?: string;
   /** where the one-off "drag me" cue sits: pill = bottom centre, compact = bottom-left corner (busy heroes) */
@@ -84,17 +86,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
       canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none;opacity:0;transition:opacity .7s cubic-bezier(.23,1,.32,1)";
       el.appendChild(canvas);
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-      camera.position.set(0, 0.6, 13);
-      camera.lookAt(0, 0.2, 0);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 1.6));
-      const key = new THREE.DirectionalLight(0xffffff, 2.2);
-      key.position.set(4, 7, 8);
-      scene.add(key);
-      const rim = new THREE.DirectionalLight(0xffe7b3, 0.9);
-      rim.position.set(-6, 2, -4);
-      scene.add(rim);
+      const { scene, camera, fit } = heroStage(THREE);
 
       let built: Built;
       try {
@@ -106,6 +98,14 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
         return;
       }
       const { root, parts, tick } = built;
+      if (built.ready) {
+        await built.ready;
+        if (disposed) {
+          renderer.dispose();
+          canvas.remove();
+          return;
+        }
+      }
       setCaption(built.caption);
       const holder = new THREE.Group(); // visitor rotation
       holder.add(root);
@@ -116,10 +116,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
         const w = el.clientWidth || 1;
         const h = el.clientHeight || 1;
         renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        // keep the whole world in frame on narrow boxes
-        camera.position.z = w / h < 0.9 ? 13.5 : 11.6;
-        camera.updateProjectionMatrix();
+        fit(w, h);
       };
       resize();
       // redraw in the same frame as the resize: setSize clears the canvas, and an empty frame reads as a flash
@@ -154,7 +151,11 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
         gsap.killTweensOf(p.rotation);
         const s0 = p.userData.s0 ?? (p.userData.s0 = p.scale.x);
         gsap.fromTo(p.scale, { x: s0 * 1.18, y: s0 * 0.82, z: s0 * 1.18 }, { x: s0, y: s0, z: s0, duration: 0.9, ease: "elastic.out(1, 0.35)" });
-        gsap.to(p.rotation, { y: p.rotation.y + Math.PI * 2, duration: 1.1, ease: "power3.out" });
+        if (p.userData.sway) {
+          // swaying pieces take their turn on top of the sway
+          const turn = (p.userData.turn ??= { v: 0 });
+          gsap.fromTo(turn, { v: 0 }, { v: Math.PI * 2, duration: 1.1, ease: "power3.out", onComplete: () => { turn.v = 0; } });
+        } else gsap.to(p.rotation, { y: p.rotation.y + Math.PI * 2, duration: 1.1, ease: "power3.out" });
         kick();
       };
       const pick = (cx: number, cy: number) => {
@@ -306,14 +307,16 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
       });
       const cueTimer = window.setTimeout(touched, 6500);
 
-      // ---- intro: the world rises and unfolds
-      root.scale.setScalar(0.001);
-      gsap.to(root.scale, { x: scale, y: scale, z: scale, duration: still ? 0.01 : 1.4, ease: "elastic.out(1, 0.6)", delay: still ? 0 : 0.25, onUpdate: kick });
+      // it opens in the pose of the still picture and wakes up from there
+      root.scale.setScalar(scale);
 
       // ---- render loop (runs only while visible and something moves)
+      let awake = false;
+      let lost = false;
       const frame = () => {
         raf = 0;
-        const t = clock.getElapsedTime();
+        if (lost) return;
+        const t = awake ? clock.getElapsedTime() : 0;
         if (!dragging) {
           holder.rotation.y += velY;
           velY *= 0.94;
@@ -347,7 +350,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
               }
               o.position.y = f.y + (off?.y ?? 0) + Math.sin(t * f.speed + f.phase) * f.amp;
             }
-            if (o.userData.spin) o.rotation.y += 0.01 * o.userData.spin;
+            if (o.userData.sway) o.rotation.y = swayAt(t, o.userData.sway) + (o.userData.turn?.v ?? 0);
           });
           tick?.(t);
         }
@@ -368,14 +371,40 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
       const vis = () => document.visibilityState === "visible" && kick();
       document.addEventListener("visibilitychange", vis);
       kick();
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (disposed) return;
+      const show = () => {
+        if (disposed || lost) return;
         canvas.style.opacity = "1";
         setState("ready");
-      }));
+        window.setTimeout(() => {
+          clock.start();
+          awake = true;
+          kick();
+        }, 350);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(show));
+      // phones take the graphics away when memory is short or many tabs are open: back to the picture until it returns
+      const onLost = (e: Event) => {
+        e.preventDefault();
+        lost = true;
+        cancelAnimationFrame(raf);
+        raf = 0;
+        canvas.style.transition = "none";
+        canvas.style.opacity = "0";
+        setState("off");
+      };
+      const onBack = () => {
+        lost = false;
+        canvas.style.transition = "opacity .7s cubic-bezier(.23,1,.32,1)";
+        kick();
+        requestAnimationFrame(() => requestAnimationFrame(show));
+      };
+      canvas.addEventListener("webglcontextlost", onLost);
+      canvas.addEventListener("webglcontextrestored", onBack);
 
       cleanup = () => {
         clearTimeout(cueTimer);
+        canvas.removeEventListener("webglcontextlost", onLost);
+        canvas.removeEventListener("webglcontextrestored", onBack);
         cancelAnimationFrame(raf);
         st.kill();
         io.disconnect();
@@ -401,7 +430,7 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
       };
     };
     const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const id = ric ? ric(() => void start(), { timeout: 600 }) : window.setTimeout(() => void start(), 200);
+    const id = ric ? ric(() => start().catch(() => !disposed && setState("off")), { timeout: 600 }) : window.setTimeout(() => start().catch(() => !disposed && setState("off")), 200);
     return () => {
       disposed = true;
       (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id as number);
@@ -412,10 +441,11 @@ export function HeroWorld({ world, fallback, className, label, hint = "pill", of
 
   return (
     <div className={cn("relative", className)}>
-      {/* The still picture is only for when 3D won't run. When the boot script (layout.tsx) has already decided that
-          3D will run, it stays hidden while loading (html[data-3d="1"]), so a visitor never sees the sticker and then
-          a different 3D picture replace it — the disc waits, then the world fades in. */}
-      <div aria-hidden data-world-state={state} className={cn("hw-fallback absolute inset-0 transition-opacity duration-500", state === "ready" ? "opacity-0" : "opacity-100")}>{fallback}</div>
+      {/* the world's own picture, from the first paint; it steps aside only once the live world is drawn over it */}
+      <picture>
+        <source media="(max-width: 767px)" srcSet={worldStill(world, true)} />
+        <img src={worldStill(world)} alt="" width={1000} height={1000} fetchPriority="high" decoding="async" draggable={false} data-world-state={state} className="hw-still pointer-events-none absolute inset-0 h-full w-full select-none object-contain" style={{ scale: scale === 1 ? undefined : String(scale) }} />
+      </picture>
       <div ref={host} data-hero-world={world} className="absolute inset-0" role="img" aria-label={label || caption || "A playful 3D picture"} />
       {state === "ready" ? (
         <div

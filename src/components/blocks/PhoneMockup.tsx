@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useIsPresent, useTransform, type Variants } from "framer-motion";
 import { ArrowLeft, ArrowRight, BatteryFull, BookOpen, CalendarCheck, CalendarDays, Check, Gamepad2, GraduationCap, Heart, Home, Images, Info, Lock, MapPin, Menu, MessageCircle, Newspaper, Pause, Play, Search, Signal, SmilePlus, Sparkles, Star, Wifi, X } from "lucide-react";
 import { Buddy } from "@/components/games/Mascot";
 import { useMotionLevel } from "@/components/motion/MotionDirector";
@@ -13,6 +13,7 @@ import { sized } from "@/lib/img";
 import { cn } from "@/lib/cn";
 import { useGuide, type Chapter } from "./phone/useGuide";
 
+type Via = "push" | "pop" | "swap";
 type Page = "home" | "classes" | "lesson" | "games" | "blog" | "events" | "event";
 const PATH: Record<Page, string> = { home: "", classes: "/classes", lesson: "/classes", games: "/games", blog: "/blog", events: "/events", event: "/events" };
 const MENU: { k: string; label: string; Icon: typeof Home; to?: Page }[] = [
@@ -30,6 +31,7 @@ const QUIZ = [
   { q: "How many disciples did Jesus choose?", a: ["7", "12", "40"], right: 1 },
   { q: "What did David use against Goliath?", a: ["A sword", "A bow", "A sling and a stone"], right: 2 },
 ];
+const CLASS_PICS = ["bunny", "lamb", "bear", "fox", "owl", "giraffe"];
 /** what the emoji search shows as each letter of "pray" goes in */
 const FOUND: Record<string, string[]> = { "": ["❤️", "🙌", "😊", "🎉", "👏", "🌟"], p: ["🎉", "🥳", "🙏", "🐼", "🎨", "🍍"], pr: ["🙏", "🎁", "🙌", "👸", "🤴"], pra: ["🙏", "🙌", "🤲"], pray: ["🙏", "🤲"] };
 /** shown only while the real lessons are still on their way */
@@ -63,8 +65,10 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
 
   // the little website's own state
   const [page, setPage] = useState<Page>("home");
-  const [back, setBack] = useState(false);
-  const [menu, setMenu] = useState(false);
+  // the menu, and how the next page arrives: pushed in from the right, popped back, or already waiting under the menu.
+  // Kept together, because a page chosen while the menu is open must know that at the moment of the press
+  const [{ menu, via }, setNav] = useState<{ menu: boolean; via: Via }>({ menu: false, via: "push" });
+  const setMenu = (v: boolean) => setNav((n) => ({ ...n, menu: v }));
   const [playing, setPlaying] = useState(false);
   const [done, setDone] = useState<number[]>([]);
   const [qi, setQi] = useState(0);
@@ -84,7 +88,12 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     if (!el) return;
     // scale the whole phone down on narrow screens instead of letting it spill sideways
     const ro = new ResizeObserver(([e]) => setScale(Math.min(1, Math.min(maxW, e.contentRect.width) / w)));
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
+    // starts once a good part of the phone is showing and stops only when all of it has gone, so scrolling around
+    // the edge never stops and restarts the story in front of the visitor
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.35) setInView(true);
+      else if (!e.isIntersecting) setInView(false);
+    }, { threshold: [0, 0.35, 0.6] });
     ro.observe(el);
     io.observe(el);
     return () => {
@@ -122,9 +131,9 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
 
   // ---- what each control does (the hand and the visitor use exactly the same ones)
   const open = (p: Page, isBack = false) => {
-    setBack(isBack);
+    // chosen from the menu: the page is put in place under it, and the menu lifts away to show it
+    setNav((n) => ({ menu: false, via: n.menu ? "swap" : isBack ? "pop" : "push" }));
     setPage(p);
-    setMenu(false);
     setPicker(false);
     setPlaying(false);
   };
@@ -145,7 +154,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
     setToast("Saved to your calendar");
   };
   const clean = (p: Page) => {
-    open(p);
+    open(p, true);
     setPicked(null);
     setDone([]);
     setWord("");
@@ -160,14 +169,14 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
         g.say("Start at home: this Sunday’s lesson and what’s coming up");
         await g.wait(900);
         await g.swipe(230);
-        await g.wait(900);
+        await g.wait(700);
         await g.swipe(-400);
         g.say("Open the menu to go anywhere on the website");
         await g.tap("menu", () => setMenu(true));
         await g.wait(650);
         await g.go("m-about");
         await g.tap("m-classes", () => open("classes"));
-        await g.wait(500);
+        await g.wait(300);
       },
     },
     {
@@ -262,12 +271,20 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
   };
   useEffect(() => () => window.clearTimeout(resume.current), []);
 
-  // pages push in from the right and pop back to the left, like a phone browser
-  const dir = back ? -1 : 1;
-  const slide = full
-    ? { initial: { x: 44 * dir, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: -30 * dir, opacity: 0 }, transition: { duration: 0.34, ease: [0.2, 0.8, 0.2, 1] as const } }
-    : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } };
-  const rise = (i: number) => (full ? { initial: { y: 14, opacity: 0 }, animate: { y: 0, opacity: 1 }, transition: { delay: 0.1 + i * 0.06, duration: 0.35, ease: [0.2, 0.8, 0.2, 1] as const } } : {});
+  // out of sight: put the current chapter back to its first frame, so it never rewinds while someone is watching
+  const rewind = useRef(() => {});
+  useEffect(() => {
+    rewind.current = () => chapters[hand.chapter]?.start();
+  });
+  useEffect(() => {
+    if (!inView) rewind.current();
+  }, [inView]);
+
+  // every picture of the story is fetched before it is needed, so no page arrives with an empty frame
+  const pics = [...(inView ? ["lamb-wave", "lion-happy", ...CLASS_PICS.map((k) => `${k}-idle`), "lamb-think", "lamb-cheer", "lamb-sad"].map((x) => `/mascots/${x}.webp`) : []), ...(inView && post?.images?.[0] ? [sized(post.images[0], 400, 300)] : []), ...(inView && author?.photo ? [sized(author.photo, 60, 60)] : []), ...(inView && ev?.image ? [sized(ev.image, 400, 220)] : [])].join("|");
+  useEffect(() => {
+    if (pics) pics.split("|").forEach((src) => { new Image().src = src; });
+  }, [pics]);
 
   return (
     <div data-no-drift className={cn("relative mx-auto w-full text-ink", className)} style={{ maxWidth: w }}>
@@ -281,7 +298,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
               aria-label="Preview of the website on a phone. Tap around, it works"
               onPointerDownCapture={(e) => e.isTrusted && takeOver()}
               onKeyDownCapture={takeOver}
-              className="pm-ui relative overflow-hidden rounded-[2.4rem] bg-cream"
+              className="pm-ui safe-clip relative overflow-hidden rounded-[2.4rem] bg-cream"
               style={{ height: h }}
             >
               {/* status bar */}
@@ -296,15 +313,16 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/logo.png" alt="" width={22} height={25} /> {s.siteName}
                 </button>
-                <button type="button" data-tap="menu" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label={menu ? "Close the menu" : "Open the menu"} className={cn("grid h-9 w-9 place-items-center rounded-xl", menu ? "bg-blueBrand-600 text-white" : "bg-white shadow-soft")}>
+                <button type="button" data-tap="menu" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={menu ? "Close the menu" : "Open the menu"} className={cn("grid h-9 w-9 place-items-center rounded-xl", menu ? "bg-blueBrand-600 text-white" : "bg-white shadow-soft")}>
                   {menu ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
                 </button>
               </div>
 
-              <div data-pane className="pm-pane relative h-[calc(100%-121px)] overflow-y-auto overflow-x-hidden px-3 pb-4 pt-1.5">
-                {/* popLayout: the old page slides out while the new one slides in, with no empty frame between them */}
-                <AnimatePresence mode="popLayout" initial={false} onExitComplete={() => screen.current?.querySelector("[data-pane]")?.scrollTo(0, 0)}>
-                  <motion.div key={`${page}-${page === "games" ? qi : ""}`} data-screen="live" {...slide} className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
+              {/* every page is its own opaque sheet with its own scroll position. The old and the new one overlap like two
+                  cards, never see-through, and a page can't jump because the one before it was scrolled */}
+              <div className="pm-stage relative h-[calc(100%-121px)] overflow-hidden">
+                <AnimatePresence initial={false} custom={full ? via : "swap"}>
+                  <Sheet key={page} via={full ? via : "swap"}>
                     {/* ---------- HOME ---------- */}
                     {page === "home" ? (
                       <>
@@ -343,15 +361,15 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                         {shown.length ? (
                           <div className="grid grid-cols-2 gap-2">
                             {shown.map((c, i) => (
-                              <motion.div key={c.id} {...rise(i)}>
+                              <div key={c.id}>
                                 <button type="button" data-tap={c.id === own?.id ? "class" : undefined} onClick={() => open("lesson")} className="block w-full overflow-hidden rounded-2xl bg-white text-left shadow-soft">
                                   <span className="relative block h-[70px] overflow-hidden" style={{ background: c.color || "#2563EB" }}>
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={`/mascots/${["bunny", "lamb", "bear", "fox", "owl", "giraffe"][i % 6]}-idle.webp`} alt="" className="absolute -bottom-5 right-0 h-[84px] w-[84px]" />
+                                    <img src={`/mascots/${CLASS_PICS[i % 6]}-idle.webp`} alt="" className="absolute -bottom-5 right-0 h-[84px] w-[84px]" />
                                   </span>
                                   <span className="block p-2.5"><span className="block font-display text-[14px] font-bold leading-tight">{c.name}</span><span className="text-[10.5px] text-ink/60">{c.ageRange}</span></span>
                                 </button>
-                              </motion.div>
+                              </div>
                             ))}
                           </div>
                         ) : (
@@ -402,12 +420,14 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                         <div className="flex items-center gap-2 text-[11px] font-extrabold">
                           <Star className="h-4 w-4 fill-sun text-sun" aria-hidden />
                           <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/10"><motion.div className="h-full rounded-full bg-sun" initial={false} animate={{ width: `${Math.min(100, ((xp % 180) / 180) * 100)}%` }} transition={{ duration: full ? 0.7 : 0, ease: "easeOut" }} /></div>
-                          <motion.span key={xp} initial={full ? { scale: 1.5 } : false} animate={{ scale: 1 }} className="tabular-nums">{xp} XP</motion.span>
+                          <motion.span key={xp} initial={full ? { scale: 1.3 } : false} animate={{ scale: 1 }} className="origin-right tabular-nums">{xp} XP</motion.span>
                         </div>
                         <div className="relative grid justify-items-center overflow-hidden rounded-3xl bg-blueBrand-600 px-3 pb-3 pt-1 text-white">
                           <Buddy kind="lamb" color="#F8FAFC" accent="#FBCFE8" mood={picked === null ? "think" : picked === q.right ? "cheer" : "sad"} size={150} look={false} />
                           {picked === q.right && full ? <Party /> : null}
-                          <div className="mt-1 text-center font-display text-[18px] font-extrabold leading-tight text-balance">{q.q}</div>
+                          {/* only the question changes; the mascot stays where it is */}
+                          <motion.div key={qi} initial={full && qi ? { x: 22, opacity: 0 } : false} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }} className="w-full">
+                          <div className="mt-1 grid min-h-[45px] content-center text-center font-display text-[18px] font-extrabold leading-tight text-balance">{q.q}</div>
                           <div className="mt-2.5 grid w-full gap-1.5">
                             {q.a.map((a, i) => (
                               <button
@@ -421,10 +441,11 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                               </button>
                             ))}
                           </div>
+                          </motion.div>
                         </div>
                         <AnimatePresence>
                           {picked !== null ? (
-                            <motion.div initial={full ? { y: 16, opacity: 0 } : false} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
+                            <motion.div initial={full ? { y: 16, opacity: 0 } : false} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
                               <button type="button" data-tap="next" onClick={() => { setPicked(null); setQi((n) => n + 1); }} className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-ink py-2.5 text-[13px] font-extrabold text-white">
                                 {picked === q.right ? "Well done! Next question" : "Try the next one"} <ArrowRight className="h-4 w-4" aria-hidden />
                               </button>
@@ -459,17 +480,20 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                                 </AnimatePresence>
                               </div>
                             ) : null}
-                            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold">
+                            <div className="mt-2 flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-bold">
                               {[...new Set(["❤️", ...mine])].map((e) => {
                                 const on = mine.includes(e);
                                 return (
-                                  <motion.button layout key={e} type="button" data-tap={`r-${e}`} onClick={() => react(e)} aria-pressed={on} initial={full ? { scale: 0 } : false} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 18 }} className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 ring-1", on ? "bg-sky-soft text-blueBrand-700 ring-blueBrand-300" : "bg-paper ring-transparent")}>
-                                    <span aria-hidden>{e}</span> {(e === "❤️" ? Math.max(1, (post.reactions?.["❤️"] as number) || 1) : 0) + (on ? 1 : 0)}
-                                  </motion.button>
+                                  // the pop is on the wrapper: the button inside keeps its own press effect (two animations never share an element)
+                                  <motion.span key={e} initial={full ? { scale: 0 } : false} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 22 }} className="inline-flex">
+                                    <button type="button" data-tap={`r-${e}`} onClick={() => react(e)} aria-pressed={on} className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 ring-1", on ? "bg-sky-soft text-blueBrand-700 ring-blueBrand-300" : "bg-paper ring-transparent")}>
+                                      <span aria-hidden>{e}</span> {(e === "❤️" ? Math.max(1, (post.reactions?.["❤️"] as number) || 1) : 0) + (on ? 1 : 0)}
+                                    </button>
+                                  </motion.span>
                                 );
                               })}
                               <button type="button" data-tap="react" onClick={() => setPicker((v) => !v)} aria-expanded={picker} className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1.5", picker ? "bg-ink text-white" : "bg-paper")}><SmilePlus className="h-3.5 w-3.5" aria-hidden /> React</button>
-                              <span className="inline-flex items-center gap-1 px-1 text-ink/60"><MessageCircle className="h-3.5 w-3.5" aria-hidden /> Comment</span>
+                              <span className="inline-flex items-center gap-1 px-1 text-ink/60"><MessageCircle className="h-3.5 w-3.5" aria-hidden /> {mine.length ? null : "Comment"}</span>
                             </div>
                             <AnimatePresence initial={false}>
                               {picker ? (
@@ -478,7 +502,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                                     <div data-tap="search" className="flex h-8 items-center gap-1.5 rounded-lg bg-white px-2 text-[12px] font-semibold ring-1 ring-ink/10"><Search className="h-3.5 w-3.5 text-ink/50" aria-hidden /> {word || <span className="font-normal text-ink/50">Type a word</span>}{word && full ? <span className="pm-caret -ml-1 h-3.5 w-px bg-blueBrand-600" aria-hidden /> : null}</div>
                                     <div className="mt-1 flex h-9 gap-0.5">
                                       {(FOUND[word] ?? FOUND[""]).map((e, i) => (
-                                        <motion.button layout key={e} type="button" data-tap={`found-${i}`} aria-label={`React with ${e}`} onClick={() => react(e)} initial={full ? { scale: 0.4, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} className="grid h-9 w-8 shrink-0 place-items-center rounded-lg text-xl">{e}</motion.button>
+                                        <button key={e} type="button" data-tap={`found-${i}`} aria-label={`React with ${e}`} onClick={() => react(e)} className="pm-found grid h-9 w-8 shrink-0 place-items-center rounded-lg text-xl">{e}</button>
                                       ))}
                                     </div>
                                   </div>
@@ -495,13 +519,13 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                       <>
                         <Title over="Events">Come and join us</Title>
                         {evs.length ? evs.map((e, i) => (
-                          <motion.div key={e.id} {...rise(i)}>
+                          <div key={e.id}>
                             <button type="button" data-tap={`event-${i}`} onClick={() => open("event")} className="flex w-full items-center gap-2.5 rounded-2xl bg-white p-2.5 text-left shadow-soft">
                               <DateChip date={e.date} />
                               <span className="min-w-0 flex-1 text-[11px] leading-tight"><span className="block truncate font-display text-[14px] font-bold">{e.title}</span><span className="text-ink/60">{fmtDate(e.date, { weekday: "long" })}, {fmtTime(e.startTime)}</span></span>
                               {added && i === 0 ? <CalendarCheck className="h-4 w-4 shrink-0 text-blueBrand-600" aria-label="In your calendar" /> : null}
                             </button>
-                          </motion.div>
+                          </div>
                         )) : <div className="rounded-2xl bg-white p-4 text-center text-[12px] font-bold text-ink/60 shadow-soft">No events coming up. Check back soon.</div>}
                       </>
                     ) : null}
@@ -527,18 +551,18 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
                         </div>
                       </>
                     ) : null}
-                  </motion.div>
+                  </Sheet>
                 </AnimatePresence>
               </div>
 
               {/* the site's menu, sliding down from the header */}
               <AnimatePresence>
                 {menu ? (
-                  <motion.nav aria-label="Preview menu" initial={{ y: "-100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: full ? 0.36 : 0.01, ease: [0.2, 0.8, 0.2, 1] }} className="absolute inset-x-0 bottom-[38px] top-[74px] z-20 grid content-start gap-0.5 bg-cream px-3 pt-2">
-                    {MENU.map(({ k, label, Icon, to }, i) => (
-                      <motion.button key={k} type="button" data-tap={`m-${k}`} onClick={() => to && open(to)} initial={full ? { x: -14, opacity: 0 } : false} animate={{ x: 0, opacity: 1 }} transition={{ delay: full ? 0.12 + i * 0.035 : 0 }} className={cn("flex min-h-[46px] items-center gap-3 rounded-2xl px-3 text-left font-display text-[18px] font-extrabold", to && PATH[to].split("/")[1] === PATH[page].split("/")[1] && "text-blueBrand-700")}>
+                  <motion.nav aria-label="Preview menu" initial={{ y: "-101%" }} animate={{ y: 0 }} exit={{ y: "-101%" }} transition={{ duration: full ? 0.38 : 0.01, ease: [0.32, 0.72, 0, 1] }} className="absolute inset-x-0 bottom-[38px] top-[74px] z-20 grid content-start gap-0.5 bg-cream px-3 pt-2">
+                    {MENU.map(({ k, label, Icon, to }) => (
+                      <button key={k} type="button" data-tap={`m-${k}`} onClick={() => to && open(to)} className={cn("flex min-h-[46px] items-center gap-3 rounded-2xl px-3 text-left font-display text-[18px] font-extrabold", to && PATH[to].split("/")[1] === PATH[page].split("/")[1] && "text-blueBrand-700")}>
                         <span className="grid h-8 w-8 place-items-center rounded-xl bg-white text-blueBrand-600 shadow-soft"><Icon className="h-4 w-4" aria-hidden /></span> {label}
-                      </motion.button>
+                      </button>
                     ))}
                   </motion.nav>
                 ) : null}
@@ -547,7 +571,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
               {/* toast */}
               <AnimatePresence>
                 {toast ? (
-                  <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} className="absolute inset-x-8 top-[82px] z-30 flex items-center justify-center gap-1.5 rounded-full bg-ink px-3 py-2 text-[12px] font-bold text-white shadow-lg" role="status">
+                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} className="absolute inset-x-8 bottom-[52px] z-30 flex items-center justify-center gap-1.5 rounded-full bg-ink px-3 py-2 text-[12px] font-bold text-white shadow-lg" role="status">
                     <Sparkles className="h-3.5 w-3.5 text-sun" aria-hidden /> {toast}
                   </motion.div>
                 ) : null}
@@ -562,7 +586,9 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
               {/* the hand; its fingertip is the point (0,0) */}
               <motion.div aria-hidden data-hand className="pointer-events-none absolute left-0 top-0 z-40" style={{ x: hand.x, y: hand.y }} initial={false} animate={{ opacity: full && tour && hand.show ? 1 : 0 }} transition={{ duration: 0.25 }}>
                 {hand.ripple ? <span key={hand.ripple} className="pm-tap absolute -left-6 -top-6 h-12 w-12 rounded-full bg-blueBrand-500/40" /> : null}
-                <motion.svg width="44" height="50" viewBox="0 0 44 50" className="absolute -left-[15px] -top-[5px] drop-shadow-[0_6px_6px_rgba(11,21,48,.35)]" style={{ scale: shape, rotate: hand.tilt, transformOrigin: "15px 5px" }}>
+                <motion.svg width="44" height="50" viewBox="0 0 44 50" className="absolute -left-[15px] -top-[5px]" style={{ scale: shape, rotate: hand.tilt, transformOrigin: "15px 5px", overflow: "visible" }}>
+                  {/* a painted shadow, not a CSS filter: iPhone Safari redraws filtered shapes every frame and they flicker */}
+                  <path transform="translate(1.500 5)" d="M15 4c2.4 0 4.2 1.9 4.2 4.2v12.1c.7-.6 1.6-.9 2.6-.9 1.7 0 3.1 1 3.8 2.4.7-.5 1.5-.7 2.4-.7 1.9 0 3.5 1.2 4 2.9.6-.3 1.200-.4 1.900-.4 2.400 0 4.200 1.900 4.200 4.200V34c0 7.200-5.300 12.500-12.300 12.500h-2.400c-4.100 0-7-1.500-9.300-4.700l-7.500-10.500c-1.400-2-.9-4.500.9-5.700 1.200-.8 2.600-.8 3.700-.1V8.200C10.800 5.900 12.700 4 15 4Z" fill="#0B1530" stroke="#0B1530" strokeWidth="3" strokeLinejoin="round" opacity=".13" />
                   <path d="M15 4c2.4 0 4.2 1.9 4.2 4.2v12.1c.7-.6 1.6-.9 2.6-.9 1.7 0 3.1 1 3.8 2.4.7-.5 1.5-.7 2.4-.7 1.9 0 3.5 1.2 4 2.9.6-.3 1.200-.4 1.900-.4 2.400 0 4.200 1.900 4.200 4.200V34c0 7.200-5.300 12.500-12.300 12.500h-2.400c-4.100 0-7-1.500-9.300-4.700l-7.500-10.500c-1.400-2-.9-4.500.9-5.700 1.200-.8 2.600-.8 3.700-.1V8.200C10.800 5.900 12.700 4 15 4Z" fill="#fff" stroke="#0B1530" strokeWidth="2.400" strokeLinejoin="round" />
                   <path d="M20.500 32v6M26 32v6M31.500 32v6" stroke="#0B1530" strokeWidth="1.800" strokeLinecap="round" opacity=".28" />
                 </motion.svg>
@@ -573,7 +599,7 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
       </div>
 
       {/* which part of the tour this is, and what the hand is doing (no controls: it runs by itself) */}
-      <div className="mx-auto mt-4 min-h-[4.25rem] max-w-[17rem] text-center" aria-live="off">
+      <div className="mx-auto mt-4 h-[5.75rem] max-w-[17rem] text-center" aria-live="off">
         {full ? (
           <>
             <div className="flex justify-center gap-1.5" aria-hidden>
@@ -588,6 +614,34 @@ export function PhoneMockup({ compact, className, tone = "light" }: { compact?: 
         ) : null}
       </div>
     </div>
+  );
+}
+
+const EASE = [0.32, 0.72, 0, 1] as const;
+const SHEET: Variants = {
+  // zIndex changes at once: the arriving page is on top when pushed, underneath when going back
+  enter: (v: Via) => (v === "push" ? { x: "100%", zIndex: 2 } : v === "pop" ? { x: "-26%", zIndex: 0 } : { x: 0, zIndex: 2 }),
+  here: { x: 0, transition: { duration: 0.42, ease: EASE } },
+  leave: (v: Via) => (v === "push" ? { x: "-26%", zIndex: 0, transition: { duration: 0.42, ease: EASE, zIndex: { duration: 0 } } } : v === "pop" ? { x: "100%", zIndex: 2, transition: { duration: 0.42, ease: EASE, zIndex: { duration: 0 } } } : { x: 0, zIndex: 0, transition: { duration: 0 } }),
+};
+
+/** one page of the little website: an opaque sheet that slides over (or off) the one before it, like a phone browser */
+function Sheet({ via, children }: { via: Via; children: React.ReactNode }) {
+  const here = useIsPresent();
+  return (
+    <motion.div
+      data-pane={here ? "" : undefined}
+      data-leaving={here ? undefined : ""}
+      inert={!here}
+      custom={via}
+      variants={SHEET}
+      initial="enter"
+      animate="here"
+      exit="leave"
+      className="pm-pane absolute inset-0 overflow-y-auto overflow-x-hidden bg-cream px-3 pb-4 pt-1.5 shadow-[-10px_0_24px_-10px_rgba(11,21,48,.22)]"
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">{children}</div>
+    </motion.div>
   );
 }
 

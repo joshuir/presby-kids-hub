@@ -165,17 +165,22 @@ Jacq, 17 Dec: "remove all existing image-based hero designs and replace them wit
 - Characters: the 3D lamb (`lamb()` in worlds.ts, games world) has a full face — eyes with pupils and shine, droopy ears with
   pink insides, muzzle, nostrils, smile, cheeks, wool tuft, tail, hooves — looks at the visitor, blinks and nods
   (`userData.eyes` / `userData.head`). The dove (`doveBird()`, home world) has eyes, an orange beak and an olive branch.
-  Falls back to the page sticker when CMS 3D is off, motion is off/reduced, Save-Data is on or WebGL is missing. `role="img"`
-  labelled with the world's caption. Camera z 11.6 (13.5 on narrow boxes).
+  `role="img"` labelled with the world's caption.
+- **Never an empty hero (27 Dec 2026).** Each world's own picture (`public/heroes/<world>.webp`, `-s` for phones) is in the HTML from the
+  first paint; the live 3D opens in the same pose and fades in over it. The picture stays (or comes back) if the 3D file is slow or
+  fails, WebGL is missing, the device drops the graphics context, motion is off, Save-Data is on or the CMS switches 3D off.
+  **After changing a world, its light or camera run `node scripts/hero-stills/run.mjs [world]`.** `worldMap.ts` = page → world;
+  `stage.ts` = shared camera and light. Worlds use a seeded random so picture and 3D match; flat shapes `sway`, they never spin edge-on.
+- `/mascots/` = seven of the twelve on a stage (`crew`), Watch & learn = `film`.
+- `SmallHero` (short, with a mascot): checkout, order tracking, lesson/class/page not found, previous lesson. `HeroLoading` holds a
+  page's hero while its content loads. **Every page has a `[data-hero]`.**
+- A page opened from a link starts at the top (`SmoothScroll.tsx` + `data-scroll-behavior` on `<html>`); Back/Forward keep their place. Camera z 11.6 (13.5 on narrow boxes).
 - `PageHero` uses the world on every layout (CMS hero photos are kept in the data but no longer shown — the CMS fields say so);
   the home hero's image slot is `HeroWorld world="home" hint="compact"` (round Spin button, so it never collides with the chips).
-- `HeroWorldArt` (PageHero.tsx) = world + sticker fallback; also used by the class page (when there's no current lesson) and the
-  lesson page (open Bible, tablet/desktop only). Words and world sit side by side from **md (768px)**; phones stack them.
+- `HeroWorldArt` (PageHero.tsx) = the world with its picture; also used by the class page (when there's no current lesson) and the
+  lesson page (open Bible). Words and world sit side by side from **md (768px)**; phones stack them.
   `HeroGround sideFrom="lg"` keeps the homepage disc stacked until its desktop canvas starts.
-- 3D runs on **full motion only**; reduced motion / off / Save-Data / no WebGL show the still sticker picture.
-- No picture swap: when `html[data-3d="1"]` the sticker stays hidden while the world loads (the disc waits), and the
-  canvas fades in (.7s) after its first frame. Three is fetched at mount, the scene built at idle (≤600ms). Resizes redraw
-  in the same frame (setSize clears the canvas).
+- 3D runs on **full motion only**; otherwise the still picture shows. Resizes redraw in the same frame (setSize clears the canvas).
 - Page transitions: `src/components/motion/PageCurtain.tsx` — internal link clicks open a circle in the destination page's
   accent from the click point (white heart), then navigate; lifts on arrival (2 s safety). Full motion + CMS fxPageFade only;
   `data-no-curtain` opts a link out.
@@ -279,6 +284,10 @@ and service time from the CMS; Join in / Plan ahead are skipped when there is no
   wide targets are pressed towards the right so their words stay readable. CSS: `.pm-ui [data-near]` / `[data-down]`.
 - Jacq, 18 Dec: **no buttons under the phone** (only chapter dots and a caption); a tap inside hands over to the visitor and the
   tour returns after 8 quiet seconds; `data-no-drift`; one design size (290px) scaled to fit. Demo only, nothing is saved or sent.
+- **Pages are opaque sheets** (`Sheet`): pushed over / popped off like a phone browser, each with its own scroll; one chosen from the menu is
+  placed under it and the menu lifts away. No cross-fades between pages, no stagger from invisible, no CSS transition and framer
+  animation on the same element, no CSS filters on moving things (iPhone Safari flickers), captions in a fixed-height box.
+  The tour stops only when the phone is fully out of view and rewinds its chapter there, unseen.
 - Each press fires `pm:tap` on `.pm-ui` with the point, so a test can compare it with `elementFromPoint`.
 
 ## Emoji
@@ -386,3 +395,4 @@ settings → "Smooth scrolling" ≠ no (`fxSmooth`). Stops whenever something se
 | 2026-12-27 | **Emoji everywhere, second round.** Emoji button added to the remaining text fields (contact, checkout notes, mascot outfit, profile, all plain CMS fields); number and phone searches; initials, shortened text, the typed hero word, menu shuffle, calendar badges and footer wordmark no longer cut an emoji in half; flags drawn on Windows. Migration refined: phone numbers written in number emoji are flagged for moderators, taken-back reactions no longer use up the 24 kinds per post. **Still pending Jacq's approval: applying `20261227_cm_emoji_everywhere.sql` to the live database.** Verified: emoji 33/33, fields and content 45/45 (11 kinds incl. joined, skin tone, flag, number emoji) at 390/820/1440, CMS editor → blog at 390/1440, 10 pages × 5 widths clean, 1,773 validation cases on local Postgres; lint/types/build clean. Chromium only. |
 | 2026-12-27 | **12 Children's Service mascots.** Each animal cut out of Jacq's sheet on its own, CAHN marks and green kit removed, La Bethel crest and blue kit on; a matching 3D model of each (fur, face, outfit) rendered as front/side/back, happy/excited/thinking/surprised and walking/running/dancing/jumping/sitting/waving: 12 × 14 transparent pictures plus avatars. New `/mascots/` page, picker in the games setup, avatars in the CMS profile, `PresbyMascot` / `PresbyAvatar` components. Checked: 168 pictures (transparent, whole, one animal, one size), identity 144/144 against each front view, choosing / saving / playing 32/32 at 320–1440, 11 pages × 5 widths clean, lint / types / build clean. Chromium only. |
 | 2026-12-27 | **Live: emoji update and the twelve mascots; mascots across the site.** Jacq approved: `cm_emoji_everywhere` applied to the live database (checked: 13 emoji kinds accepted, text refused) and PR #2 merged into `about-merge` (live at presby-redesign.vercel.app). Then the twelve placed site-wide (list under "The 12 Children's Service mascots"), new not-found page, games bar no longer runs off phones with a big score. Checked: places 46/46 at 320/390/768/1024/1440, picker and games 32/32, 11 pages × 5 widths clean, lint / types / build clean. Chromium only. |
+| 2026-12-27 | **Heroes and phone story fixed at the root.** Heroes: the picture was hidden until the 3D had loaded, so slow, failed or dropped 3D left an empty disc → the world's own picture is now there from the first paint; new pages could open scrolled past the hero → they start at the top; checkout, order tracking and the "not found" pages had no hero → `SmallHero`; mascots and videos pages had borrowed pictures → own worlds; stars seen edge-on, blank photo backs, cropped dove, half-buried cross, sun over the classes label, headings pushed onto what follows → fixed. Phone story: see-through pages on top of each other, blank menu, page chosen under a moving menu, 4px jump when a caption wrapped, scroll position carried over, restarts at the edge of the screen → rebuilt as opaque sheets. Checked: 29 routes × 5 widths (hero, picture, one h1), 3D slow / failing / lost / missing, 30 link-to-link openings, story 7 runs × 75 s frame by frame (all presses on target, phone never moves, screen always covered), scroll away and back, visitor taking over, 11 pages × 5 widths. Chromium only. **Waiting:** reference pictures from Jacq for the nine friends not yet in the Children's Service style (dove, owl, fox, turtle, bunny, bird, monkey, zebra, parrot). |

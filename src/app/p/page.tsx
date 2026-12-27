@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CustomPage } from "@/components/pages/CustomPage";
-import { Loading } from "@/components/site/LoadState";
+import { HeroLoading } from "@/components/site/PageHero";
 
 export const metadata: Metadata = { title: "Page" };
 
 export default function Page() {
   return (
-    <Suspense fallback={<Loading page />}>
+    <Suspense fallback={<HeroLoading page="default" />}>
       <CustomPage />
     </Suspense>
   );

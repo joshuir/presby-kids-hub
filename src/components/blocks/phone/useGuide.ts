@@ -33,6 +33,7 @@ export function useGuide({ screen, chapters, running, size }: { screen: RefObjec
   const [caption, setCaption] = useState("");
   const [chapter, setChapter] = useState(0);
   const at = useRef(0);
+  const now = useRef(0);
   const list = useRef(chapters);
   useEffect(() => {
     list.current = chapters;
@@ -130,7 +131,7 @@ export function useGuide({ screen, chapters, running, size }: { screen: RefObjec
       return true;
     };
     const swipe = async (dy: number) => {
-      const pane = screen.current ? [...screen.current.querySelectorAll<HTMLElement>("[data-pane]")].pop() : null;
+      const pane = screen.current ? screen.current.querySelector<HTMLElement>("[data-pane]") : null;
       if (!pane) return;
       const from = pane.scrollTop, want = Math.max(0, Math.min(pane.scrollHeight - pane.clientHeight, from + dy)), d = want - from;
       if (Math.abs(d) < 6) return;
@@ -153,7 +154,7 @@ export function useGuide({ screen, chapters, running, size }: { screen: RefObjec
         await wait(170 + (i % 3) * 45);
       }
     };
-    const guide: Guide = { say: (t) => { check(); setCaption(t); }, wait, go, tap, swipe, type };
+    const guide: Guide = { say: (t) => { check(); setCaption(t); setChapter(now.current); }, wait, go, tap, swipe, type };
 
     (async () => {
       try {
@@ -167,12 +168,12 @@ export function useGuide({ screen, chapters, running, size }: { screen: RefObjec
             await wait(0);
             continue;
           }
-          setChapter(i);
+          now.current = i; // shown together with its first words
           c.start();
-          await wait(500);
+          await wait(250);
           await c.play(guide);
           at.current++;
-          await wait(500);
+          await wait(250);
         }
       } catch (e) {
         if (!(e instanceof Stop)) throw e;

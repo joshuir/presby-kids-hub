@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, CheckCircle2, Clock, MapPin, Package, Printer, Search, Truck } from "lucide-react";
+import { SmallHero } from "@/components/site/PageHero";
 import { Container } from "@/components/site/Container";
 import { Loading } from "@/components/site/LoadState";
 import { getOrder, type Order } from "@/lib/cms/client";
@@ -71,9 +72,9 @@ function OrderView({ order, contact, onUpdate }: { order: Order; contact: string
             {cancelled ? <Clock className="h-8 w-8" aria-hidden /> : <CheckCircle2 className="h-8 w-8" aria-hidden />}
             <div className="text-sm font-bold uppercase tracking-widest text-white/80">Order {order.ref}</div>
           </div>
-          <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">
+          <h2 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">
             {cancelled ? "This order was cancelled" : order.payStatus === "paid" ? `Thank you, ${order.customer.name.split(" ")[0]}! You're all paid.` : order.payStatus === "due" ? `Thank you, ${order.customer.name.split(" ")[0]}! Your order is in.` : "Your order is saved — payment still needed"}
-          </h1>
+          </h2>
           <p className="mt-2 text-white/85">
             {cancelled
               ? "If you think this is a mistake, contact the ministry with your order number."
@@ -184,7 +185,7 @@ function Lookup({ initialRef, onFound }: { initialRef: string; onFound: (o: Orde
         }
       }}
     >
-      <h1 className="font-display text-3xl font-extrabold">Track your order</h1>
+      <h2 className="font-display text-3xl font-extrabold">Find your order</h2>
       <p className="mt-1 text-sm text-ink/60">Enter your order number and the phone number or email you used.</p>
       <label className="mt-5 block">
         <span className="mb-1 block text-sm font-bold">Order number</span>
@@ -237,8 +238,9 @@ function Inner() {
 
 export function OrderPage() {
   return (
-    <div className="bg-paper/60 pb-20 pt-8">
-      <Container>
+    <div className="pb-20">
+      <SmallHero page="order" crumbs={[{ href: "/collection/", label: "Clothing" }, { href: "", label: "Your order" }]} mascot="kangaroo" pose="running" eyebrow="Clothing" title="Track your *order*" intro="See where your order is, from the moment it’s placed until it’s with you." />
+      <Container className="pt-6">
         <Suspense fallback={<Loading page label="Loading your order…" />}>
           <Inner />
         </Suspense>
